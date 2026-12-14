@@ -51,7 +51,7 @@ function documentShell(title: string, csp: string, stage: string): string {
   <section class="brand-panel">
     <div class="ring ring-1"></div>
     <div class="ring ring-2"></div>
-    <div class="lockup"><img class="brand-logo" src="${brandLogoDataUri()}" alt="开物 Praxis"></div>
+    <div class="lockup"><img class="brand-logo" src="${brandLogoDataUri()}" alt="JUNSTACK 钧智科技"></div>
     <div class="copy">
       <div class="eyebrow"><i></i>员工端</div>
       <h1>开物成务</h1>

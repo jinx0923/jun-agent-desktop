@@ -1,7 +1,7 @@
 import * as React from 'react';
 import {
   PRAXIS_HERO_LOCKUP_HEIGHT,
-  PRAXIS_HERO_LOCKUP_MASK_DATA_URL,
+  PRAXIS_HERO_LOCKUP_DATA_URL,
   PRAXIS_HERO_LOCKUP_WIDTH,
 } from '../assets/praxis-hero-lockup.js';
 
@@ -12,49 +12,19 @@ export type HeroBrandLockupProps = {
 };
 
 /**
- * Blank-session hero mark: full Praxis lockup (icon + PRAXIS + 开物成务).
- * Painted with currentColor so Shell primary ink / theme stays consistent.
+ * Full-color wordmark in the blank-session hero.
  */
 export function HeroBrandLockup({ size = 44, className }: HeroBrandLockupProps) {
-  const reactId = React.useId().replace(/:/g, '');
-  const maskId = `praxis-hero-lockup-${reactId}`;
-  const height = size;
-  const width = Math.round((height * PRAXIS_HERO_LOCKUP_WIDTH) / PRAXIS_HERO_LOCKUP_HEIGHT);
+  const width = Math.round((size * PRAXIS_HERO_LOCKUP_WIDTH) / PRAXIS_HERO_LOCKUP_HEIGHT);
   return (
-    <svg
+    <img
       data-praxis-hero-lockup=""
       className={className}
+      src={PRAXIS_HERO_LOCKUP_DATA_URL}
+      alt="JUNSTACK 钧智科技"
       width={width}
-      height={height}
-      viewBox={`0 0 ${PRAXIS_HERO_LOCKUP_WIDTH} ${PRAXIS_HERO_LOCKUP_HEIGHT}`}
-      role="img"
-      aria-label="开物Praxis"
-      focusable={false}
-      style={{ animation: 'none', transform: 'translateY(-20px)' }}
-    >
-      <defs>
-        <mask
-          id={maskId}
-          maskUnits="userSpaceOnUse"
-          x={0}
-          y={0}
-          width={PRAXIS_HERO_LOCKUP_WIDTH}
-          height={PRAXIS_HERO_LOCKUP_HEIGHT}
-        >
-          <image
-            href={PRAXIS_HERO_LOCKUP_MASK_DATA_URL}
-            width={PRAXIS_HERO_LOCKUP_WIDTH}
-            height={PRAXIS_HERO_LOCKUP_HEIGHT}
-            preserveAspectRatio="xMidYMid meet"
-          />
-        </mask>
-      </defs>
-      <rect
-        width={PRAXIS_HERO_LOCKUP_WIDTH}
-        height={PRAXIS_HERO_LOCKUP_HEIGHT}
-        fill="currentColor"
-        mask={`url(#${maskId})`}
-      />
-    </svg>
+      height={size}
+      style={{ animation: 'none', transform: 'translateY(-20px)', objectFit: 'contain' }}
+    />
   );
 }

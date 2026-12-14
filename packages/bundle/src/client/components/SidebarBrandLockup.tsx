@@ -1,9 +1,10 @@
 import * as React from 'react';
+import { PRAXIS_FAVICON_DATA_URL } from '../assets/praxis-favicon.js';
 import {
-  PRAXIS_SIDEBAR_LOCKUP_HEIGHT,
-  PRAXIS_SIDEBAR_LOCKUP_MASK_DATA_URL,
-  PRAXIS_SIDEBAR_LOCKUP_WIDTH,
-} from '../assets/praxis-sidebar-lockup.js';
+  PRAXIS_HERO_LOCKUP_HEIGHT,
+  PRAXIS_HERO_LOCKUP_DATA_URL,
+  PRAXIS_HERO_LOCKUP_WIDTH,
+} from '../assets/praxis-hero-lockup.js';
 
 export type SidebarBrandLockupProps = {
   /** Official square edge hint; expanded row keeps height and expands width. */
@@ -11,48 +12,16 @@ export type SidebarBrandLockupProps = {
 };
 
 /**
- * Sidebar brand mark: full Praxis lockup (icon + PRAXIS + 开物).
- * Collapsed rail clips to the capsule via ShellAppearance.
+ * The expanded sidebar uses the wordmark and the collapsed rail uses the icon.
  */
 export function SidebarBrandLockup({ size = 24 }: SidebarBrandLockupProps) {
-  const reactId = React.useId().replace(/:/g, '');
-  const maskId = `praxis-sidebar-lockup-${reactId}`;
-  const height = size;
-  const width = Math.round((height * PRAXIS_SIDEBAR_LOCKUP_WIDTH) / PRAXIS_SIDEBAR_LOCKUP_HEIGHT);
+  const width = Math.round((size * PRAXIS_HERO_LOCKUP_WIDTH) / PRAXIS_HERO_LOCKUP_HEIGHT);
   return (
-    <svg
-      data-praxis-sidebar-lockup=""
-      data-testid="workdsh-brand"
-      width={width}
-      height={height}
-      viewBox={`0 0 ${PRAXIS_SIDEBAR_LOCKUP_WIDTH} ${PRAXIS_SIDEBAR_LOCKUP_HEIGHT}`}
-      role="img"
-      aria-label="开物Praxis"
-      focusable={false}
-    >
-      <defs>
-        <mask
-          id={maskId}
-          maskUnits="userSpaceOnUse"
-          x={0}
-          y={0}
-          width={PRAXIS_SIDEBAR_LOCKUP_WIDTH}
-          height={PRAXIS_SIDEBAR_LOCKUP_HEIGHT}
-        >
-          <image
-            href={PRAXIS_SIDEBAR_LOCKUP_MASK_DATA_URL}
-            width={PRAXIS_SIDEBAR_LOCKUP_WIDTH}
-            height={PRAXIS_SIDEBAR_LOCKUP_HEIGHT}
-            preserveAspectRatio="xMidYMid meet"
-          />
-        </mask>
-      </defs>
-      <rect
-        width={PRAXIS_SIDEBAR_LOCKUP_WIDTH}
-        height={PRAXIS_SIDEBAR_LOCKUP_HEIGHT}
-        fill="currentColor"
-        mask={`url(#${maskId})`}
-      />
-    </svg>
+    <span data-praxis-sidebar-lockup="" data-testid="workdsh-brand">
+      <img data-praxis-sidebar-wordmark="" src={PRAXIS_HERO_LOCKUP_DATA_URL} alt="JUNSTACK 钧智科技"
+        width={width} height={size} />
+      <img data-praxis-sidebar-icon="" src={PRAXIS_FAVICON_DATA_URL} alt="JUNSTACK 钧智科技"
+        width={size} height={size} />
+    </span>
   );
 }

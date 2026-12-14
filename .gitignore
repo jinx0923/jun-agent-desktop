@@ -49,3 +49,4 @@ apps/desktop/build/official-release-cache/
 # Local scratch: verification instances, probe output and build-time extraction.
 /.tmp-*/
 /.praxis-*/
+.claude
