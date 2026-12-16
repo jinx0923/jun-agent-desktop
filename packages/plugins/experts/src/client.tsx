@@ -30,8 +30,8 @@ type SessionId = Awaited<ReturnType<ISessions['create']>>;
 /**
  * Expert Client assembly (D04 / P1-02).
  *
- * Contributes one `main` panel (`workdsh-experts`), its own sidebar item「数字员工」,
- * and one native-input draft overlay. Skills keep a separate「技能 · 连接器」entry.
+ * Contributes the Experts panel, the shared capability sidebar entry,
+ * and one native-input draft overlay.
  *
  * Summon creates the bound native Session on the Host (so the expert's compiled preset
  * is attached at creation), then opens it here and seeds a one-shot draft hand-off; the
@@ -188,7 +188,7 @@ export function apply(ctx: Context): void {
     inject: () => ({ toggleNavigation: () => ctx.layout.toggleSidebar(), management, openCapability, hasCapability, summon, createExpertTask, editExpertTask }),
   }, ExpertsPanel));
   ctx.slots.inject('sidebar.panellist', () => ctx.slots.register({
-    name: 'sidebar.panellist', id: 'workdsh-experts', label: '数字员工', order: 25,
+    name: 'sidebar.panellist', id: 'workdsh-experts', label: '专家·技能·连接器', order: 25,
   }, ExpertNavigationIcon));
   ctx.slots.inject('conversation.input.overlay', () => ctx.slots.register({ name: 'conversation.input.overlay', id: 'workdsh-expert-draft' }, PendingExpertDraft));
   ctx.slots.inject('conversation.input.left', () => ctx.slots.register({ name: 'conversation.input.left', id: 'workdsh-summon-expert', order: 25, inject: () => ({ management, summon, openManagement: () => openCapability('workdsh-experts') }) }, ConversationExperts));

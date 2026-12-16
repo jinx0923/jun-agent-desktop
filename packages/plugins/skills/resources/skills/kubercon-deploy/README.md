@@ -1,6 +1,6 @@
-# kubercon-deploy · 常青云容器云自动部署技能
+# kubercon-deploy · 钧智容器云自动部署技能
 
-给豆包、WorkBuddy、Claude Code、Cursor 等 Agent 使用：按交付规范，**本机 SSH 远程驱动**服务器，执行常青云（KuberCon）离线安装。
+给豆包、WorkBuddy、Claude Code、Cursor 等 Agent 使用：按交付规范，**本机 SSH 远程驱动**服务器，执行钧智（KuberCon）离线安装。
 
 **当前版本：1.7.0**（见 `CHANGELOG.md`；成功口径见 `references/SUCCESS-CRITERIA.md`）
 

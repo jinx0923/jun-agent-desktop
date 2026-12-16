@@ -1,21 +1,21 @@
 ---
 name: kubercon-kubectl
-description: 通过 kubectl 与 kc 运维常青云容器云平台（KuberCon，基于 KubeSphere 商业发行版）。查询平台组件、启停可插拔组件、排查 Pod 与流水线故障、盘点多租户资源（企业空间/项目/DevOps 项目）、核对监控日志栈、处理 License 授权与验签失败、排查 DeepFlow 链路追踪、核对 etcd 备份与容灾能力。当用户提到常青云、KuberCon、kubercon-system、kc 命令、企业空间、ClusterConfiguration、授权文件、链路追踪、etcd 备份，或在常青云集群上做容器云运维时使用。Operate the Changqingyun KuberCon container platform via kubectl and kc.
+description: 通过 kubectl 与 kc 运维钧智容器云平台（KuberCon，基于 KubeSphere 商业发行版）。查询平台组件、启停可插拔组件、排查 Pod 与流水线故障、盘点多租户资源（企业空间/项目/DevOps 项目）、核对监控日志栈、处理 License 授权与验签失败、排查 DeepFlow 链路追踪、核对 etcd 备份与容灾能力。当用户提到钧智、KuberCon、kubercon-system、kc 命令、企业空间、ClusterConfiguration、授权文件、链路追踪、etcd 备份，或在钧智集群上做容器云运维时使用。Operate the Junstack KuberCon container platform via kubectl and kc.
 license: 内部使用
 metadata:
-  author: 常青云交付与运维
+  author: 钧智交付与运维
   version: "1.5.0"
-  keywords: "常青云,KuberCon,KubeSphere,kubectl,kc,kubernetes,容器云,企业空间,ClusterConfiguration,多租户,License,授权,DeepFlow,链路追踪,OpenTelemetry,etcd,备份,容灾,快照"
-  compatibility: 需要 kubectl 与可用的 kubeconfig（平台管理员或等价 RBAC 权限）。目标平台为常青云容器云 v22.x，内容以 v22.6.0 为基线（KubeSphere v3.4.1 商业发行）。kc 为可选增强工具，缺失时全部操作均有 kubectl 等价写法。
+  keywords: "钧智,KuberCon,KubeSphere,kubectl,kc,kubernetes,容器云,企业空间,ClusterConfiguration,多租户,License,授权,DeepFlow,链路追踪,OpenTelemetry,etcd,备份,容灾,快照"
+  compatibility: 需要 kubectl 与可用的 kubeconfig（平台管理员或等价 RBAC 权限）。目标平台为钧智容器云 v22.x，内容以 v22.6.0 为基线（KubeSphere v3.4.1 商业发行）。kc 为可选增强工具，缺失时全部操作均有 kubectl 等价写法。
 ---
 
-# 常青云容器云 kubectl 运维技能
+# 钧智容器云 kubectl 运维技能
 
-在常青云容器云（KuberCon）集群上执行查询、排障与组件运维。常青云是基于 KubeSphere 的商业发行版，**API group、命名空间、组件名都与上游不同**，直接套用 KubeSphere 或原生 Kubernetes 的命令会失败。
+在钧智容器云（KuberCon）集群上执行查询、排障与组件运维。钧智是基于 KubeSphere 的商业发行版，**API group、命名空间、组件名都与上游不同**，直接套用 KubeSphere 或原生 Kubernetes 的命令会失败。
 
 ## 三条硬性纪律（先读，违反会误判或误操作）
 
-**1. 组件名是** `kubercon-`***，不是上游的** `ks-`***。** 上游 KubeSphere 的 `ks-apiserver` / `ks-console` / `ks-controller-manager` 在常青云里分别叫 `kubercon-apiserver` / `kubercon-ui` / `kubercon-controller-manager`（注意 console 改名为 ui，不是简单换前缀）。部分内部文档仍沿用 `ks-`* 写法，那是上游习惯名，照抄会查不到资源。仍然建议先取真实清单再操作：
+**1. 组件名是** `kubercon-`***，不是上游的** `ks-`***。** 上游 KubeSphere 的 `ks-apiserver` / `ks-console` / `ks-controller-manager` 在钧智里分别叫 `kubercon-apiserver` / `kubercon-ui` / `kubercon-controller-manager`（注意 console 改名为 ui，不是简单换前缀）。部分内部文档仍沿用 `ks-`* 写法，那是上游习惯名，照抄会查不到资源。仍然建议先取真实清单再操作：
 
 ```bash
 kubectl -n kubercon-system get deploy -o name
@@ -23,16 +23,16 @@ kubectl -n kubercon-system get deploy -o name
 kc component list
 ```
 
-**2. 不要假设 API group 是** `kubesphere.io`**。** 常青云全部改为 `*.kubercloud.com`（见下方 CRD 表）。写命令前用 `kubectl api-resources` 核实。
+**2. 不要假设 API group 是** `kubesphere.io`**。** 钧智全部改为 `*.kubercloud.com`（见下方 CRD 表）。写命令前用 `kubectl api-resources` 核实。
 
-**3. 生产集群默认只读。** 未经确认不要执行 `delete`、`drain`、`scale`、`rollout restart`、改 `ClusterConfiguration`。这些操作在常青云交付规范里属于 P0/P1 变更，需要变更单与窗口期。写操作前一律先 `--dry-run=client` 或 `--dry-run=server`。
+**3. 生产集群默认只读。** 未经确认不要执行 `delete`、`drain`、`scale`、`rollout restart`、改 `ClusterConfiguration`。这些操作在钧智交付规范里属于 P0/P1 变更，需要变更单与窗口期。写操作前一律先 `--dry-run=client` 或 `--dry-run=server`。
 
 ## 平台身份确认
 
-上手一个陌生集群时，先确认它到底是不是常青云，以及版本：
+上手一个陌生集群时，先确认它到底是不是钧智，以及版本：
 
 ```bash
-# 1. 是否存在常青云命名空间与安装器
+# 1. 是否存在钧智命名空间与安装器
 kubectl get ns | grep -E 'kubercon|kubesphere'
 kubectl -n kubercon-system get deploy kubercon-installer
 
@@ -50,7 +50,7 @@ kubectl get nodes -o wide
 kubectl -n kubercon-system get cm kubercon-config -o yaml
 ```
 
-`cc` 是 `clusterconfigurations.installer.kubercloud.com` 的内置简称。若 `kubectl get cc` 报 `NotFound`，说明该集群不是常青云安装器部署的。
+`cc` 是 `clusterconfigurations.installer.kubercloud.com` 的内置简称。若 `kubectl get cc` 报 `NotFound`，说明该集群不是钧智安装器部署的。
 
 **版本要读两个字段，且它们可能不一致。** 实测环境里 `metadata.labels.version` 是 `v22.4.0`，而 `spec.kubercon_tag` 是 `v22.5.0`——前者是安装时写入的标记，后者是当前实际拉取的镜像 tag。判断跑的是哪个版本**以** `kubercon_tag` **和 Pod 实际镜像为准**：
 
@@ -79,7 +79,7 @@ kubectl get sc local-path -o jsonpath='{.provisioner}{"\n"}'
 
 ## 命名空间地图
 
-常青云把上游的 `kubesphere-*` 系列命名空间改成了 `kubercon-*`：
+钧智把上游的 `kubesphere-*` 系列命名空间改成了 `kubercon-*`：
 
 
 | 命名空间                            | 关键工作负载                                                                                                                                                                 | 说明                                                                                                     |
@@ -148,7 +148,7 @@ kubectl get sc local-path -o jsonpath='{.provisioner}{"\n"}'
 
 ## 三级租户模型
 
-常青云是「平台 → 企业空间（Workspace） → 项目（Project）」三级结构。项目就是 Kubernetes Namespace，通过标签归属企业空间：
+钧智是「平台 → 企业空间（Workspace） → 项目（Project）」三级结构。项目就是 Kubernetes Namespace，通过标签归属企业空间：
 
 ```bash
 # 列出所有企业空间
@@ -336,7 +336,7 @@ kubectl get pod -A | grep -i ingress
 
 ### 工作负载一直 Pending
 
-常青云多租户下最常见的根因是**项目配额用尽**，而不是节点资源不足：
+钧智多租户下最常见的根因是**项目配额用尽**，而不是节点资源不足：
 
 ```bash
 kubectl -n <项目名> get resourcequota -o yaml     # 配额是否打满
@@ -431,7 +431,7 @@ kubectl -n kubercon-system get cc kubercon-installer \
 
 | 状态                           | 排查方向                                                                              |
 | ---------------------------- | --------------------------------------------------------------------------------- |
-| `ImagePullBackOff`           | 镜像地址、`imagePullSecrets`、私有仓库（常青云默认 `docker.changqingyun.cn`，离线环境应替换为客户 Harbor）连通性 |
+| `ImagePullBackOff`           | 镜像地址、`imagePullSecrets`、私有仓库（钧智默认 `docker.changqingyun.cn`，离线环境应替换为客户 Harbor）连通性 |
 | `CrashLoopBackOff`           | `kubectl logs --previous` 看崩溃前输出；**同时必须查 `lastState.terminated.reason` 区分 OOMKilled 与应用自身退出**，两者处置完全不同 |
 | `Pending`                    | 项目配额、节点选择器、污点容忍、PVC 是否绑定                                                          |
 | `CreateContainerConfigError` | 引用的 ConfigMap / Secret 不存在                                                        |
@@ -735,7 +735,7 @@ kubectl -n kube-system get pod | grep etcd
 查不到 etcd Pod 即为 `kubekey` 形态（v22.5.0 现场实测如此，且集群内无 `kubeadm-config` ConfigMap 可交叉印证）。这时候网上和通用手册里那套 kubeadm 流程**全部不适用**，路径对照如下：
 
 
-| 项目    | KubeKey 部署（常青云默认）                                    | kubeadm 部署（通用文档假设）                       |
+| 项目    | KubeKey 部署（钧智默认）                                    | kubeadm 部署（通用文档假设）                       |
 | ----- | ---------------------------------------------------- | ---------------------------------------- |
 | 进程管理  | `systemctl {status,stop,start} etcd`                 | 移走 `/etc/kubernetes/manifests/etcd.yaml` |
 | 二进制   | `/usr/local/bin/etcd`、`/usr/local/bin/etcdctl`       | 容器内                                      |
@@ -877,7 +877,7 @@ kubectl -n kubercon-system get cc kubercon-installer -o jsonpath='{.spec.etcd}{"
 
 ## License
 
-常青云是商业发行版，带 License 校验。**没有 License CRD**，别去找 `kubectl get licenses`——授权存在 Secret 里。
+钧智是商业发行版，带 License 校验。**没有 License CRD**，别去找 `kubectl get licenses`——授权存在 Secret 里。
 
 **v22.6.0 起没有试用授权兜底了。** 旧版本在无授权时会自动生成一份试用 License（`EnsureTrialLicense`），v22.6.0 把 `pkg/models/license/trial.go` 整个删除，并新增 RSA 验签（`vendor_key.go`、`sign/rsa_verify.go`）。现在**没有厂商签发的正式** `.lic`**，平台所有写操作都会被拒**，登录本身不受影响。交付现场按旧版经验「先装完再慢慢补授权」会直接卡住。
 
@@ -936,7 +936,7 @@ license signature verification failed: signature is empty (forged or unsigned li
 ## 输出格式与安全用法
 
 ```bash
--n, --namespace=<项目>        # 常青云的「项目」即 namespace
+-n, --namespace=<项目>        # 钧智的「项目」即 namespace
 -A, --all-namespaces
 -o wide|json|yaml|name        # jsonpath / custom-columns 见 REFERENCE.md
 -l, --selector=<标签>
@@ -970,14 +970,14 @@ kubectl -n kubercon-system rollout restart deploy/<组件> --dry-run=server
 
 ## 参考
 
-- [references/REFERENCE.md](references/REFERENCE.md) — 常青云 kubectl 命令全参考
+- [references/REFERENCE.md](references/REFERENCE.md) — 钧智 kubectl 命令全参考
 - 平台内部文档：`docs/kubercon-ops-manual.md`（运维手册）、`docs/kubercon-user-manual.md`（用户手册）
 - [kubectl 官方文档](https://kubernetes.io/docs/reference/kubectl/)
 
 ---
 
-**版本：** 1.5.0　**适配：** 常青云容器云 v22.x，内容以 **v22.6.0** 为基线（KubeSphere v3.4.1）
-**改编自：** SkillHub 社区 kubectl skill（MIT），已按常青云 API group、命名空间、组件命名与运维规范重写
+**版本：** 1.5.0　**适配：** 钧智容器云 v22.x，内容以 **v22.6.0** 为基线（KubeSphere v3.4.1）
+**改编自：** SkillHub 社区 kubectl skill（MIT），已按钧智 API group、命名空间、组件命名与运维规范重写
 
 **v1.5.0 的修正（2026-09-09，基于 20.44 cc 回退事故核查；此前页脚版本号停留在 1.1.0 与 frontmatter 不同步，已一并统一）：**
 

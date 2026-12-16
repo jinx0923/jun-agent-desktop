@@ -111,5 +111,5 @@ echo "      最小清单（模式 A）:"
 echo "        1) kk* 或 kc* 安装器"
 echo "        2) kubercon-offline-*.tar.gz (+ .sha256)"
 echo "        3) 若无 --with-kubercon：还必须有 kubercon-installer.yaml + cluster-configuration.yaml"
-echo "      禁止用 --with-kubesphere 冒充常青云平台。"
+echo "      禁止用 --with-kubesphere 冒充钧智平台。"
 exit 1

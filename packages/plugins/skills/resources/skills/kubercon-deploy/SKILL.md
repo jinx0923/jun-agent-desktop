@@ -1,25 +1,25 @@
 ---
 name: kubercon-deploy
 description: >-
-  按常青云交付规范，通过本机 SSH 远程驱动服务器，离线安装 KuberCon 容器集群（单节点 POC、3 control-plane/etcd + 任意 worker 多节点交付、已有 Kubernetes 仅装平台）。
+  按钧智交付规范，通过本机 SSH 远程驱动服务器，离线安装 KuberCon 容器集群（单节点 POC、3 control-plane/etcd + 任意 worker 多节点交付、已有 Kubernetes 仅装平台）。
   覆盖介质校验、系统准备、config.yaml 生成与改写、安装器探测（kc/kk）、init os、create cluster、平台验收与 License。
-  当用户提到安装常青云、部署 KuberCon、kc init os、kc create cluster、kk create cluster、离线包安装、单节点/三节点 POC、已有集群装平台时使用。
-  Deploy Changqingyun KuberCon clusters via SSH-driven offline install.
+  当用户提到安装钧智、部署 KuberCon、kc init os、kc create cluster、kk create cluster、离线包安装、单节点/三节点 POC、已有集群装平台时使用。
+  Deploy Junstack KuberCon clusters via SSH-driven offline install.
 license: 内部使用
 # 装机技能必须由人显式发起，不允许模型在无关对话里自行加载并开始装。
 disable-model-invocation: true
 metadata:
-  author: 常青云交付与运维
+  author: 钧智交付与运维
   version: "1.7.0"
-  keywords: "常青云,KuberCon,安装,部署,kc,kk,init os,create cluster,离线包,单节点,三节点,已有K8s,SSH"
+  keywords: "钧智,KuberCon,安装,部署,kc,kk,init os,create cluster,离线包,单节点,三节点,已有K8s,SSH"
 compatibility: >-
   本机需能 SSH 到目标节点（建议 root）；目标节点为交付支持的 Linux；现场提供与 OS/架构匹配的安装器二进制与离线包。
   先探测现场到底是 ./kc 还是 ./kk 带 create cluster。已有 K8s 场景由人工 apply，Agent 只做检查与生成清单。
 ---
 
-# 常青云容器云自动部署技能
+# 钧智容器云自动部署技能
 
-在客户服务器上**按交付流程安装**常青云容器云（KuberCon）。本技能与 `kubercon-kubectl` 分工明确：
+在客户服务器上**按交付流程安装**钧智容器云（KuberCon）。本技能与 `kubercon-kubectl` 分工明确：
 
 | 技能 | 时机 |
 | --- | --- |
@@ -52,7 +52,7 @@ compatibility: >-
 1. **拓扑模式**（三选一）
    - A. 单节点 POC（etcd + control-plane + worker + registry 同机）
    - B. 多节点正式交付（固定 3 control-plane+etcd，worker 0..N；inventory 驱动）
-   - C. 已有 Kubernetes，只装常青云平台（**人工主导**，见第 6 节）
+   - C. 已有 Kubernetes，只装钧智平台（**人工主导**，见第 6 节）
 2. **节点清单**：IP、主机名、SSH 用户（默认 root）、端口（默认 22）、认证方式（密钥或已配置的 SSH config）。脚本为避免挂起启用 `BatchMode=yes`，**不支持交互密码**；只有密码时先由用户人工建立密钥登录（D9）。
 3. **介质**：本机或节点上的安装器路径、离线包路径、`.sha256sum`；OS 发行版与架构是否与包一致
 4. **版本**：Kubernetes 版本、平台版本标签（以离线包为准）
@@ -159,7 +159,7 @@ export KC_REGISTRY_STRATEGY=local   # 或 external
 | `native-kubercon` | 交付 fork 带 `--with-kubercon` | 带 `--with-kubercon` |
 | `kk-artifact-then-cc` | V22.6 下载中心真实路径：kk 只有 KubeKey 能力，同目录有 installer+cc | **不**传 `--with-kubercon` / `--with-kubesphere`；装完 K8s 后跑 `scripts/apply-platform-after-k8s.sh` |
 
-任一 PROFILE 都**禁止**用 `--with-kubesphere` 冒充常青云平台。`KC_AUTONOMOUS=1` 时允许跳过口头确认编号（仅用于用户明确要求全自动验收的场合）。
+任一 PROFILE 都**禁止**用 `--with-kubesphere` 冒充钧智平台。`KC_AUTONOMOUS=1` 时允许跳过口头确认编号（仅用于用户明确要求全自动验收的场合）。
 
 ## 2.2 离线包传输（十几 GB，不能当成普通 scp）
 

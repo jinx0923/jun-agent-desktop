@@ -84,7 +84,7 @@ window.addEventListener('DOMContentLoaded', () => {
     try {
       const result = await ipcRenderer.invoke('kaiwu:enterprise-login', value) as { error?: string }
       if (result.error) setStatus(result.error, 'error')
-      else setStatus('正在启动本机官方 DSH…', 'info')
+      else setStatus('正在启动本机钧智 Agent…', 'info')
     } catch { setStatus('无法完成操作，请返回入口后重试', 'error') }
     finally {
       busy = false

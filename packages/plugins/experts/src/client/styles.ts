@@ -1,6 +1,6 @@
-import { controlsCss, modalCss } from 'workdsh-ui';
+import { capabilityTabsCss, controlsCss, modalCss } from 'workdsh-ui';
 
-export const expertsCss = `${modalCss}
+export const expertsCss = `${modalCss}${capabilityTabsCss}
 @layer workdsh-business {
 
 .wd-experts{overflow:auto;box-sizing:border-box}
@@ -18,13 +18,6 @@ export const expertsCss = `${modalCss}
 .wd-experts :focus-visible{outline:2px solid var(--dsw-alias-brand-primary)}
 .wd-experts .muted{color:var(--dsw-alias-label-tertiary)}
 .wd-experts .cap-header{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:24px}
-.wd-experts .cap-title{display:flex;align-items:center;gap:8px;margin:0;min-height:38px;padding:0 4px 0 2px;font-size:16px;font-weight:600;line-height:22px;color:var(--dsw-alias-label-primary)}
-.wd-experts .cap-title svg{flex:none}
-.wd-experts .cap-tab{display:flex;align-items:center;gap:7px;white-space:nowrap}
-.wd-experts .cap-tab{border:0;background:transparent;min-height:38px;padding:6px 14px;border-radius:8px}
-.wd-experts .cap-tab.active{background:var(--dsw-alias-interactive-bg-hover)}
-.wd-experts .cap-tab:disabled{cursor:default}
-.wd-experts .cap-tab:disabled{color:var(--dsw-alias-label-tertiary)}
 .wd-experts .search{margin-left:auto;width:250px;min-width:150px}
 .wd-experts .mine-toggle,.wd-experts .create-expert{white-space:nowrap}
 .wd-experts .mine-toggle.active{background:var(--dsw-alias-interactive-bg-hover);border-color:var(--dsw-alias-border-l2)}

@@ -45,7 +45,7 @@ export function runtimeFailureDetail(ready: boolean, code: number | null, output
   if (/EADDRINUSE/u.test(diagnostic)) {
     const port = diagnostic.match(/(?:127\.0\.0\.1|localhost|\[::1\]):(\d+)/u)?.[1]
       ?? diagnostic.match(/\bport:\s*(\d+)/u)?.[1];
-    reasons.push(`本机服务端口${port ? ` ${port}` : ''}已被占用。请关闭此前的 开物Praxis 工作区后重试。`);
+    reasons.push(`本机服务端口${port ? ` ${port}` : ''}已被占用。请关闭此前的 钧智 工作区后重试。`);
   }
   for (const match of diagnostic.matchAll(/Cannot find (?:module|package) ['"]([^'"\n]+)['"]/gu)) {
     if (/^(?:@[\w.-]+\/)?[\w.-]+(?:\/[\w.-]+)*$/u.test(match[1]!)) reasons.push(`缺少运行依赖：${match[1]}。请使用包含完整依赖的安装包。`);
@@ -73,7 +73,7 @@ export function officialCommandFailureDetail(code: number | null, output: string
   if (/ERR_PNPM_ABORTED_REMOVE_MODULES_DIR_NO_TTY/u.test(output) && !cause) {
     return [
       `插件依赖更新失败 (${code})`,
-      '依赖目录需要重建，但桌面安装过程无法弹出确认。请退出开物后删除该工作区 Profile 下的 node_modules，再重新进入；或改用已包含此修复的安装包。',
+      '依赖目录需要重建，但桌面安装过程无法弹出确认。请退出钧智后删除该工作区 Profile 下的 node_modules，再重新进入；或改用已包含此修复的安装包。',
     ].join('\n\n');
   }
   const lines = redactRuntimeOutput(output).replace(/\u001b\[[0-9;]*m/gu, '').split('\n')

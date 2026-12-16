@@ -1,10 +1,10 @@
 #!/bin/bash
 # kubercon-pod-debug.sh
-# 常青云容器云 Pod 排障信息收集（只读）
+# 钧智容器云 Pod 排障信息收集（只读）
 # 用法: ./kubercon-pod-debug.sh <Pod名> [项目名]
 #
 # 相比通用 kubectl 排障，额外输出：项目所属企业空间、项目配额占用
-# （常青云多租户下 Pending 的首要根因是项目配额打满，而非节点资源不足）。
+# （钧智多租户下 Pending 的首要根因是项目配额打满，而非节点资源不足）。
 
 set -uo pipefail
 
@@ -88,7 +88,7 @@ if [ -n "$NODE" ]; then
 else
   echo "未调度到节点（Pending）。检查以下三项："
   echo
-  echo "  a) 项目资源配额（常青云多租户首要根因）"
+  echo "  a) 项目资源配额（钧智多租户首要根因）"
   kubectl -n "$NAMESPACE" describe resourcequota 2>/dev/null | grep -E 'Name:|Resource|used|hard|  [a-z]' | head -20 \
     || echo "     该项目无 ResourceQuota"
   echo

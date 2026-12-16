@@ -1,5 +1,41 @@
 import { tokens } from './tokens.js';
 
+export const capabilityTabsCss = `
+@layer workdsh-business {
+  :is(.wd-experts, .wd-skills, .wd-connectors) .cap-header > .cap-tab {
+    display: flex;
+    align-self: flex-start;
+    align-items: center;
+    gap: 7px;
+    box-sizing: border-box;
+    height: 36px;
+    min-height: 36px;
+    padding: 6px 12px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    font: 400 14px/22px "PingFang SC", "Microsoft YaHei", sans-serif;
+    color: var(--dsw-alias-label-primary);
+    white-space: nowrap;
+  }
+
+  :is(.wd-experts, .wd-skills, .wd-connectors) .cap-header > .cap-tab svg {
+    flex: none;
+    width: 20px;
+    height: 20px;
+  }
+
+  :is(.wd-experts, .wd-skills, .wd-connectors) .cap-header > .cap-tab:is([aria-current="page"], :hover:not(:disabled)) {
+    background: var(--dsw-alias-interactive-bg-hover);
+  }
+
+  :is(.wd-experts, .wd-skills, .wd-connectors) .cap-header > .cap-tab:disabled {
+    color: var(--dsw-alias-label-tertiary);
+    cursor: default;
+  }
+}
+`;
+
 export const navigationCss = `
 .wd-sidebar{height:100%;min-width:0;background:${tokens.sidebar};color:${tokens.text};font:14px/22px "PingFang SC","Microsoft YaHei",sans-serif;display:flex;flex-direction:column;overflow:hidden;border-right:1px solid ${tokens.border}}
 .wd-sidebar *{box-sizing:border-box}.wd-sidebar button,.wd-sidebar input{font:inherit;color:inherit}

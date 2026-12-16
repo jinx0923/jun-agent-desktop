@@ -1,6 +1,6 @@
 #!/bin/bash
 # kubercon-backup-check.sh
-# 常青云容器云备份能力自检（只读）
+# 钧智容器云备份能力自检（只读）
 # 用法: ./kubercon-backup-check.sh
 #
 # 重要限制：etcd 自动备份由宿主机 systemd 管理，kubectl 查不到。

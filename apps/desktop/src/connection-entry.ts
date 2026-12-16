@@ -1,6 +1,8 @@
 /** Carrier connection UI only; login and all product features remain in the Profile/server. */
-import { brandLogoDataUri } from './connection-brand-logo.ts'
+import { brandLogoDataUri, loginArtworkDataUri } from './connection-brand-logo.ts'
 import { shellCss } from './connection-ui/shell-css.ts'
+
+export const connectionWindowTitle = '钧智'
 
 export type ConnectionLoadingKind = 'personal' | 'enterprise' | 'plugins'
 export type ConnectionLoadingStep = 'prepare' | 'plugins' | 'start'
@@ -39,35 +41,23 @@ function backendHost(backend: string): string {
   }
 }
 
-function documentShell(title: string, csp: string, stage: string): string {
+function documentShell(csp: string, stage: string): string {
   return `<!doctype html><html lang="zh-CN"><head>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="${csp}">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${title}</title>
+<title>${connectionWindowTitle}</title>
 <style>${shellCss}</style>
 </head><body>
 <main class="shell">
-  <section class="brand-panel">
-    <div class="ring ring-1"></div>
-    <div class="ring ring-2"></div>
-    <div class="lockup"><img class="brand-logo" src="${brandLogoDataUri()}" alt="JUNSTACK 钧智科技"></div>
-    <div class="copy">
-      <div class="eyebrow"><i></i>员工端</div>
-      <h1>开物成务</h1>
-      <p class="slogan">洞察事物之理，成就企业之务。</p>
-      <ul class="feat">
-        <li>个人空间与企业空间相互隔离</li>
-        <li>一处登录，随处调用企业模型</li>
-        <li>数据在本机运行，不外传</li>
-      </ul>
+  <header class="brand-header"><img class="brand-logo" src="${brandLogoDataUri()}" alt="JUNSTACK 钧智科技"></header>
+  <div class="layout">
+    <div class="artwork">
+      <img src="${loginArtworkDataUri()}" alt="">
+      <p class="local-ready">本机就绪</p>
     </div>
-    <div class="brand-foot">
-      <span>KAIWU PRAXIS</span>
-      <span><span class="dot"></span>本机就绪</span>
-    </div>
-  </section>
-  <section class="stage-side"><div class="stage">${stage}</div></section>
+    <section class="stage-side"><div class="stage">${stage}</div></section>
+  </div>
 </main>
 </body></html>`
 }
@@ -92,7 +82,7 @@ export function connectionEntryHtml(portal: string, managed: boolean = false, en
       <div class="screen is-active" id="s-mode">
         <div class="head">
           <h2>选择使用方式</h2>
-          <p>官方 DSH 在本机运行。个人与企业使用独立空间。</p>
+          <p>钧智 Agent 在本机运行。个人与企业使用独立空间。</p>
         </div>
         <div class="options" role="radiogroup" aria-label="使用方式">
           <label class="option" data-mode="personal">
@@ -109,7 +99,7 @@ export function connectionEntryHtml(portal: string, managed: boolean = false, en
         ${enterpriseAction}
       </div>`
 
-  return documentShell('开物Praxis', entryCsp, stage)
+  return documentShell(entryCsp, stage)
 }
 
 export function enterpriseLoginHtml(backend: string): string {
@@ -118,7 +108,7 @@ export function enterpriseLoginHtml(backend: string): string {
   const stage = `
       <div class="screen is-active" id="s-login">
         <div class="head">
-          <h2>登录企业 Desktop</h2>
+          <h2>企业登录</h2>
           <p>使用企业账号登录，账号权限与企业后台保持一致。</p>
         </div>
         <div class="server">
@@ -157,7 +147,7 @@ export function enterpriseLoginHtml(backend: string): string {
         </form>
         <a class="back" href="praxis://entry">返回使用方式</a>
       </div>`
-  return documentShell('开物Praxis', loginCsp, stage)
+  return documentShell(loginCsp, stage)
 }
 
 /** Trusted carrier loading surface; no remote content or credentials are embedded. */
@@ -180,5 +170,5 @@ export function connectionLoadingHtml(kind: ConnectionLoadingKind, title?: strin
           ${steps}
         </ul>
       </div>`
-  return documentShell('开物Praxis', loadingCsp, stage)
+  return documentShell(loadingCsp, stage)
 }

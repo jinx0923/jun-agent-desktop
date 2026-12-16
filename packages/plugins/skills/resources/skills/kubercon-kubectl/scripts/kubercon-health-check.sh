@@ -1,6 +1,6 @@
 #!/bin/bash
 # kubercon-health-check.sh
-# 常青云容器云平台健康巡检（只读）
+# 钧智容器云平台健康巡检（只读）
 # 用法: ./kubercon-health-check.sh
 #
 # 覆盖：平台身份与版本、节点、控制面组件、异常 Pod、事件、存储、组件开关。
@@ -31,7 +31,7 @@ fi
 
 section "0. 平台身份与版本"
 if ! kubectl get ns "$SYS_NS" >/dev/null 2>&1; then
-  echo "警告: 未找到命名空间 ${SYS_NS}，该集群可能不是常青云部署。"
+  echo "警告: 未找到命名空间 ${SYS_NS}，该集群可能不是钧智部署。"
   echo "实际存在的疑似平台命名空间："
   kubectl get ns -o name 2>/dev/null | grep -iE 'kubercon|kubesphere' || echo "  （无）"
   echo "如命名空间不同，请用 KUBERCON_SYSTEM_NS=<实际名> 重新运行。"

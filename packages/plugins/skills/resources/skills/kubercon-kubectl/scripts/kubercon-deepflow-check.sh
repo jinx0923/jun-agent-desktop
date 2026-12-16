@@ -1,6 +1,6 @@
 #!/bin/bash
 # kubercon-deepflow-check.sh
-# 常青云容器云链路追踪（DeepFlow + OTel）链路自检（只读）
+# 钧智容器云链路追踪（DeepFlow + OTel）链路自检（只读）
 # 用法: ./kubercon-deepflow-check.sh
 #
 # 按数据流顺序检查：cc 开关 → otel-agent → deepflow-server → ClickHouse → BFF。

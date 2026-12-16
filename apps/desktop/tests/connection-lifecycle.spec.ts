@@ -205,7 +205,7 @@ it('enforces the packaged backend, uses bundled enterprise identity, and clears 
     expect(readFileSync(join(state.userData, 'enterprise-backend.json'), 'utf8')).toBe(savedBackend)
     await importFile()
     expect(JSON.parse(readFileSync(join(state.userData, 'enterprise-backend.json'), 'utf8'))).toEqual({ backend: trust.backendUrl, trust })
-    expect(decodeURIComponent(state.windows.at(-1).url)).toContain('登录企业 Desktop')
+    expect(decodeURIComponent(state.windows.at(-1).url)).toContain('id="enterprise-login"')
     read.mockRestore(); probe.mockRestore()
   } finally {
     if (resourcesDescriptor) Object.defineProperty(process, 'resourcesPath', resourcesDescriptor)

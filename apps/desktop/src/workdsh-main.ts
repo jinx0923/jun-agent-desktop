@@ -1,5 +1,5 @@
 import {composeInstalledEnterprisePlugins,enterprisePluginsHostReady,resolveEnterprisePluginSource} from './enterprise-plugins.ts'
-/** Minimal Electron carrier for the bundled 开物Praxis release profile. */
+/** Minimal Electron carrier for the bundled 钧智 release profile. */
 
 import { app, BrowserWindow, dialog, ipcMain, Menu, shell } from 'electron'
 import { spawn, type ChildProcess } from 'node:child_process'
@@ -13,7 +13,7 @@ import {
 import { homedir } from 'node:os'
 import { isAbsolute, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { connectionEntryHtml, enterpriseLoginHtml, connectionLoadingHtml, type ConnectionLoadingKind, type ConnectionLoadingStep } from './connection-entry.ts'
+import { connectionEntryHtml, enterpriseLoginHtml, connectionLoadingHtml, connectionWindowTitle, type ConnectionLoadingKind, type ConnectionLoadingStep } from './connection-entry.ts'
 import { connectionPartition, enterpriseConnection, isReturnToEntryUrl, type DesktopConnection } from './connection-mode.ts'
 import { readBackendPreference, readEnterpriseConnectionFile, shouldRememberManualBackend, writeBackendPreference, type BackendPreference } from './enterprise-connection-file.ts'
 import { createPinnedEnterpriseRequest, probeEnterpriseConnection } from './enterprise-transport.ts'
@@ -87,7 +87,7 @@ function browserWorkerRequest(): { port: number, profile: string } | undefined {
   const profile = process.argv.find(arg => arg.startsWith('--workdsh-browser-worker-profile='))
     ?.slice('--workdsh-browser-worker-profile='.length)
   if (!Number.isInteger(port) || port < 1024 || port > 65535 || !profile || !isAbsolute(profile) || !existsSync(profile)) {
-    throw new Error('Invalid 开物Praxis browser worker arguments')
+    throw new Error('Invalid 钧智 browser worker arguments')
   }
   return { port, profile }
 }
@@ -118,7 +118,7 @@ function startBrowserWorker(request: { port: number, profile: string }): void {
     await page.loadURL('about:blank')
     process.stdout.write('WORKDSH_BROWSER_WORKER_READY\n')
   }).catch(error => {
-    process.stderr.write(`开物Praxis browser worker failed: ${String(error)}\n`)
+    process.stderr.write(`钧智 browser worker failed: ${String(error)}\n`)
     app.exit(1)
   })
 }
@@ -133,9 +133,9 @@ function openWindow(url: string, connection: DesktopConnection = { mode: 'person
     ...(previous && typeof previous.getBounds === 'function' ? previous.getBounds() : {}),
     minWidth: 960,
     minHeight: 640,
-    title: '开物Praxis',
+    title: carrier ? connectionWindowTitle : '钧智',
     icon,
-    backgroundColor: carrier ? '#F3F7FF' : '#111113',
+    backgroundColor: carrier ? '#FFFFFF' : '#111113',
     show: false,
     webPreferences: {
       contextIsolation: true,
@@ -149,8 +149,8 @@ function openWindow(url: string, connection: DesktopConnection = { mode: 'person
   entrySurface = carrier
   window.on('page-title-updated', (event, title) => {
     event.preventDefault()
-    const next = title.replace(/WorkDSH|kaiwu|workdsh/giu, '开物Praxis')
-    page.setTitle(next.length > 0 ? next : '开物Praxis')
+    const next = title.replace(/开物[ \t]*Praxis|DeepSeek Harness|WorkDSH|kaiwu/giu, '钧智')
+    page.setTitle(carrier ? connectionWindowTitle : (next.length > 0 ? next : '钧智'))
   })
   if (connection.mode === 'enterprise') enterpriseWindows.add(page)
   window.webContents.setWindowOpenHandler(({ url: target }) => {
@@ -580,14 +580,14 @@ if (desktopUserData) {
   if (!isAbsolute(desktopUserData)) throw new Error('Desktop user data override must be absolute')
   app.setPath('userData', desktopUserData)
 }
-// Product binary is kaiwu; menus show 开物Praxis. Prefer the kaiwu userData
+// Product binary is kaiwu; menus show 钧智. Prefer the kaiwu userData
 // directory so packaged installs do not keep a WorkDSH data folder name.
 if (!desktopUserData) {
   app.setPath('userData', process.platform === 'win32'
     ? join(process.env.APPDATA ?? '', 'kaiwu')
     : join(homedir(), 'Library/Application Support/kaiwu'))
 }
-app.setName('开物Praxis')
+app.setName('钧智')
 if (!app.requestSingleInstanceLock()) {
   app.quit()
 } else {
@@ -610,7 +610,7 @@ if (!app.requestSingleInstanceLock()) {
       app.quit()
     }).catch(error => {
       // Do not leave a half-dead Host behind a blocked quit; force exit after best-effort cleanup.
-      dialog.showErrorBox('退出时进程清理未确认', `${error instanceof Error ? error.message : '请稍后检查'}。应用将退出；若仍有残留进程，请在任务管理器中结束开物相关进程后再开。`)
+      dialog.showErrorBox('退出时进程清理未确认', `${error instanceof Error ? error.message : '请稍后检查'}。应用将退出；若仍有残留进程，请在任务管理器中结束钧智相关进程后再开。`)
       stopRuntime()
       quitting = true
       app.quit()
@@ -646,7 +646,7 @@ if (!app.requestSingleInstanceLock()) {
     installLoginHandlers()
     showConnectionEntry()
   }).catch(cause => {
-    process.stderr.write(`开物Praxis failed to start: ${cause instanceof Error ? cause.stack ?? cause.message : String(cause)}\n`)
+    process.stderr.write(`钧智 failed to start: ${cause instanceof Error ? cause.stack ?? cause.message : String(cause)}\n`)
     app.quit()
   })
 }

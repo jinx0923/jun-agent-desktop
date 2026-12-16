@@ -1,11 +1,11 @@
 #!/bin/bash
 # kubercon-tenant-inspect.sh
-# 常青云多租户资源盘点（只读）
+# 钧智多租户资源盘点（只读）
 # 用法:
 #   ./kubercon-tenant-inspect.sh                列出全部企业空间及其项目数
 #   ./kubercon-tenant-inspect.sh <企业空间名>     盘点该企业空间：项目、配额、工作负载
 #
-# 常青云是「平台 → 企业空间(Workspace) → 项目(Namespace)」三级租户结构。
+# 钧智是「平台 → 企业空间(Workspace) → 项目(Namespace)」三级租户结构。
 # 项目通过 kubercloud.com/workspace 标签归属企业空间（部分版本保留
 # kubesphere.io/workspace 兼容标签，本脚本两者都查）。
 
@@ -42,7 +42,7 @@ if ! kubectl get workspaces >/dev/null 2>&1; then
   echo "错误: 无法读取 Workspace 资源。"
   echo
   echo "可能原因："
-  echo "  1) 该集群不是常青云部署（缺少 tenant.kubercloud.com CRD）"
+  echo "  1) 该集群不是钧智部署（缺少 tenant.kubercloud.com CRD）"
   echo "  2) 当前 kubeconfig 权限不足（Workspace 为集群级资源）"
   echo
   echo "现有的 kubercloud.com CRD："
@@ -54,7 +54,7 @@ fi
 # ---------- 模式一：全部企业空间总览 ----------
 if [ -z "$WORKSPACE" ]; then
   echo "=============================================================="
-  echo "  常青云企业空间总览"
+  echo "  钧智企业空间总览"
   echo "=============================================================="
 
   section "企业空间列表"

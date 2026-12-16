@@ -1,6 +1,6 @@
-# 常青云容器云 kubectl 运维技能包
+# 钧智容器云 kubectl 运维技能包
 
-给 AI Agent 用的技能包（Agent Skills 格式），让 Agent 能正确操作**常青云容器云（KuberCon）**集群，而不是把它当成原生 Kubernetes 或上游 KubeSphere。
+给 AI Agent 用的技能包（Agent Skills 格式），让 Agent 能正确操作**钧智容器云（KuberCon）**集群，而不是把它当成原生 Kubernetes 或上游 KubeSphere。
 
 ## 内容
 
@@ -23,7 +23,7 @@ kubercon-kubectl/
 
 ### 脚本全部只读
 
-原包里的 `kubectl-deploy-update.sh`（改镜像）和 `kubectl-node-drain.sh`（驱逐节点）是写操作脚本。常青云交付规范把改镜像、节点下线列为 P0/P1 变更，需要变更单与窗口期，**不适合让 Agent 直接执行**，因此替换为两个只读诊断脚本（组件巡检、租户盘点）。
+原包里的 `kubectl-deploy-update.sh`（改镜像）和 `kubectl-node-drain.sh`（驱逐节点）是写操作脚本。钧智交付规范把改镜像、节点下线列为 P0/P1 变更，需要变更单与窗口期，**不适合让 Agent 直接执行**，因此替换为两个只读诊断脚本（组件巡检、租户盘点）。
 
 写操作的正确命令仍写在 `SKILL.md` 与 `REFERENCE.md` 里，但一律带 `--dry-run` 演练步骤和「需变更单」标注，由人决定是否执行。
 
@@ -60,7 +60,7 @@ chmod +x "$SRC"/scripts/*.sh
 
 ## 前置条件
 
-- `kubectl`，且 kubeconfig 指向目标常青云集群
+- `kubectl`，且 kubeconfig 指向目标钧智集群
 - 平台管理员或等价 RBAC 权限（Workspace、ClusterConfiguration 都是集群级资源）
 - `python3`（脚本用它解析 JSON 输出）
 - `kc` 可选。装了能用 `kc com` 系列命令，没装则全部退回 kubectl 等价写法
@@ -72,7 +72,7 @@ chmod +x "$SRC"/scripts/*.sh
 ```bash
 cd scripts
 
-# 1. 先确认这是常青云集群，以及版本、组件开关
+# 1. 先确认这是钧智集群，以及版本、组件开关
 ./kubercon-health-check.sh
 
 # 2. 看控制面组件（不硬编码组件名）
@@ -115,7 +115,7 @@ KUBERCON_SYSTEM_NS=kubesphere-system ./kubercon-health-check.sh
 | 命名空间与工作负载名                                                       | `kubercon-installer/roles/`、`docs/kubercon-ops-manual.md` 第 1 章                                                                   |
 | `kc` 命令树                                                         | `ks/README-zh.md`                                                                                                                 |
 | 排障场景与红线                                                          | `docs/kubercon-ops-manual.md` 第 14、15 章、附录 A/B/C                                                                                  |
-| DeepFlow 与 OTel 接入                                               | `docs/常青云容器云-链路追踪接入OTel-部署手册.md`、`kubercon-installer/roles/kubercon-deepflow/`（v22.6.0）                                           |
+| DeepFlow 与 OTel 接入                                               | `docs/钧智容器云-链路追踪接入OTel-部署手册.md`、`kubercon-installer/roles/kubercon-deepflow/`（v22.6.0）                                           |
 | License 验签、申请流程与密钥结构                                             | `kubercon-backend/pkg/models/license/`、`pkg/kapis/license/v1alpha1/register.go`、`kubercon-installer/roles/kubercon-core/license/` |
 | 默认 StorageClass `local-path`                                     | `kubercon-installer/deploy/local-path-storage.yaml`                                                                               |
 | 支持的 K8s 版本                                                       | `kc-installer/version/components.json`                                                                                            |

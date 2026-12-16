@@ -32,11 +32,16 @@ export function ConnectorsPanel({ toggleNavigation, management, openCapability, 
   const remove = async () => { if (!removeTarget) return; setBusy(true); setError(''); try { await management.remove(removeTarget.id); setRemoveTarget(undefined); await refresh(); } catch (cause) { setError(cause instanceof Error ? cause.message : '删除连接器失败。'); setBusy(false); } };
   const normalized = query.trim().toLowerCase(); const filtered = rows.filter(row => `${row.title} ${row.description} ${row.serverName} ${row.toolNames.join(' ')}`.toLowerCase().includes(normalized));
   const detail = rows.find(row => row.id === expanded);
-  const capabilityTabs = [['skills', '技能'], ['connectors', '连接器']] as const;
-  const capabilityKey: Record<string, string> = { skills: 'workdsh-skills', connectors: 'workdsh-connectors' };
+  const capabilityTabs = [['experts', '专家'], ['skills', '技能'], ['connectors', '连接器']] as const;
   return <section className="wd-connectors" data-testid="workdsh-connectors"><style>{connectorCss}</style>
     <header className="cap-header"><button className="nav-toggle" onClick={toggleNavigation} aria-label="切换导航">导航</button>
-      {capabilityTabs.map(([key, label]) => { const active = key === 'connectors'; const target = capabilityKey[key]; const enabled = active || Boolean(target && hasCapability(target)); return <button key={key} className={`cap-tab ${active ? 'active' : ''}`} disabled={!enabled} aria-current={active ? 'page' : undefined} onClick={() => { if (!active && target) openCapability(target); }}><Icon name={key} />{label}</button>; })}
+      {capabilityTabs.map(([key, label]) => {
+        const active = key === 'connectors';
+        const target = `workdsh-${key}`;
+        return <button key={key} type="button" className={`cap-tab${active ? ' active' : ''}`}
+          disabled={!active && !hasCapability(target)} aria-current={active ? 'page' : undefined}
+          onClick={() => { if (!active) openCapability(target); }}><Icon name={key} />{label}</button>;
+      })}
       <Input className="search" aria-label="搜索 MCP" placeholder="搜索 MCP" value={query} onChange={event => setQuery(event.currentTarget.value)} />
     </header>
     <div className="connector-head"><span className="title-icon"><Icon name="connectors" /></span><div><h1>MCP 服务管理</h1><p>每个连接器都是独立 MCP 实例，由 DSH 官方客户端建立连接</p></div>

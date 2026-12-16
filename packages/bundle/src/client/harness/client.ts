@@ -18,6 +18,7 @@ import { NavigationLocation } from '../components/NavigationLocation.js';
 import { AgentBrowserPage, agentBrowserKind, readAgentBrowserFrame } from '../components/AgentBrowserPage.js';
 import { installIdentityCard, installOrgAdmin } from './org-admin.js';
 import { installSingleWorkspace } from './single-workspace.js';
+import { installNavigationEntries } from './navigation-entries.js';
 
 declare module '@deepseek-ai/cordis' {
   interface Context { market: MarketHost; }
@@ -28,10 +29,10 @@ declare module '@deepseek-ai/dsh-client-ui-sidebar-right/client' {
 }
 
 
-const PRODUCT_TITLE = '开物Praxis';
-const OFFICIAL_PRODUCT_TITLE = 'DeepSeek Harness';
+const PRODUCT_TITLE = '钧智';
+const UPSTREAM_PRODUCT_TITLE = /DeepSeek Harness|WorkDSH|开物[ \t]*Praxis/gu;
 
-/** Rewrite official product title / favicon to 开物Praxis after each official write. */
+/** Rewrite official product title / favicon to 钧智 after each official write. */
 function installBrowserChrome(): () => void {
   const head = document.head;
   const previousTitle = document.title;
@@ -50,11 +51,10 @@ function installBrowserChrome(): () => void {
   const rewriteTitle = () => {
     if (writing) return;
     const current = document.title;
-    if (!current.includes(OFFICIAL_PRODUCT_TITLE) && !current.includes('WorkDSH')) return;
+    const next = current.replace(UPSTREAM_PRODUCT_TITLE, PRODUCT_TITLE);
+    if (next === current) return;
     writing = true;
-    document.title = current
-      .replaceAll(OFFICIAL_PRODUCT_TITLE, PRODUCT_TITLE)
-      .replaceAll('WorkDSH', PRODUCT_TITLE);
+    document.title = next;
     writing = false;
   };
   rewriteTitle();
@@ -81,6 +81,7 @@ const productViews: Readonly<Record<string, string>> = {
 export function apply(ctx: Context): void {
   ctx.effect(installBrowserChrome);
   installFreshSessionNavigation(ctx);
+  installNavigationEntries(ctx);
   ctx.inject(['market'], scope => {
     if (scope.market.version !== 1) return;
     scope.market.setSettingsVisible(false);
@@ -191,7 +192,7 @@ export function apply(ctx: Context): void {
     return dispose;
   });
   if (diagnostics) ctx.slots.inject('sidebar.panellist', () => ctx.slots.register({
-    name: 'sidebar.panellist', id: 'workdsh-probe', label: '开物Praxis 接入验证', order: 90,
+    name: 'sidebar.panellist', id: 'workdsh-probe', label: '钧智 接入验证', order: 90,
   }, DiagnosticsMark));
   // The organization console as a native sidebar destination (administrators only).
   installOrgAdmin(ctx);

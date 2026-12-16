@@ -1,6 +1,6 @@
-# 常青云容器云 kubectl 命令参考
+# 钧智容器云 kubectl 命令参考
 
-面向常青云容器云（KuberCon，KubeSphere v3.4.1 商业发行）的 kubectl / kc 命令全集。示例中 `<项目>`、`<企业空间>`、`<组件>` 等占位符须替换为现场实际值。
+面向钧智容器云（KuberCon，KubeSphere v3.4.1 商业发行）的 kubectl / kc 命令全集。示例中 `<项目>`、`<企业空间>`、`<组件>` 等占位符须替换为现场实际值。
 
 **通用原则：** 组件名与命名空间先探测再使用；写操作先 `--dry-run`；生产变更走变更单。
 
@@ -13,7 +13,7 @@
 kubectl get ns
 kubectl get ns --show-labels
 
-# 是否常青云安装器部署
+# 是否钧智安装器部署
 kubectl -n kubercon-system get deploy kubercon-installer
 kubectl get crd | grep kubercloud.com
 
@@ -196,7 +196,7 @@ kubectl -n <项目> get pvc,cm,secret
 ### 配额与限制
 
 ```bash
-# 企业空间级配额（常青云 CRD）
+# 企业空间级配额（钧智 CRD）
 kubectl get resourcequotas.quota.kubercloud.com
 kubectl get resourcequotas.quota.kubercloud.com <名称> -o yaml
 
@@ -511,7 +511,7 @@ PVC 长期 Pending 时的排查顺序：有无默认 SC → `cc` 里指定的 SC
 ## 10. 网络
 
 ```bash
-# 平台网络策略（常青云 CRD）
+# 平台网络策略（钧智 CRD）
 kubectl get namespacenetworkpolicies -A
 kubectl -n <项目> get namespacenetworkpolicies -o yaml
 
@@ -598,7 +598,7 @@ kubectl -n kubercon-system logs deploy/deepflow-trace-bff --tail=100
 - chart 自带 `deepflow-grafana`，`kubectl get deploy -A | grep -i grafana` 会匹配到它，别与监控栈 Grafana 混淆。
 - 单节点或小规格环境资源紧张时，`patch cc` 关掉 `deepflow` 比硬扛稳妥（属变更操作）。
 
-自检脚本：`scripts/kubercon-deepflow-check.sh`。详细接入步骤见 `docs/常青云容器云-链路追踪接入OTel-部署手册.md`。
+自检脚本：`scripts/kubercon-deepflow-check.sh`。详细接入步骤见 `docs/钧智容器云-链路追踪接入OTel-部署手册.md`。
 
 ---
 
@@ -677,7 +677,7 @@ kubectl diff -f <清单>.yaml
 | 6443 | Kubernetes API Server |
 | 2379 / 2380 | etcd 客户端 / Raft Peer |
 | 10250 | Kubelet API |
-| 30880 | 常青云控制台默认 NodePort |
+| 30880 | 钧智控制台默认 NodePort |
 | 80 / 443 | Ingress |
 | 30000-32767 | NodePort 范围 |
 | 9090 / 9093 / 3000 | Prometheus / Alertmanager / Grafana |
@@ -693,7 +693,7 @@ kubectl diff -f <清单>.yaml
 
 ## 15. 版本约束
 
-| 常青云版本 | KubeSphere 基线 | 支持 K8s | Jenkins | JDK |
+| 钧智版本 | KubeSphere 基线 | 支持 K8s | Jenkins | JDK |
 | --- | --- | --- | --- | --- |
 | v3.4.0 | v3.4.0 | 1.22–1.24 | 2.346.3（已废弃） | 11（废弃） |
 | v3.4.1 | v3.4.1 | 1.23 / 1.24.17 / 1.25.16 / 1.26.11 | 2.480 | 21 LTS |
@@ -793,7 +793,7 @@ license signature verification failed: signature is empty (forged or unsigned li
 
 ## 17. 与上游命名对照
 
-| 上游 KubeSphere | 常青云 KuberCon |
+| 上游 KubeSphere | 钧智 KuberCon |
 | --- | --- |
 | `kubesphere-system` | `kubercon-system` |
 | `kubesphere-monitoring-system` | `kubercon-monitoring-system` |
@@ -832,7 +832,7 @@ license signature verification failed: signature is empty (forged or unsigned li
 
 以下为 `kubekey`（默认）形态与 kubeadm 形态的路径对照：
 
-| 项目 | KubeKey 部署（常青云默认，v22.5.0 实测） | kubeadm 部署 |
+| 项目 | KubeKey 部署（钧智默认，v22.5.0 实测） | kubeadm 部署 |
 | --- | --- | --- |
 | 进程管理 | `systemctl {status,stop,start} etcd` | 移走 `/etc/kubernetes/manifests/etcd.yaml` |
 | 二进制 | `/usr/local/bin/etcd`、`/usr/local/bin/etcdctl` | 容器内 |

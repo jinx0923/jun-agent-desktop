@@ -5,7 +5,7 @@ description: >-
   适用于发票、付款截图、行程单、申请及报销单的归类、金额/票数/附件核对与发票打印清单。
   当用户提到报销整理、发票拼版、付款凭证、行程单、OA 报销核对或打印报销材料时使用。
 metadata:
-  author: 开物Praxis（改编自同事共享 Codex 技能）
+  author: 钧智（改编自同事共享 Codex 技能）
   version: "1.0.0"
   keywords: "报销,发票,差旅,付款凭证,行程单,OA,打印清单"
 compatibility: >-

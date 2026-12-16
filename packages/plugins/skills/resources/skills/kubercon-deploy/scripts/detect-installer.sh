@@ -4,7 +4,7 @@
 #   native-kubercon     — create cluster/config 带 --with-kubercon（理想交付 fork）
 #   kk-artifact-then-cc — KubeKey 仅装 K8s+registry，平台靠 apply installer+CC
 #                         （V22.6.0 下载中心真实介质）
-# 禁止把 --with-kubesphere 当成常青云平台安装入口。
+# 禁止把 --with-kubesphere 当成钧智平台安装入口。
 set -uo pipefail
 
 SSH_USER="${KC_SSH_USER:-root}"
@@ -178,7 +178,7 @@ if [[ -z "$INSTALLER" || "$PROFILE" == "unsupported" || -z "$PROFILE" ]]; then
   echo "      支持:"
   echo "        native-kubercon     — 需 --with-kubercon"
   echo "        kk-artifact-then-cc — 需 artifact + 同目录 kubercon-installer.yaml/cluster-configuration.yaml"
-  echo "      禁止用 --with-kubesphere 冒充常青云平台安装。"
+  echo "      禁止用 --with-kubesphere 冒充钧智平台安装。"
   exit 1
 fi
 

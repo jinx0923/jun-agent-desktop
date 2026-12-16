@@ -19,6 +19,9 @@ export function ShellAppearance() {
     [data-praxis-sidebar-icon] { display: none; }
     [data-sidebar-collapsed]:not([data-sidebar-drawer]) [data-praxis-sidebar-wordmark] { display: none; }
     [data-sidebar-collapsed]:not([data-sidebar-drawer]) [data-praxis-sidebar-icon] { display: block; }
+    [data-slot="sidebar.panellist.actions"] div:has(> div > [role="menuitem"] [data-praxis-hidden-panel]),
+    [data-shortcut-modal="settings"] nav button:has([data-praxis-hidden-panel]),
+    [data-slot="sidebar"] nav div:has(> button [data-praxis-hidden-panel]) { display: none; }
     ${desktop ? silverGlass : ''}
   `}</style>;
 }

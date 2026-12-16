@@ -945,7 +945,7 @@ const SHELL = (member, organization) => `<!doctype html>
 
   <section data-tab="capabilities">
     <h2>插件能力</h2>
-    <p class="hint">这套能力由部署提供，组织只能关掉其中占资源较重的社区插件；官方组件与开物功能不在此列，它们属于产品本身。关闭或启用后，成员 Host 会在空闲时被替换。</p>
+    <p class="hint">这套能力由部署提供，组织可关闭占资源较重的社区插件。官方组件与钧智内置功能随产品提供。关闭或启用后，成员 Host 会在空闲时被替换。</p>
     <p class="hint" id="capabilitySummary"></p>
     <div id="capabilityRows"></div>
   </section>

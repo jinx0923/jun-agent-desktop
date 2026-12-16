@@ -514,7 +514,7 @@ export function officialHostLauncher(source: string, home: string, executable: s
   const appBoot = join(source, 'node_modules', '@deepseek-ai', 'dsh-app-boot', 'lib', 'index.js')
   if (!existsSync(cli) || !existsSync(boot) || !existsSync(appBoot) || !existsSync(packageManager)) throw new Error('安装包缺少官方 Profile 启动接口')
   const anchor = join(source, 'profile-installation.json'), profile = join(home, 'profiles', 'kaiwu')
-  if (!existsSync(anchor)) throw new Error('安装包缺少完整官方与 开物Praxis 安装清单')
+  if (!existsSync(anchor)) throw new Error('安装包缺少完整官方与 钧智 安装清单')
   // The market re-invokes whatever launched this process when argv[1] ends in
   // bin.js. A packaged app has no `dsh` on PATH, so the host entry has to be
   // that script and forward `plugin` to the official CLI.

@@ -5,8 +5,9 @@ it('renders separate entry choices without permitting configured address HTML in
   const html = connectionEntryHtml('\"><script>attack()</script>')
   expect(html).toContain('praxis://personal')
   expect(html).toContain('praxis://enterprise')
-  expect(html).toContain('员工端')
-  expect(html).toContain('开物成务')
+  expect(html).toContain('<title>钧智</title>')
+  expect(html).toContain('alt="JUNSTACK 钧智科技"')
+  expect(html).toContain('data:image/webp;base64,')
   expect(html).toContain("default-src 'none'")
   expect(html).toContain("img-src data:")
   expect(html).toContain("form-action praxis:")
@@ -57,7 +58,7 @@ it('disables enterprise login when the bundled connection component is unavailab
   expect(html).not.toContain('action="praxis://enterprise"')
 })
 
-it('styles the enterprise login surface with the shared employee brand shell', () => {
+it('renders enterprise login in the shared connection shell', () => {
   const html = enterpriseLoginHtml('https://company.test:8443/path')
   expect(html).toContain('id="enterprise-login"')
   expect(html).toContain('id="status"')

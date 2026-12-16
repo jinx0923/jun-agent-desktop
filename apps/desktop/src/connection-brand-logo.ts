@@ -10,3 +10,12 @@ export function brandLogoDataUri(): string {
   cached = `data:image/png;base64,${bytes.toString('base64')}`
   return cached
 }
+
+let cachedArtwork: string | undefined
+
+export function loginArtworkDataUri(): string {
+  if (cachedArtwork) return cachedArtwork
+  const bytes = readFileSync(new URL('../build/connection-ui/login-artwork.webp', import.meta.url))
+  cachedArtwork = `data:image/webp;base64,${bytes.toString('base64')}`
+  return cachedArtwork
+}
