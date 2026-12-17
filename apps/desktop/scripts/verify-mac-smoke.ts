@@ -55,7 +55,7 @@ function defaultOptions(): MacSmokeVerificationOptions {
   const manifest = JSON.parse(readFileSync(join(packageRoot, 'package.json'), 'utf8')) as {
     build?: { productName?: string; executableName?: string }
   }
-  const productName = manifest.build?.productName ?? '开物Praxis'
+  const productName = manifest.build?.productName ?? '钧智'
   return {
     distDir: process.argv[2] === undefined
       ? join(packageRoot, 'dist', 'mac-smoke')

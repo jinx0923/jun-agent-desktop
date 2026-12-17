@@ -3,7 +3,7 @@
   "version": "3.0.0-alpha.57",
   "private": true,
   "type": "module",
-  "description": "kaiwu quality-analysis business workbench; installation acceptance in progress.",
+  "description": "junstack quality-analysis business workbench; installation acceptance in progress.",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",

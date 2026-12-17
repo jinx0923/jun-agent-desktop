@@ -293,7 +293,7 @@ export function doorPatch(layout, memberId, policy, role = 'member') {
     '      config:',
     '        autoBindPersonalSessions: true',
     '        autoBindFixedMemberSessions: true',
-    '# The 开物Praxis shell: product title and favicon, the sidebar brand lockup, shell',
+    '# The 钧智 shell: product title and favicon, the sidebar brand lockup, shell',
     '# appearance and the shared client components. Desktop mounts this same row; it is',
     '# the package whose client half makes a member page look like the product.',
     '- insert:',

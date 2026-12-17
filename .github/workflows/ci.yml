@@ -381,6 +381,6 @@ jobs:
           fi
           gh release create "$TAG" release-assets/* \
             --repo "$GITHUB_REPOSITORY" \
-            --title "开物Praxis Desktop ${VERSION}" \
+            --title "钧智 Desktop ${VERSION}" \
             --notes-file "$NOTES_FILE" \
             "${release_flags[@]}"

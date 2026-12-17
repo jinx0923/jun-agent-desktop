@@ -1,6 +1,6 @@
-# kaiwu 架构
+# junstack 架构
 
-同一套官方 DSH 发布包（`0.2.2-rc.5`）、同一份组合、同一批 kaiwu 功能包，被两个外壳承载：**Desktop 跑 1 份进程，Web 跑 N 份进程 + 一个前台门**。分叉的只有「份数」和「谁证明身份」，不是运行时。
+同一套官方 DSH 发布包（`0.2.2-rc.5`）、同一份组合、同一批 junstack 功能包，被两个外壳承载：**Desktop 跑 1 份进程，Web 跑 N 份进程 + 一个前台门**。分叉的只有「份数」和「谁证明身份」，不是运行时。
 
 | 目录 | 职责 |
 | --- | --- |
@@ -41,7 +41,7 @@ flowchart LR
 - **一份安装根**：`apps/desktop/build/workdsh-runtime/profiles/kaiwu`。Desktop 打包带上它，Web 用 `WEB_INSTALLATION` 指向它。成员 profile **零 dependencies**，靠官方的安装根锚点解析 bundle，所以 2 GB 级安装树一个字节都不复制。
 - **同步**：开发时只有 `pnpm runtime`（`scripts/sync-runtime.mjs`）写安装根：按内容指纹只编、只打、只换改过的包，最后核对安装根里每个自有包都是当前源码打出的那个。发布候选走 `pnpm release:pack`，两者不共用发布目录。
 - **对账闸门**：`scripts/composition-parity.test.mjs` 断言组合与 Desktop 边界常量、与已建安装根、与 DSH 版本三者一致。它同时是「装上了但不在场」的事故防线。
-- 组织只能在 17 个社区目录包上做取舍（`SWITCHABLE_BUNDLES`）；官方组件与 kaiwu 产品是产品本身，要更小就构建更小安装根。
+- 组织只能在 17 个社区目录包上做取舍（`SWITCHABLE_BUNDLES`）；官方组件与 junstack 产品是产品本身，要更小就构建更小安装根。
 
 理由见 [B1-006](adr/batch1/B1-006：安装根优先解析，成员profile零依赖.md)、[B1-011](adr/batch1/B1-011：pnpm单工作区，禁用corepack.md)、[B1-012](adr/batch1/B1-012：组合单一来源加对账闸门.md)。
 
@@ -53,7 +53,7 @@ Loader 合成顺序（低 → 高）：**安装树 bundle 层 → 共享 profile
 | --- | --- | --- | --- |
 | 门层 | `<member home>/.praxis-host/door.patch.yml` | **只有前台**，每次启动重写 | 成员身份、治理栈、凭据引用、文档目录、组织模型策略、组织关闭的面板、产品默认 |
 | 共享层 | `<instance>/profile/cordis.patch.yml` | 任何成员（官方插件页、插件广场、设置页） | 插件启停与配置、MCP 服务、主题/语言 |
-| 安装树 | 各包自己的 `cordis.patch.yml` | 构建产物 | 官方与 kaiwu 产品行 |
+| 安装树 | 各包自己的 `cordis.patch.yml` | 构建产物 | 官方与 junstack 产品行 |
 
 门层永远最高，所以成员写不动自己的身份与组织模型——这是结构保证，不是藏按钮。前台**永不重写共享层**（首次创建与组合对账除外）；重写它一次就抹掉了全员设置、插件启停与 MCP 配置。
 

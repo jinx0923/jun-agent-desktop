@@ -107,7 +107,7 @@ demotion is a composition change that replaces the member's Host.
 
 The official shell's account area is the DeepSeek account — the official API — and
 says nothing about being a member of this organization. So the identity card is a
-kaiwu client plugin in a real sidebar slot
+junstack client plugin in a real sidebar slot
 (`packages/bundle/src/client/harness/`), fed by the door's `/whoami`:
 
 ```
@@ -197,13 +197,13 @@ request without restarting anyone.
 
 ## Switch off a heavy community plugin
 
-Every member host mounts the whole composition: the official bundles, the kaiwu
+Every member host mounts the whole composition: the official bundles, the junstack
 features and the community catalog. The catalog is the part a small machine may not
 be able to carry — `/admin` → **能力** lists it and each package can be switched off
 for the organization. Switching one off rewrites every member's bundle list, so
 running hosts are replaced once they are idle.
 
-Only the catalog is switchable. The official bundles and the kaiwu features are the
+Only the catalog is switchable. The official bundles and the junstack features are the
 product, not a valve; a deployment that wants less builds a smaller installation. The
 first owner run records the composition in `instance.json` (`capabilities`), and
 `/health` reports the recorded set next to the effective one, so a composition that

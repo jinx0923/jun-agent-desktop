@@ -1,7 +1,7 @@
 {
   "name": "dsh-plugin-desktop",
   "version": "3.6.0",
-  "description": "kaiwu Electron carrier for a pinned DeepSeek Harness runtime Profile",
+  "description": "junstack Electron carrier for a pinned DeepSeek Harness runtime Profile",
   "license": "MIT",
   "publishConfig": {
     "registry": "https://registry.npmjs.org"
@@ -67,8 +67,8 @@
   },
   "build": {
     "appId": "io.kaiwu.desktop",
-    "productName": "开物Praxis",
-    "executableName": "开物Praxis",
+    "productName": "钧智",
+    "executableName": "钧智",
     "asar": {
       "smartUnpack": true
     },
@@ -105,7 +105,7 @@
       "!node_modules/**"
     ],
     "mac": {
-      "artifactName": "开物Praxis-${version}-${arch}.${ext}",
+      "artifactName": "junstack-${version}-${arch}.${ext}",
       "asarUnpack": [
         "build/app-icon-mac.png",
         "build/tray-iconTemplate.png",
@@ -117,8 +117,8 @@
       "category": "public.app-category.developer-tools",
       "extendInfo": {
         "LSUIElement": true,
-        "CFBundleDisplayName": "开物Praxis",
-        "CFBundleName": "开物Praxis",
+        "CFBundleDisplayName": "钧智",
+        "CFBundleName": "钧智",
         "CFBundleAllowMixedLocalizations": true,
         "CFBundleDevelopmentRegion": "en",
         "CFBundleLocalizations": [
@@ -152,7 +152,7 @@
           ]
         }
       ],
-      "artifactName": "kaiwu-${version}-${arch}-Portable.${ext}",
+      "artifactName": "junstack-${version}-${arch}-Portable.${ext}",
       "icon": "build/app-icon.ico"
     },
     "nsis": {
@@ -166,10 +166,10 @@
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
       "differentialPackage": false,
-      "shortcutName": "开物Praxis",
+      "shortcutName": "钧智",
       "uninstallerIcon": "build/app-icon.ico",
       "useZip": false,
-      "artifactName": "kaiwu-${version}-${arch}-Setup.${ext}"
+      "artifactName": "junstack-${version}-${arch}-Setup.${ext}"
     },
     "linux": {
       "asarUnpack": [

@@ -10,9 +10,9 @@ import { tmpdir } from 'node:os'
 const require = createRequire(new URL('../../web/package.json', import.meta.url))
 const { chromium } = require('@playwright/test')
 const root = fileURLToPath(new URL('..', import.meta.url))
-const app = process.env.WORKDSH_TEST_APP ?? fileURLToPath(new URL('../dist/mac-smoke/arm64/mac-arm64/开物Praxis.app', import.meta.url))
+const app = process.env.WORKDSH_TEST_APP ?? fileURLToPath(new URL('../dist/mac-smoke/arm64/mac-arm64/钧智.app', import.meta.url))
 const executable = process.env.WORKDSH_TEST_EXECUTABLE
-  ?? join(app, 'Contents/MacOS', JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).build?.executableName ?? '开物Praxis')
+  ?? join(app, 'Contents/MacOS', JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).build?.executableName ?? '钧智')
 const directory = mkdtempSync(join(tmpdir(), 'workdsh-enterprise-gui-'))
 const accountsPath = join(directory, 'accounts.json')
 const report = { app, directory, checks: {} }

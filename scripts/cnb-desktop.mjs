@@ -24,7 +24,7 @@ function git(args, stdio = ['ignore', 'pipe', 'inherit']) {
 
 function installerName(target, preview = false) {
   const suffix = preview ? `-${commit.slice(0, 12)}-preview` : ''
-  return `jun-agent-desktop-${version}-${target}${suffix}.${targets[target].ext}`
+  return `junstack-${version}-${target}${suffix}.${targets[target].ext}`
 }
 
 async function buildInstaller() {
@@ -99,7 +99,7 @@ function cnbApi() {
 async function uploadInstaller() {
   const { arch } = targets[target]
   const dist = join(desktop, 'dist')
-  let file = join(dist, `kaiwu-${version}-x64-Setup.exe`)
+  let file = join(dist, `junstack-${version}-x64-Setup.exe`)
   if (target !== 'win-x64') {
     const directory = join(dist, release ? 'mac-release' : 'mac-smoke', arch)
     const dmgs = (await readdir(directory)).filter(name => name.endsWith('.dmg'))
@@ -147,7 +147,7 @@ async function prepareRelease() {
   if (existing && !existing.draft) throw new Error(`${ref} is already published. Use a new version for the next release.`)
   if (!existing) {
     await api.request(api.releases, 'POST', {
-      name: `钧智 Agent Desktop ${version}`, body: notes, draft: true, prerelease: version.includes('-'),
+      name: `钧智 Desktop ${version}`, body: notes, draft: true, prerelease: version.includes('-'),
       tag_name: ref, target_commitish: commit,
     })
   }

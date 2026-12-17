@@ -15,6 +15,6 @@ User-facing copy must never present WorkDSH / workDSH / workdsh as a product nam
 
 ## Prefer
 
-- Product name: 开物 / 开物Praxis / kaiwu
+- Product name: 钧智 / junstack
 - Enterprise line: “企业连接另提供独立归档”
 - Keep internal package ids, paths, and code symbols unchanged when they are required for builds; do not echo them in user-visible release notes or marketing text

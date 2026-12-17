@@ -5,13 +5,13 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 const require=createRequire(new URL('../../web/package.json',import.meta.url))
 const {chromium}=require('@playwright/test')
-const app=process.env.WORKDSH_TEST_APP ?? fileURLToPath(new URL('../dist/mac-smoke/arm64/mac-arm64/开物Praxis.app',import.meta.url))
+const app=process.env.WORKDSH_TEST_APP ?? fileURLToPath(new URL('../dist/mac-smoke/arm64/mac-arm64/钧智.app',import.meta.url))
 const directory=mkdtempSync('/private/tmp/workdsh-package-gui-')
 const report={app,directory,checks:{}}
 const env={...process.env,WORKDSH_DESKTOP_USER_DATA:join(directory,'user-data'),npm_config_registry:'https://registry.npmmirror.com'}
 for(const key of Object.keys(env)) if(/KEY|SECRET|TOKEN|PASSWORD|^DSH_|^NODE_OPTIONS$|^NODE_PATH$/.test(key)) delete env[key]
 const log=createWriteStream(join(directory,'application.log'))
-const executable=process.env.WORKDSH_TEST_EXECUTABLE ?? join(app,'Contents/MacOS',JSON.parse(readFileSync(new URL('../package.json',import.meta.url),'utf8')).build?.executableName ?? '开物Praxis')
+const executable=process.env.WORKDSH_TEST_EXECUTABLE ?? join(app,'Contents/MacOS',JSON.parse(readFileSync(new URL('../package.json',import.meta.url),'utf8')).build?.executableName ?? '钧智')
 const child=spawn(executable,['--remote-debugging-port=19531','--remote-debugging-address=127.0.0.1'],{env,stdio:['ignore','pipe','pipe']})
 child.stdout.pipe(log); child.stderr.pipe(log)
 let browser

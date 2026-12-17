@@ -56,7 +56,7 @@ test('library-optional: 无 library 时激活，markdown 直传落自有存储�
     assert.equal(base.status, 'active');
 
     // markdown 直传：摄取到 ready，正文真源在本插件存储域。
-    const markdown = '# 标题\n\n开物 Praxis 的知识库在无资料库时也能用。\n\n第二段落内容，供分块与检索。';
+    const markdown = '# 标题\n\n钧智 的知识库在无资料库时也能用。\n\n第二段落内容，供分块与检索。';
     const document = await kb.upload(actor, base.id, {
       name: '说明.md',
       bytes: new TextEncoder().encode(markdown),

@@ -91,9 +91,9 @@ export function verifyWindowsInstaller(
   const distDir = join(options.desktopRoot, 'dist')
   const installerPath = join(
     distDir,
-    `kaiwu-${options.version}-x64-Setup.exe`,
+    `junstack-${options.version}-x64-Setup.exe`,
   )
-  const applicationPath = join(distDir, 'win-unpacked', '开物Praxis.exe')
+  const applicationPath = join(distDir, 'win-unpacked', '钧智.exe')
 
   assertPortableExecutable(installerPath, 'Windows NSIS installer')
   assertPortableExecutable(applicationPath, 'unpacked Windows application')

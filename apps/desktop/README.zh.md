@@ -1,8 +1,8 @@
-# kaiwu Desktop 外壳
+# junstack Desktop 外壳
 
 [English](README.md)
 
-本包构建 Electron 应用，包含一套个人运行时 Profile。官方 DeepSeek Harness 拥有 Host、完整 Web 客户端及核心执行；共享 kaiwu 功能包提供经核对的 Profile 所选产品能力，不代表预装全部专家定义、Skill 或 MCP 服务。基础安装包已内置企业连接组件；企业身份与协作仅在企业登录后激活，个人模式不启用。通知及独立业务应用仍是可选外置插件。
+本包构建 Electron 应用，包含一套个人运行时 Profile。官方 DeepSeek Harness 拥有 Host、完整 Web 客户端及核心执行；共享 junstack 功能包提供经核对的 Profile 所选产品能力，不代表预装全部专家定义、Skill 或 MCP 服务。基础安装包已内置企业连接组件；企业身份与协作仅在企业登录后激活，个人模式不启用。通知及独立业务应用仍是可选外置插件。
 
 ## 个人与企业连接
 
@@ -54,7 +54,7 @@ pnpm check:desktop-dsh-alignment
 
 `pnpm release:pack` 构建并打包同一提交的 Web 源码与经过核对的 Desktop 组合，保留干净源码发行门禁。Web 发行目录同时生成 `desktop-release-manifest.json` 与对应哈希命名制品，供已发布 Desktop 打包使用。
 
-先构建共享功能及其必要支撑包。`pack-workdsh-profile.mjs` 在全新目录生成不可变制品与版本/哈希清单；运行时准备只安装 `WORKDSH_RELEASE_DIRECTORY` 指定的那份。运行时准备安装固定官方版本，生成可移植锁文件，并携带 pnpm JavaScript CLI 支持显式插件操作。`scripts/workdsh-package-boundary.mjs` 中的包清单定义经核对的默认 bundle 与必要支撑包，企业插件不包含在基础安装包中。同一 Profile 保留固定的 SkillHub 0.2.16 和 dshmarket 1.66.8 目录集成，不代表目录内容全部安装或经 kaiwu 审核。不打包正在使用的用户配置或凭据。
+先构建共享功能及其必要支撑包。`pack-workdsh-profile.mjs` 在全新目录生成不可变制品与版本/哈希清单；运行时准备只安装 `WORKDSH_RELEASE_DIRECTORY` 指定的那份。运行时准备安装固定官方版本，生成可移植锁文件，并携带 pnpm JavaScript CLI 支持显式插件操作。`scripts/workdsh-package-boundary.mjs` 中的包清单定义经核对的默认 bundle 与必要支撑包，企业插件不包含在基础安装包中。同一 Profile 保留固定的 SkillHub 0.2.16 和 dshmarket 1.66.8 目录集成，不代表目录内容全部安装或经 junstack 审核。不打包正在使用的用户配置或凭据。
 
 `upstream.json` 按用户明确要求，将 Desktop 与 Web 实际使用的 Host、Client 和 SDK npm 包统一固定为官方 **DSH 0.2.2-rc.5**。产品构建使用已发布包，不导入或编译官方源码。既有应用与 Profile 的实际版本需单独核验；版本一致性、Desktop 检查与打包运行时验收全部通过后才能宣布升级完成，Web 预览证据不能代替。默认选择经过验证的官方稳定版。
 
@@ -72,8 +72,10 @@ pnpm check:desktop-dsh-alignment
 
 推送到 `junstack/main` 会生成预览安装包。进入 CNB 仓库该次提交的详情，从提交附件下载对应的 `.exe` 或 `.dmg`。文件名包含提交号，附件保留 14 天。预览包用于测试。Windows 包未做 Authenticode 签名，macOS 预览包未做 Apple 公证。
 
+安装界面、快捷方式和 macOS 应用显示「钧智」，交付文件使用 `junstack-` 前缀。Electron 的应用标识沿用 `io.kaiwu.desktop`，以保留安装和系统识别身份。Windows 从旧版升级前请先退出旧应用。macOS 用 Finder 拖拽安装时，旧的 `开物Praxis.app` 和新的 `钧智.app` 使用不同文件名，可能同时留在「应用程序」中。
+
 正式发布从 CNB 默认分支可达的提交推送 `desktop-v<版本>` 标签。版本须与 `apps/desktop/package.json` 一致，对应的 `.github/release-notes/<标签>.md` 须有正文。正式 macOS Runner 使用对应的架构标签和 `desktop-macos-signing`，并把这类节点限制给受信任的发布任务。使用现有 `dist:mac` 脚本支持的 Developer ID Application 签名和 Apple 公证凭据，配置在专用 Runner 或从 CNB 密钥仓库仅注入发布任务。三个安装包通过各自的打包校验并上传后，CNB Release 才会发布，并提供 `SHA256SUMS`。Windows 正式包沿用仓库的未签名打包流程。
 
-对外产品身份为 **kaiwu**，界面显示 **开物Praxis**。相对上游 WorkDSH 的品牌与体验修改（打包名、连接页、Profile 补丁、升级核对清单）集中记录在 [`scripts/praxis/README.md`](../../scripts/praxis/README.md)；合入上游新版本后按该清单恢复被冲掉的覆盖，而不是只搜零散 diff。
+对外产品身份为 **junstack**，界面显示 **钧智**。相对上游 WorkDSH 的品牌与体验修改（打包名、连接页、Profile 补丁、升级核对清单）集中记录在 [`scripts/praxis/README.md`](../../scripts/praxis/README.md)；合入上游新版本后按该清单恢复被冲掉的覆盖，而不是只搜零散 diff。
 
-外壳源码与打包脚本位于本目录，共享 kaiwu 功能源码位于仓库 `packages/`。官方 DSH 通过已发布包接入，不检出其源码。企业管理与模型转发由独立的 kaiwu Admin 仓库负责。
+外壳源码与打包脚本位于本目录，共享 junstack 功能源码位于仓库 `packages/`。官方 DSH 通过已发布包接入，不检出其源码。企业管理与模型转发由独立的 kaiwu Admin 仓库负责。
