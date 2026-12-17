@@ -159,7 +159,13 @@ function clientFixture(status,{providerEnabled=false}={}) {
   apply({
     inject(){return()=>{};},plugin(){},
     effect(body){const stop=body();if(typeof stop==='function')cleanups.push(stop);},
-    slots:{inject(_slot,body){const stop=body();if(typeof stop==='function')cleanups.push(stop);},register(){return()=>{};},entriesOfSlot(){return[];}},
+    slots:{
+      inject(_slot,body){const stop=body();if(typeof stop==='function')cleanups.push(stop);},
+      register(){return()=>{};},
+      entriesOfSlot(){return[];},
+      // This fixture keeps navigation slot entries empty for the browser pane tests.
+      subscribe(){return()=>{};},
+    },
     layout:{selectPanel(){}},
     remote:{pluginInventory:{async list(){return{ok:true,value:{entries:providerEnabled?[{moduleName:'workdsh-provider-browser-session',enabled:true}]:[]}};}}},
     sidebarRightTabs:{register(){return()=>{};}},
