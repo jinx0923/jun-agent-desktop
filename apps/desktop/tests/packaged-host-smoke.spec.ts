@@ -1,8 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import { spawn } from 'node:child_process'
-import { inspectStartedHost, hostSmokeEnvironment, waitForPackagedHostReady } from '../scripts/packaged-host-smoke.mjs'
+import { inspectStartedHost, hostSmokeEnvironment, PRODUCT_SERVICES, waitForPackagedHostReady } from '../scripts/packaged-host-smoke.mjs'
+import { PRODUCT_PACKAGES } from '../scripts/workdsh-package-boundary.mjs'
 
 describe('packaged full Host startup', () => {
+  it('checks a startup service for every bundled product', () => {
+    expect(Object.keys(PRODUCT_SERVICES).sort()).toEqual([...PRODUCT_PACKAGES].sort())
+  })
+
   it('requires initialized selected products while allowing optional lazy official plugins', () => {
     const profile = { startedBundles: ['workdsh-plugin-workbenches'], installAnchor: '/actual/resources/profile-installation.json' }
     const values = new Map<string, unknown>([['profileContext', profile], ['workdshWorkbenchRegistration', {}], ['storageDomain', {}]])

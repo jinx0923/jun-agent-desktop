@@ -1,0 +1,133 @@
+.desktop-windows-runner: &windows-runner
+  namespace: group
+  tags: [desktop-windows-x64]
+
+.desktop-macos-arm64-runner: &macos-arm64-runner
+  namespace: group
+  tags: [desktop-macos-arm64, desktop-preview]
+
+.desktop-macos-x64-runner: &macos-x64-runner
+  namespace: group
+  tags: [desktop-macos-x64, desktop-preview]
+
+.desktop-build: &desktop-build
+  name: Build and verify the installer
+  script: node scripts/cnb-desktop.mjs build
+  timeout: 2h
+
+.desktop-upload-preview: &upload-preview
+  name: Upload preview to the commit
+  script: node scripts/cnb-desktop.mjs upload
+  timeout: 1h
+
+.desktop-await-draft: &await-draft
+  name: Wait for release checks and draft
+  type: cnb:await
+  options:
+    key: desktop-release-draft
+
+.desktop-upload-release: &upload-release
+  name: Upload installer to the release draft
+  script: node scripts/cnb-desktop.mjs upload
+  timeout: 1h
+  exports:
+    sha256: DESKTOP_SHA256
+
+junstack/main:
+  push:
+    - name: Desktop preview Windows x64
+      runner: *windows-runner
+      env:
+        DESKTOP_TARGET: win-x64
+      stages: [*desktop-build, *upload-preview]
+    - name: Desktop preview macOS Apple Silicon
+      runner: *macos-arm64-runner
+      env:
+        DESKTOP_TARGET: mac-arm64
+      stages: [*desktop-build, *upload-preview]
+    - name: Desktop preview macOS Intel
+      runner: *macos-x64-runner
+      env:
+        DESKTOP_TARGET: mac-x64
+      stages: [*desktop-build, *upload-preview]
+
+"desktop-v*":
+  tag_push:
+    - name: Desktop release Windows x64
+      runner: *windows-runner
+      env:
+        DESKTOP_TARGET: win-x64
+      stages:
+        - *await-draft
+        - *desktop-build
+        - *upload-release
+        - name: Windows installer ready
+          type: cnb:resolve
+          options:
+            key: desktop-win-x64
+            data:
+              sha256: ${DESKTOP_SHA256}
+    - name: Desktop release macOS Apple Silicon
+      runner:
+        namespace: group
+        tags: [desktop-macos-arm64, desktop-macos-signing]
+      env:
+        DESKTOP_TARGET: mac-arm64
+      stages:
+        - *await-draft
+        - *desktop-build
+        - *upload-release
+        - name: Apple Silicon installer ready
+          type: cnb:resolve
+          options:
+            key: desktop-mac-arm64
+            data:
+              sha256: ${DESKTOP_SHA256}
+    - name: Desktop release macOS Intel
+      runner:
+        namespace: group
+        tags: [desktop-macos-x64, desktop-macos-signing]
+      env:
+        DESKTOP_TARGET: mac-x64
+      stages:
+        - *await-draft
+        - *desktop-build
+        - *upload-release
+        - name: Intel installer ready
+          type: cnb:resolve
+          options:
+            key: desktop-mac-x64
+            data:
+              sha256: ${DESKTOP_SHA256}
+    - name: Publish Desktop release
+      docker:
+        image: node:24.9.0-bookworm
+      lock:
+        expires: 21600
+      stages:
+        - name: Check release provenance and open draft
+          script: node scripts/cnb-desktop.mjs prepare-release
+        - name: Release draft ready
+          type: cnb:resolve
+          options:
+            key: desktop-release-draft
+        - name: Wait for Windows installer
+          type: cnb:await
+          options:
+            key: desktop-win-x64
+          exports:
+            sha256: DESKTOP_WIN_SHA256
+        - name: Wait for Apple Silicon installer
+          type: cnb:await
+          options:
+            key: desktop-mac-arm64
+          exports:
+            sha256: DESKTOP_MAC_ARM_SHA256
+        - name: Wait for Intel installer
+          type: cnb:await
+          options:
+            key: desktop-mac-x64
+          exports:
+            sha256: DESKTOP_MAC_INTEL_SHA256
+        - name: Upload checksums and publish the release
+          script: node scripts/cnb-desktop.mjs publish-release

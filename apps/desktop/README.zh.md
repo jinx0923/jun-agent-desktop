@@ -60,6 +60,20 @@ pnpm check:desktop-dsh-alignment
 
 官方 Desktop 归档单独提供 Node、pnpm、Python、Office 资源和预编译命令工具，每个目标记录实际归档版本、URL、大小和 SHA-512。上游尚未发布 Intel `rc.2` 归档，因此 Intel 工具明确使用官方 `0.2.1-rc.1` 归档并保留原始运行时元数据。这不会降级 DSH npm 包，也不启用自动回退；Intel 发行仍须通过实际安装包 x64 Resources 的验证。
 
+## CNB 构建与下载
+
+在 CNB 根组织的「组织设置 → 构建节点」注册 Windows x64 和 macOS Runner。Runner 服务账号的 `PATH` 需要包含 Git、Node.js `>=24.9.0` 和 pnpm `11.28.5`。构建机需要能下载 Electron、官方 DSH 归档以及工作区依赖。用下表的标签把任务分配给对应机器。
+
+| Runner 标签 | 构建目标 |
+| --- | --- |
+| `desktop-windows-x64` | Windows x64 安装包 |
+| `desktop-macos-arm64`、`desktop-preview` | Apple Silicon 预览 DMG |
+| `desktop-macos-x64`、`desktop-preview` | Intel 预览 DMG。可以使用 Intel Mac，或有 Rosetta 的 Apple Silicon Mac |
+
+推送到 `junstack/main` 会生成预览安装包。进入 CNB 仓库该次提交的详情，从提交附件下载对应的 `.exe` 或 `.dmg`。文件名包含提交号，附件保留 14 天。预览包用于测试。Windows 包未做 Authenticode 签名，macOS 预览包未做 Apple 公证。
+
+正式发布从 CNB 默认分支可达的提交推送 `desktop-v<版本>` 标签。版本须与 `apps/desktop/package.json` 一致，对应的 `.github/release-notes/<标签>.md` 须有正文。正式 macOS Runner 使用对应的架构标签和 `desktop-macos-signing`，并把这类节点限制给受信任的发布任务。使用现有 `dist:mac` 脚本支持的 Developer ID Application 签名和 Apple 公证凭据，配置在专用 Runner 或从 CNB 密钥仓库仅注入发布任务。三个安装包通过各自的打包校验并上传后，CNB Release 才会发布，并提供 `SHA256SUMS`。Windows 正式包沿用仓库的未签名打包流程。
+
 对外产品身份为 **kaiwu**，界面显示 **开物Praxis**。相对上游 WorkDSH 的品牌与体验修改（打包名、连接页、Profile 补丁、升级核对清单）集中记录在 [`scripts/praxis/README.md`](../../scripts/praxis/README.md)；合入上游新版本后按该清单恢复被冲掉的覆盖，而不是只搜零散 diff。
 
 外壳源码与打包脚本位于本目录，共享 kaiwu 功能源码位于仓库 `packages/`。官方 DSH 通过已发布包接入，不检出其源码。企业管理与模型转发由独立的 kaiwu Admin 仓库负责。

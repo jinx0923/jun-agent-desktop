@@ -50,6 +50,7 @@ const profile = join(output, 'profiles/kaiwu')
 const legacyProfile = join(output, 'profiles/workdsh')
 if (existsSync(legacyProfile) && !existsSync(profile)) renameSync(legacyProfile, profile)
 const cache = join(output, 'package-cache')
+const cachedManifestFile = join(cache, 'release-manifest.json')
 // No default release directory: a default one goes stale silently. Development
 // syncs through `pnpm runtime`, release candidates through `pnpm release:pack`.
 if (!process.env.WORKDSH_RELEASE_DIRECTORY) throw new Error('Select the release with WORKDSH_RELEASE_DIRECTORY, or run `pnpm runtime` (development) / `pnpm release:pack` (release)')
@@ -330,6 +331,8 @@ function updateOwnedPackagesInPlace() {
   timed('composition', materializeComposition)
   timed('verify', verifyInstalled)
   materializeMissingRootPackages(join(profile, 'node_modules'))
+  verifyReleaseArchives(manifest, cache)
+  cpSync(manifestFile, cachedManifestFile)
   writeFileSync(markerPath, marker + '\n')
   console.log(`[prepare] replaced ${replaced.length} owned package(s) in place: ${replaced.map(entry => entry.item.name).join(', ') || 'none'}`)
 }
@@ -347,7 +350,12 @@ try {
     }
   }
   prepared = storedMarker === marker
-  if (prepared) timed('verify', verifyInstalled)
+  if (prepared) {
+    verifyReleaseArchives(manifest, cache)
+    timed('verify', verifyInstalled)
+    // Older incremental builds could update the cache while retaining the previous manifest.
+    cpSync(manifestFile, cachedManifestFile)
+  }
 } catch { prepared = false }
 if (!prepared && storedMarker !== undefined && process.env.WORKDSH_PREPARE_FULL !== '1') {
   let sameBase = false
@@ -367,7 +375,7 @@ if (!prepared) {
   if (existsSync(output)) timed('move previous runtime aside', () => renameSync(output, backup))
   try {
     mkdirSync(profile, { recursive: true }); mkdirSync(cache, { recursive: true })
-    cpSync(manifestFile, join(cache, 'release-manifest.json'))
+    cpSync(manifestFile, cachedManifestFile)
     const dependencies = { '@deepseek-ai/dsh': DSH_VERSION, '@deepseek-ai/dsh-base': DSH_VERSION,
       '@deepseek-ai/dsh-web-app': DSH_VERSION, '@deepseek-ai/dsh-deepseek-account': DSH_VERSION,
       '@deepseek-ai/dsh-app-boot': DSH_VERSION, '@deepseek-ai/dsh-config-editor': DSH_VERSION,

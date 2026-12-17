@@ -10,16 +10,22 @@ import { pnpmEntryPoint } from './pnpm-entry.mjs'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const packagesRoot = join(root, 'packages')
-const args = process.argv.slice(2)
-const sourceArg = args.find(arg => arg.startsWith('--source='))
-if (args.length !== 1 || !sourceArg || !['local', 'published'].includes(sourceArg.slice('--source='.length))) {
-  throw new Error('Usage: node scripts/package-desktop-release.mjs --source=local|published')
+const [sourceArg, mode, ...extraArgs] = process.argv.slice(2)
+const signedMac = mode === '--signed-mac'
+if (!['--source=local', '--source=published'].includes(sourceArg) || (mode !== undefined && !signedMac) || extraArgs.length > 0) {
+  throw new Error('Usage: node scripts/package-desktop-release.mjs --source=local|published [--signed-mac]')
 }
 const source = sourceArg.slice('--source='.length)
 const platform = process.platform
 if (platform !== 'darwin' && platform !== 'win32') {
   throw new Error(`Desktop installer packaging requires macOS or Windows; found ${platform}`)
 }
+if (signedMac && platform !== 'darwin') throw new Error('--signed-mac requires macOS')
+
+const desktopScripts = join(root, 'apps', 'desktop', 'scripts')
+const buildEnv = signedMac
+  ? (await import('../apps/desktop/scripts/release-preflight.ts')).withoutMacReleaseSecrets(process.env)
+  : process.env
 
 /**
  * The pnpm entry point this script drives.
@@ -29,7 +35,7 @@ if (platform !== 'darwin' && platform !== 'win32') {
  * Resolution itself lives in `pnpm-entry.mjs` so it can be unit tested without a
  * host-dependent `node_modules` layout.
  */
-const run = (label, command, commandArgs, { cwd = root, env = process.env, shell = false } = {}) => {
+const run = (label, command, commandArgs, { cwd = root, env = buildEnv, shell = false } = {}) => {
   console.log(`\n==> ${label}`)
   const result = spawnSync(command, commandArgs, { cwd, env, shell, stdio: 'inherit' })
   if (result.error) throw new Error(`${label} could not start ${command}: ${result.error.message}`)
@@ -49,7 +55,7 @@ const { verifyProfileRelease, verifyReleaseArchives } = await import('../apps/de
 runPnpm('Check Desktop packaging', ['--filter', 'dsh-plugin-desktop', platform === 'win32' ? 'check:win-package' : 'check:mac-package'])
 
 const version = JSON.parse(readFileSync(join(root, 'apps/desktop/package.json'), 'utf8')).version
-const commit = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim()
+const commit = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, env: buildEnv, encoding: 'utf8' }).trim()
 const releaseDirectory = join(root, 'apps/desktop', 'build', `workdsh-profile-release-${source}-${commit.slice(0, 12)}-${Date.now()}`)
 
 if (source === 'local') {
@@ -59,7 +65,7 @@ if (source === 'local') {
   const desktopManifestPath = join(releaseDirectory, 'release-manifest.json')
   const desktopManifest = JSON.parse(readFileSync(desktopManifestPath, 'utf8'))
   if (desktopManifest.sourceCommit !== commit || desktopManifest.sourceDirty) {
-    const changed = execFileSync('git', ['diff', '--name-only', '--ignore-submodules=dirty', 'HEAD', '--', 'packages', 'profiles', 'upstream.json'], { cwd: root, encoding: 'utf8' }).trim()
+    const changed = execFileSync('git', ['diff', '--name-only', '--ignore-submodules=dirty', 'HEAD', '--', 'packages', 'profiles', 'upstream.json'], { cwd: root, env: buildEnv, encoding: 'utf8' }).trim()
     throw new Error(`The Desktop Profile archives are not a clean package of this commit: commit=${desktopManifest.sourceCommit}/${commit}, sourceDirty=${desktopManifest.sourceDirty}, changed=${changed || '(none)'}`)
   }
 } else {
@@ -86,12 +92,17 @@ if (source === 'local') {
   verifyReleaseArchives(manifest, releaseDirectory)
 }
 
-const runtimeEnv = { ...process.env, WORKDSH_RELEASE_DIRECTORY: releaseDirectory }
+const runtimeEnv = { ...buildEnv, WORKDSH_RELEASE_DIRECTORY: releaseDirectory }
 runPnpm('Prepare the single kaiwu DSH Profile', ['--filter', 'dsh-plugin-desktop', 'prepare:workdsh-runtime'], { env: runtimeEnv })
 runPnpm('Prepare bundled Python and Node.js', ['--filter', 'dsh-plugin-desktop', 'prepare:workdsh-primary-runtime'], { env: runtimeEnv })
 runPnpm('Prepare official command management adapters', ['--filter', 'dsh-plugin-desktop', 'prepare:workdsh-command'], { env: runtimeEnv })
-run('Build the Desktop installer', process.execPath, [join(root, 'apps/desktop', 'scripts', platform === 'win32' ? 'package-win.ts' : 'package-mac.ts')], {
-  env: { ...runtimeEnv, DSH_PACKAGE_CHECK_ALREADY_RAN: '1' },
+const installerScript = platform === 'win32' ? 'package-win.ts' : signedMac ? 'release-mac.ts' : 'package-mac.ts'
+run('Build the Desktop installer', process.execPath, [join(desktopScripts, installerScript)], {
+  env: {
+    ...(signedMac ? process.env : buildEnv),
+    WORKDSH_RELEASE_DIRECTORY: releaseDirectory,
+    DSH_PACKAGE_CHECK_ALREADY_RAN: '1',
+  },
 })
 
 console.log(`\nDesktop package completed using ${source === 'local' ? 'this commit\'s kaiwu packages' : 'the published kaiwu Profile'}.`)

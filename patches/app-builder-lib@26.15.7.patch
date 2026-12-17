@@ -1,3 +1,24 @@
+diff --git a/out/toolsets/windows.js b/out/toolsets/windows.js
+--- a/out/toolsets/windows.js
++++ b/out/toolsets/windows.js
+@@ -196,8 +196,15 @@ async function getMakeNsisPath(nsis, customBinary) {
+         return { path: path.resolve(bundlePath, "linux", "makensis"), env };
+     };
+     const entrypointBundle = (bundlePath) => {
+-        // the entrypoint script auto-sets NSISDIR
+-        return { path: path.resolve(bundlePath, process.platform === "win32" ? "makensis.cmd" : "makensis") };
++        if (process.platform === "win32") {
++            // Calling the bundled .cmd wrapper reparses NSIS -X arguments and can break quoted paths.
++            const windowsBundle = path.resolve(bundlePath, "windows");
++            const executable = path.resolve(windowsBundle, "Bin", "makensis.exe");
++            if (require("node:fs").existsSync(executable)) {
++                return { path: executable, env: { NSISDIR: windowsBundle } };
++            }
++        }
++        return { path: path.resolve(bundlePath, process.platform === "win32" ? "makensis.cmd" : "makensis") };
+     };
+     const overridePath = await (0, builder_util_1.resolveEnvToolsetPath)("ELECTRON_BUILDER_NSIS_DIR", "directory");
+     if (overridePath != null) {
 diff --git a/out/codeSign/macCodeSign.js b/out/codeSign/macCodeSign.js
 index 3bde9755d703a70fc3a45c048c249559fef78d82..9db6a66ee59dbe28a167683b791d835766f279dd 100644
 --- a/out/codeSign/macCodeSign.js

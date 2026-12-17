@@ -5,7 +5,9 @@ import { PRODUCT_PACKAGES } from './workdsh-package-boundary.mjs'
 export const PRODUCT_SERVICES = Object.freeze({
   'workdsh-plugin-connectors': 'workdshConnectors',
   'workdsh-plugin-experts': 'workdshExperts',
+  'workdsh-plugin-knowledge': 'workdshKnowledge',
   'workdsh-plugin-library': 'workdshLibrary',
+  'workdsh-plugin-official-writing': 'workdshOfficialWriting',
   'workdsh-plugin-projects': 'workdshProjects',
   'workdsh-plugin-skills': 'workdshSkills',
   'workdsh-plugin-workbenches': 'workdshWorkbenchRegistration',
