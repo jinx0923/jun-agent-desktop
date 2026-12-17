@@ -43,6 +43,28 @@ it('confirms an already absent root only after CIM finds no owned descendants an
   expect(process.kill).toHaveBeenCalledWith(424242, 0)
 })
 
+it('accepts a slow PowerShell query within the process-tree cleanup deadline', async () => {
+  const { child } = fixture([], { exited: true })
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+  try {
+    vi.mocked(spawn).mockImplementationOnce(() => {
+      const task = Object.assign(new EventEmitter(), {
+        stdout: new EventEmitter(), stderr: new EventEmitter(), kill: vi.fn(),
+      })
+      setTimeout(() => {
+        task.stdout.emit('data', '[]')
+        task.emit('close', 0)
+      }, 7_000)
+      return task as unknown as ChildProcess
+    })
+    const outcome = cleanOwnedProcessTree(child).catch((error: unknown) => error)
+    await vi.advanceTimersByTimeAsync(7_000)
+    expect(await outcome).toBeUndefined()
+  } finally {
+    vi.useRealTimers()
+  }
+})
+
 it('accepts a single CIM process object from PowerShell ConvertTo-Json', async () => {
   Object.defineProperty(process, 'platform', { value: 'win32', configurable: true })
   vi.spyOn(Date, 'now').mockReturnValue(1000)
@@ -139,6 +161,7 @@ it('does not claim a parent generation that predates the owned spawn window', ()
   expect(selectOwnedWindowsProcesses([{ pid: 42, ppid: 1, createdAt: 800 }, { pid: 43, ppid: 42, createdAt: 950 }], { pid: 42, startedAt: 900, registeredAt: 1000, exitedAt: 1100 })).toEqual([])
 })
 
+// The test deadline leaves time for the first cleanup and its fallback attempt.
 it.skipIf(platform.value !== 'win32')('reclaims a real Windows tool after its tracked parent has exited', async () => {
   const actual = await vi.importActual<typeof import('node:child_process')>('node:child_process')
   vi.mocked(spawn).mockImplementation(actual.spawn)
@@ -163,4 +186,4 @@ tool.stdout.once('data',data=>{process.stdout.write(data,()=>process.exit(0))});
     // an unrelated process based on a possibly reused naked PID.
     await cleanOwnedProcessTree(parent)
   }
-}, 20_000)
+}, 45_000)
