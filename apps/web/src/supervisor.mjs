@@ -52,7 +52,7 @@ export function staleReplaced(host, now = Date.now()) {
 /**
  * How long a member host may take to answer its first request.
  *
- * The composition is the whole product — official bundles, six kaiwu features and
+ * The composition is the whole product — official bundles, six junstack features and
  * the community catalog — so a cold boot opens SQLite domains and mounts every
  * plugin before it binds. Measured at tens of seconds on a loaded machine, so the
  * window is generous: waiting longer costs a slow first page, while giving up early

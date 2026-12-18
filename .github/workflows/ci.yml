@@ -103,7 +103,7 @@ jobs:
       - if: needs.changes.outputs.product == 'true'
         run: pnpm check
 
-  # Shared kaiwu packages: build, types, unit tests and the browser-dependent
+  # Shared junstack packages: build, types, unit tests and the browser-dependent
   # suites. The packages are members of the single root workspace, so nothing
   # here needs a shell to reach them.
   packages-check:

@@ -53,7 +53,7 @@ try {
   }
   for (const bundle of bundles) {
     if (!bundle.enabled || bundle.installed !== installedInProfile || bundle.removable || bundle.error) {
-      throw new Error(`kaiwu product bundle is inactive or invalid: ${bundle.name}: ${JSON.stringify(bundle)}`)
+      throw new Error(`junstack product bundle is inactive or invalid: ${bundle.name}: ${JSON.stringify(bundle)}`)
     }
   }
   const connection = allBundles.find(row => row.name === 'workdsh-enterprise-connection')
@@ -71,7 +71,7 @@ try {
       throw new Error(`Community catalog integration is inactive or invalid: ${name}: ${JSON.stringify(bundle)}`)
     }
   }
-  console.log(`Verified plugin manager exposes exactly ${expected.length} ${installedInProfile ? 'installed' : 'installation-provided'} kaiwu product bundles: ${names.join(', ')}`)
+  console.log(`Verified plugin manager exposes exactly ${expected.length} ${installedInProfile ? 'installed' : 'installation-provided'} junstack product bundles: ${names.join(', ')}`)
 } finally {
   try {
     await ctx?.fiber.dispose()

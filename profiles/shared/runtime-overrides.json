@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "dshVersion": "0.2.2-rc.5",
   "note": [
-    "Product-owned pnpm overrides for the composed kaiwu Profile.",
+    "Product-owned pnpm overrides for the composed junstack Profile.",
     "The packaged Desktop Profile, and every member Profile it upgrades, pins the whole",
     "official @deepseek-ai/dsh* graph to the single DSH version locked in upstream.json,",
     "plus the fixed third-party pins below. Desktop writes this table into the installation",

@@ -343,7 +343,7 @@ export function createAdminApi(options) {
    *
    * The valve is not a permission: it removes a resource-hungry community plugin
    * from every member's composition so a small machine can carry the product. It is
-   * deliberately limited to the catalog — the official bundles and the kaiwu
+   * deliberately limited to the catalog — the official bundles and the junstack
    * features are the product, and a deployment that wants less builds less.
    */
   const readCapabilities = actor => {

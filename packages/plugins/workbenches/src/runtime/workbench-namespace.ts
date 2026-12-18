@@ -1,5 +1,5 @@
 /**
- * A kaiwu workbench declares itself in the product namespace of its package
+ * A junstack workbench declares itself in the product namespace of its package
  * manifest. Shipped business plugins declare `kaiwu.workbench`; the development
  * scaffolding and development sources write `workdsh.workbench`. Both are the
  * same declaration, so every reader has to accept either spelling — reading only

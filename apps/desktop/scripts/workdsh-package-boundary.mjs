@@ -1,4 +1,4 @@
-// Review this inventory when the kaiwu release adds or removes a package.
+// Review this inventory when the junstack release adds or removes a package.
 // Only product packages are selected or exposed by the default personal Profile.
 export const PRODUCT_PACKAGES = Object.freeze([
   'workdsh-plugin-connectors',
@@ -75,7 +75,7 @@ export const CATALOG_PACKAGE_INSTALL_SPECS = Object.freeze({
   'dsh-session-cleaner': 'github:jackxiao17/dsh-session-cleaner#v0.7.9',
 })
 
-/** Dependency string written into the packaged kaiwu Profile. */
+/** Dependency string written into the packaged junstack Profile. */
 export function catalogDependencySpec(name) {
   return CATALOG_PACKAGE_INSTALL_SPECS[name] ?? CATALOG_PACKAGES[name]
 }

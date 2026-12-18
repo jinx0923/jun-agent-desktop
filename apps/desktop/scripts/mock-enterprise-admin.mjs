@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/** Local kaiwu Admin contract mock for Desktop enterprise-zone acceptance. */
+/** Local junstack Admin contract mock for Desktop enterprise-zone acceptance. */
 import { createServer } from 'node:http'
 import { randomBytes } from 'node:crypto'
 import { writeFileSync } from 'node:fs'

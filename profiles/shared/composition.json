@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "dshVersion": "0.2.2-rc.5",
   "note": [
-    "The one bundle composition both shells ship: official bundles, then the kaiwu product",
-    "features, then the community catalog, then the non-kaiwu personal extras.",
+    "The one bundle composition both shells ship: official bundles, then the junstack product",
+    "features, then the community catalog, then the non-junstack personal extras.",
     "Desktop materializes it as its immutable installation; Web points one installation",
     "anchor at the same set and gives every member a writable profile with no dependencies",
     "of its own. Order is the patch-chain order, so it is part of the contract.",

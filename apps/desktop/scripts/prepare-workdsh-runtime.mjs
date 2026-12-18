@@ -264,7 +264,7 @@ function timed(label, step) {
 const pnpmInProfile = (...args) => run(process.platform === 'win32' ? 'npx.cmd' : 'npx', ['--yes', `pnpm@${OFFICIAL_PNPM_VERSION}`, '--dir', profile, ...args], { shell: process.platform === 'win32' })
 /**
  * Everything in the marker except our own archives' bytes. When only those changed
- * (the everyday "edited a kaiwu plugin" case), the official runtime, catalog and
+ * (the everyday "edited a junstack plugin" case), the official runtime, catalog and
  * overrides are already right and only the owned packages need replacing.
  */
 function markerBase(serialized) {
@@ -410,7 +410,7 @@ if (!prepared) {
     // as null. Fail closed instead: a Profile without its official-version pins is
     // not a releasable installation.
     const overrideTable = Object.entries(manifest.runtimeOverrides ?? {})
-    if (overrideTable.length === 0) throw new Error('kaiwu release carries no product-owned runtime overrides; repack the Profile with scripts/pack-workdsh-profile.mjs')
+    if (overrideTable.length === 0) throw new Error('junstack release carries no product-owned runtime overrides; repack the Profile with scripts/pack-workdsh-profile.mjs')
     const overrides = overrideTable.map(([name, version]) => `  ${JSON.stringify(name)}: ${JSON.stringify(version)}`).join('\n')
     writeFileSync(join(profile, 'pnpm-workspace.yaml'), 'autoInstallPeers: true\nstrictPeerDependencies: false\n' + runtimeArchitectureYaml(architecture) + 'overrides:\n' + overrides + '\n')
     timed('pnpm install (full)', () => pnpmInProfile('install', '--prod', '--ignore-scripts'))
@@ -469,7 +469,7 @@ if (!prepared) {
       rmSync(output, { recursive: true, force: true })
       if (existsSync(backup)) renameSync(backup, output)
     } catch (rollback) {
-      console.error(`kaiwu runtime rollback failed (${String(rollback)}); the previous runtime is still at ${backup}`)
+      console.error(`junstack runtime rollback failed (${String(rollback)}); the previous runtime is still at ${backup}`)
     }
     throw error
   }

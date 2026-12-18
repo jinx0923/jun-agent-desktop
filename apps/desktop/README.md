@@ -65,4 +65,4 @@ Official Desktop archives separately supply Node, pnpm, Python, Office assets an
 
 The public product identity is **junstack**; the UI display name is **钧智**. Branding and experience overlays on top of upstream WorkDSH (packaged names, connection shell, Profile patches, upgrade checklist) are recorded in [`scripts/praxis/README.md`](../../scripts/praxis/README.md). After merging a newer upstream release, restore any overwritten overlays from that checklist instead of hunting scattered diffs.
 
-The carrier source and packaging scripts live here; shared junstack feature sources live under the repository's `packages/`. Official DSH packages are consumed without a source checkout. Enterprise administration and model forwarding belong to the separate kaiwu Admin repository.
+The carrier source and packaging scripts live here; shared junstack feature sources live under the repository's `packages/`. Official DSH packages are consumed without a source checkout. Enterprise administration and model forwarding belong to the separate enterprise administration repository.

@@ -124,7 +124,7 @@ function sharedDefault(file) {
 /**
  * The bundles an organization may switch off to save resources.
  *
- * Only the community catalog is switchable: the official bundles and the kaiwu
+ * Only the community catalog is switchable: the official bundles and the junstack
  * product features are the product, not a resource valve. A deployment that wants a
  * smaller composition builds a smaller installation.
  */

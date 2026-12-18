@@ -2,7 +2,7 @@
   "name": "praxis-workspace",
   "version": "0.0.0",
   "private": true,
-  "description": "kaiwu praxis product workspace: shared packages plus the Desktop and Web shells",
+  "description": "junstack product workspace: shared packages plus the Desktop and Web shells",
   "license": "MIT",
   "packageManager": "pnpm@11.28.5",
   "engines": {

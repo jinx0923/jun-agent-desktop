@@ -108,34 +108,34 @@ export function verifyDefaultComposition(config) {
  */
 export function verifyRuntimeOverrides(overrides, expectedDshVersion, installedOfficialNames) {
   if (!overrides || typeof overrides !== 'object' || Array.isArray(overrides) || Object.keys(overrides).length === 0) {
-    throw new Error('kaiwu release carries no product-owned runtime overrides')
+    throw new Error('junstack release carries no product-owned runtime overrides')
   }
   if (overrides['@deepseek-ai/dsh'] !== expectedDshVersion) {
-    throw new Error(`kaiwu release does not pin @deepseek-ai/dsh to ${expectedDshVersion}`)
+    throw new Error(`junstack release does not pin @deepseek-ai/dsh to ${expectedDshVersion}`)
   }
   for (const [name, version] of Object.entries(overrides)) {
     if ((name === '@deepseek-ai/dsh' || name.startsWith('@deepseek-ai/dsh-')) && version !== expectedDshVersion) {
-      throw new Error(`kaiwu release overrides ${name} to ${version}; expected ${expectedDshVersion}`)
+      throw new Error(`junstack release overrides ${name} to ${version}; expected ${expectedDshVersion}`)
     }
   }
   // A newly published official package must be pinned too, or the member graph can
   // resolve a second DSH version the moment a plugin asks for it.
   for (const name of installedOfficialNames ?? []) {
     if (name !== '@deepseek-ai/dsh' && !name.startsWith('@deepseek-ai/dsh-')) continue
-    if (overrides[name] === undefined) throw new Error(`kaiwu release does not pin installed official package ${name}`)
+    if (overrides[name] === undefined) throw new Error(`junstack release does not pin installed official package ${name}`)
   }
 }
 
 export function verifyProfileRelease(manifest, expectedDshVersion, expectedPackages) {
   if (manifest?.harness !== expectedDshVersion) {
-    throw new Error(`kaiwu release targets DSH ${manifest?.harness ?? 'unknown'}, but Desktop pins ${expectedDshVersion}`)
+    throw new Error(`junstack release targets DSH ${manifest?.harness ?? 'unknown'}, but Desktop pins ${expectedDshVersion}`)
   }
   verifyRuntimeOverrides(manifest.runtimeOverrides, expectedDshVersion)
   if (expectedPackages) {
     const actual = (manifest.packages ?? []).map(item => item.name).sort()
     const expected = [...expectedPackages].sort()
     if (JSON.stringify(actual) !== JSON.stringify(expected)) {
-      throw new Error(`kaiwu release package set changed: expected ${expected.join(', ')}, found ${actual.join(', ')}`)
+      throw new Error(`junstack release package set changed: expected ${expected.join(', ')}, found ${actual.join(', ')}`)
     }
   }
 }
@@ -144,7 +144,7 @@ export function verifyPackageDshReferences(manifest, expectedDshVersion) {
   for (const field of ['dependencies', 'peerDependencies', 'optionalDependencies']) {
     for (const [name, version] of Object.entries(manifest[field] ?? {})) {
       if ((name === '@deepseek-ai/dsh' || name.startsWith('@deepseek-ai/dsh-')) && version !== expectedDshVersion) {
-        throw new Error(`${manifest.name ?? 'kaiwu package'} references ${name}@${version} in ${field}; expected ${expectedDshVersion}`)
+        throw new Error(`${manifest.name ?? 'junstack package'} references ${name}@${version} in ${field}; expected ${expectedDshVersion}`)
       }
     }
   }

@@ -78,4 +78,4 @@ pnpm check:desktop-dsh-alignment
 
 对外产品身份为 **junstack**，界面显示 **钧智**。相对上游 WorkDSH 的品牌与体验修改（打包名、连接页、Profile 补丁、升级核对清单）集中记录在 [`scripts/praxis/README.md`](../../scripts/praxis/README.md)；合入上游新版本后按该清单恢复被冲掉的覆盖，而不是只搜零散 diff。
 
-外壳源码与打包脚本位于本目录，共享 junstack 功能源码位于仓库 `packages/`。官方 DSH 通过已发布包接入，不检出其源码。企业管理与模型转发由独立的 kaiwu Admin 仓库负责。
+外壳源码与打包脚本位于本目录，共享 junstack 功能源码位于仓库 `packages/`。官方 DSH 通过已发布包接入，不检出其源码。企业管理与模型转发由独立的企业管理后台仓库负责。

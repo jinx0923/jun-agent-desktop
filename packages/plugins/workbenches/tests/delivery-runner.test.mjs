@@ -33,7 +33,7 @@ test('a hanging build times out and cannot reach startup or packaging',async()=>
 });
 
 test('a bundled Node and pnpm JS entry deliver with no system npm or pnpm on PATH',async()=>{
- const dir=await fixture(),primary=await mkdtemp(join(tmpdir(),'kaiwu primary runtime '));let result;
+ const dir=await fixture(),primary=await mkdtemp(join(tmpdir(),'junstack primary runtime '));let result;
  try{
   await mkdir(join(primary,'dependencies'));
   await symlink(pnpmRoot,join(primary,'dependencies/pnpm'),process.platform==='win32'?'junction':'dir');

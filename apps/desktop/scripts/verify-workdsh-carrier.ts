@@ -96,7 +96,7 @@ export async function afterPack(context: PackContext): Promise<void> {
   if (!packagedDeployment.equals(generatedDeployment)) throw new Error('Packaged deployment configuration differs from this build')
   if (!existsSync(archive)) throw new Error(`Missing Electron carrier: ${archive}`)
   const entries = listPackage(archive, { isPack: false }).map(normalizeAsarEntry)
-  if (!entries.includes('lib/workdsh-main.js')) throw new Error('Electron carrier has no kaiwu entry point')
+  if (!entries.includes('lib/workdsh-main.js')) throw new Error('Electron carrier has no junstack entry point')
   if (!entries.includes('lib/connection-preload.cjs')) throw new Error('Electron carrier has no isolated connection preload')
   if (entries.some(entry => entry.startsWith('node_modules/'))) {
     throw new Error('Electron carrier contains duplicate node_modules; Harness must come only from the bundled Profile')
@@ -106,7 +106,7 @@ export async function afterPack(context: PackContext): Promise<void> {
     dependencies?: Record<string, string>
   }
   if (manifest.main !== 'lib/workdsh-main.js' || Object.keys(manifest.dependencies ?? {}).length > 0) {
-    throw new Error('Electron carrier must declare only the kaiwu entry point, without runtime dependencies')
+    throw new Error('Electron carrier must declare only the junstack entry point, without runtime dependencies')
   }
 
   const runtime = join(resources, 'workdsh-runtime')
@@ -168,10 +168,10 @@ export async function afterPack(context: PackContext): Promise<void> {
   const selectedWorkdsh = selected.filter(name => name.startsWith('workdsh-') && name !== 'workdsh-enterprise-connection')
   const directWorkdsh = Object.keys(profileManifest.dependencies ?? {}).filter(name => name.startsWith('workdsh-'))
   if (selectedWorkdsh.length !== productPackages.size || selectedWorkdsh.some(name => !productPackages.has(name))) {
-    throw new Error(`Desktop must select exactly ${productPackages.size} kaiwu product bundles, found ${selectedWorkdsh.join(', ')}`)
+    throw new Error(`Desktop must select exactly ${productPackages.size} junstack product bundles, found ${selectedWorkdsh.join(', ')}`)
   }
   if (directWorkdsh.length !== productPackages.size || directWorkdsh.some(name => !productPackages.has(name))) {
-    throw new Error(`Desktop must directly install exactly ${productPackages.size} kaiwu product bundles, found ${directWorkdsh.join(', ')}`)
+    throw new Error(`Desktop must directly install exactly ${productPackages.size} junstack product bundles, found ${directWorkdsh.join(', ')}`)
   }
   const lockfile = readFileSync(join(profile, 'pnpm-lock.yaml'), 'utf8')
   for (const item of release.packages) {
@@ -179,7 +179,7 @@ export async function afterPack(context: PackContext): Promise<void> {
     const installed = JSON.parse(readFileSync(join(profile, 'node_modules', item.name, 'package.json'), 'utf8')) as { version?: string; exports?: Record<string, unknown>; peerDependencies?: Record<string, string> }
     if (installed.version !== item.version) throw new Error(`Bundled owned version mismatch: ${item.name}`)
     if (!productPackages.has(item.name) && Object.hasOwn(profileManifest.dependencies ?? {}, item.name)) {
-      throw new Error(`Internal kaiwu service is a direct product dependency: ${item.name}`)
+      throw new Error(`Internal junstack service is a direct product dependency: ${item.name}`)
     }
     const dependencies = productPackages.has(item.name) ? profileManifest.dependencies : profileManifest.optionalDependencies
     if (dependencies?.[item.name]?.replaceAll('\\', '/') !== `file:../../package-cache/${item.filename}`) {
@@ -193,7 +193,7 @@ export async function afterPack(context: PackContext): Promise<void> {
   verifyDefaultComposition(patch)
   for (const name of release.packages.map(item => item.name).filter(name => !productPackages.has(name) && !ENTERPRISE_PACKAGES.includes(name))) {
     if (['workdsh-contracts', 'workdsh-ui', 'workdsh-provider-browser-session'].includes(name)) continue // inserted by the bundle patch
-    if (!patch.includes(`name: ${name}`)) throw new Error(`Internal kaiwu service is missing from Profile patch: ${name}`)
+    if (!patch.includes(`name: ${name}`)) throw new Error(`Internal junstack service is missing from Profile patch: ${name}`)
   }
   if (/file:(?:\/|[a-z]:)/iu.test(lockfile)) {
     throw new Error('Bundled plugin lockfile contains a build-machine path')
@@ -229,7 +229,7 @@ export async function afterPack(context: PackContext): Promise<void> {
   const inventoryCheck = fileURLToPath(new URL('./verify-product-plugin-inventory.mjs', import.meta.url))
   const inventory = runNode([inventoryCheck, runtime], 120_000)
   if (inventory.error || inventory.status !== 0) {
-    throw new Error(`Packaged kaiwu plugin inventory check failed: ${String(inventory.error ?? inventory.stderr)}`)
+    throw new Error(`Packaged junstack plugin inventory check failed: ${String(inventory.error ?? inventory.stderr)}`)
   }
   process.stdout.write(String(inventory.stdout ?? ''))
   const hostCheck = fileURLToPath(new URL('./verify-installation-anchor.mjs', import.meta.url))

@@ -18,7 +18,7 @@ metadata:
 - 三款怎么组合、5 分钟电梯稿：[组合口径](references/portfolio.md)
 - AI 专有云：[ANI](references/ai-private-cloud.md)
 - 容器云：[KuberCon](references/kubercon.md)
-- 钧智工作台：[钧智](references/kaiwu-praxis.md)
+- 钧智工作台：[钧智](references/junstack.md)
 - 时长脚本和对外禁说：[现场脚本与禁说](references/demo-and-boundaries.md)
 
 ## 流程

@@ -1,7 +1,7 @@
 # One pnpm workspace for the whole product.
 #
 # Members:
-#   packages/**        shared kaiwu packages (base assembly, UI, common plugins)
+#   packages/**        shared junstack packages (base assembly, UI, common plugins)
 #   apps/desktop       the Electron shell
 #   apps/web           the Web shell (organization process, member carrier)
 #
