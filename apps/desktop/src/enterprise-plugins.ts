@@ -186,13 +186,13 @@ export async function composeInstalledEnterprisePlugins(
  const sourceManifest=JSON.parse(readFileSync(join(source,'package.json'),'utf8')) as ProfileManifest;
  const connectionRoot=connectionSpec(sourceManifest)?join(source,'node_modules','workdsh-enterprise-connection'):source;
  const toPack=new Map<string,string>();
- for(const name of names){
-  const directory=join(connectionRoot,'node_modules',name);
+ for(const name of names)toPack.set(name,join(connectionRoot,'node_modules',name));
+ // Map iteration also visits dependencies added during the walk. Service peers
+ // still resolve from the bundled installation instead of being reinstalled.
+ for(const [name,directory] of toPack){
   const pkg=JSON.parse(readFileSync(join(directory,'package.json'),'utf8')) as PackageManifest;
-  toPack.set(name,directory);
-  // Offline customer networks cannot fetch production deps such as schemastery.
-  for(const [depName] of Object.entries(pkg.dependencies??{})){
-   if(toPack.has(depName)||manifest.dependencies[depName]?.startsWith('file:./enterprise-plugin-archives/'))continue;
+  for(const depName of Object.keys(pkg.dependencies??{})){
+   if(toPack.has(depName))continue;
    const depDirectory=resolveInstalledPackage(directory,depName);
    if(!depDirectory)throw Error(`企业插件缺少运行依赖：${depName}（${name}）`);
    toPack.set(depName,depDirectory);
