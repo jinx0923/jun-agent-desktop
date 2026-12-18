@@ -72,7 +72,7 @@ pnpm check:desktop-dsh-alignment
 
 推送到 `junstack/main` 会生成预览安装包。进入 CNB 仓库该次提交的详情，从提交附件下载对应的 `.exe` 或 `.dmg`。文件名包含提交号，附件保留 14 天。预览包用于测试。Windows 包未做 Authenticode 签名，macOS 预览包未做 Apple 公证。
 
-安装界面、快捷方式和 macOS 应用显示「钧智」，交付文件使用 `junstack-` 前缀。Electron 的应用标识沿用 `io.kaiwu.desktop`，以保留安装和系统识别身份。Windows 从旧版升级前请先退出旧应用。macOS 用 Finder 拖拽安装时，旧的 `开物Praxis.app` 和新的 `钧智.app` 使用不同文件名，可能同时留在「应用程序」中。
+安装界面、快捷方式和 macOS 应用显示「钧智」，交付文件使用 `junstack-` 前缀。Electron 的应用标识为 `io.junstack.desktop`。
 
 正式发布从 CNB 默认分支可达的提交推送 `desktop-v<版本>` 标签。版本须与 `apps/desktop/package.json` 一致，对应的 `.github/release-notes/<标签>.md` 须有正文。正式 macOS Runner 使用对应的架构标签和 `desktop-macos-signing`，并把这类节点限制给受信任的发布任务。使用现有 `dist:mac` 脚本支持的 Developer ID Application 签名和 Apple 公证凭据，配置在专用 Runner 或从 CNB 密钥仓库仅注入发布任务。三个安装包通过各自的打包校验并上传后，CNB Release 才会发布，并提供 `SHA256SUMS`。Windows 正式包沿用仓库的未签名打包流程。
 

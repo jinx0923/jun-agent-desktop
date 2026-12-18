@@ -20,12 +20,12 @@ import { RELEASE_PACKAGES } from '../apps/desktop/scripts/workdsh-package-bounda
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const build = join(root, 'apps/desktop/build')
-const statePath = join(build, 'kaiwu-sync.json')
-const lockPath = join(build, 'kaiwu-sync.lock')
+const statePath = join(build, 'junstack-sync.json')
+const lockPath = join(build, 'junstack-sync.lock')
 const release = join(build, 'workdsh-profile-release-dev')
-const enterpriseCache = join(build, 'kaiwu-enterprise-dev')
+const enterpriseCache = join(build, 'junstack-enterprise-dev')
 const runtime = join(build, 'workdsh-runtime')
-const profile = join(runtime, 'profiles/kaiwu')
+const profile = join(runtime, 'profiles/junstack')
 const ENTERPRISE = ['workdsh-enterprise-connection', 'workdsh-provider-identity-enterprise', 'workdsh-plugin-enterprise-collaboration']
 // Inputs of packing and of preparing the installation, besides the packages themselves.
 const PACK_INPUTS = ['apps/desktop/scripts', 'profiles', 'upstream.json']
@@ -98,7 +98,7 @@ function fileHash(path) {
   return hash
 }
 function digest(paths, ...extra) {
-  const hash = createHash('sha256').update('kaiwu-sync-1\n' + extra.join('\n') + '\n')
+  const hash = createHash('sha256').update('junstack-sync-1\n' + extra.join('\n') + '\n')
   for (const path of [...paths].sort()) {
     const content = fileHash(path)
     if (content) hash.update(path + '\0' + content + '\n')

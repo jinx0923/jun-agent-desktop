@@ -66,7 +66,7 @@
     "vitest": "4.1.8"
   },
   "build": {
-    "appId": "io.kaiwu.desktop",
+    "appId": "io.junstack.desktop",
     "productName": "钧智",
     "executableName": "钧智",
     "asar": {
@@ -194,13 +194,13 @@
         "to": "workdsh-runtime",
         "filter": [
           "runtime/cli/**",
-          "profiles/kaiwu/**",
+          "profiles/junstack/**",
           "package-cache/**",
           "enterprise-plugins/**",
           "node/**",
           "primary-runtime/**",
           "office-skills/**",
-          "!profiles/kaiwu/node_modules/**/*.pdb"
+          "!profiles/junstack/node_modules/**/*.pdb"
         ]
       }
     ],

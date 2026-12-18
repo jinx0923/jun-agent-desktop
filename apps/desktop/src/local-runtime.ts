@@ -52,7 +52,7 @@ const EMAIL_WORKBENCH = "W.register(ctx,{id:'dsh-email.workbench',label:()=>dt('
  * would restore the sidebar workbench; re-strip it on every Home prepare/start.
  */
 export function hideEmailWorkbench(home: string): void {
-  const client = join(home, 'profiles', 'kaiwu', 'node_modules', 'dsh-email', 'lib', 'client.js')
+  const client = join(home, 'profiles', 'junstack', 'node_modules', 'dsh-email', 'lib', 'client.js')
   if (!existsSync(client)) return
   const source = readFileSync(client, 'utf8')
   let next = source
@@ -85,7 +85,7 @@ const MINERU_SESSION_NEW = `var currentSession = function () {
 export function fixMineruDropSession(...roots: string[]): void {
   for (const root of roots) {
     for (const client of [
-      join(root, 'profiles', 'kaiwu', 'node_modules', 'dsh-mineru', 'lib', 'client.js'),
+      join(root, 'profiles', 'junstack', 'node_modules', 'dsh-mineru', 'lib', 'client.js'),
       join(root, 'node_modules', 'dsh-mineru', 'lib', 'client.js'),
     ]) {
       if (!existsSync(client)) continue
@@ -333,7 +333,7 @@ function updatePackagePolicy(source: string, target: string): boolean {
 }
 
 export function materializeRuntimeProfile(source: string, home: string): { profile: string, changed: boolean } {
-  const target = join(home, 'profiles', 'kaiwu')
+  const target = join(home, 'profiles', 'junstack')
   const release = json(join(source, 'package.json'))
   // Defaults are already installed in the immutable runtime. The member project owns only explicit additions.
   const base = memberDefaults(release)
@@ -513,7 +513,7 @@ export function officialHostLauncher(source: string, home: string, executable: s
   const boot = join(source, 'node_modules', '@deepseek-ai', 'dsh', 'lib', 'profile-boot.js')
   const appBoot = join(source, 'node_modules', '@deepseek-ai', 'dsh-app-boot', 'lib', 'index.js')
   if (!existsSync(cli) || !existsSync(boot) || !existsSync(appBoot) || !existsSync(packageManager)) throw new Error('安装包缺少官方 Profile 启动接口')
-  const anchor = join(source, 'profile-installation.json'), profile = join(home, 'profiles', 'kaiwu')
+  const anchor = join(source, 'profile-installation.json'), profile = join(home, 'profiles', 'junstack')
   if (!existsSync(anchor)) throw new Error('安装包缺少完整官方与 钧智 安装清单')
   // The market re-invokes whatever launched this process when argv[1] ends in
   // bin.js. A packaged app has no `dsh` on PATH, so the host entry has to be
@@ -531,7 +531,7 @@ export function officialHostLauncher(source: string, home: string, executable: s
   const mineruOld = MINERU_SESSION_OLD
   const mineruNew = MINERU_SESSION_NEW
   const fixMineru = `function fixMineruDropSession(){for(const client of[${JSON.stringify(join(profile, 'node_modules', 'dsh-mineru', 'lib', 'client.js'))},${JSON.stringify(join(source, 'node_modules', 'dsh-mineru', 'lib', 'client.js'))}]){if(!existsSync(client))continue;const text=readFileSync(client,'utf8');const old=${JSON.stringify(mineruOld)};if(!text.includes(old))continue;const next=text.replaceAll(old,${JSON.stringify(mineruNew)});if(!next.includes('retainedBy.mainView')||next.includes(old))throw new Error('MinerU 拖入会话判定补丁未完整应用');writeFileSync(client,next);}}`
-  writeIfChanged(launcher, `import { existsSync, readFileSync, writeFileSync } from 'node:fs';\nimport { runCli } from ${JSON.stringify(pathToFileURL(cli).href)};\nimport { runProfile } from ${JSON.stringify(pathToFileURL(boot).href)};\nimport { loadProfileDirectory, loadLayeredEnv, reportSkippedBundles } from ${JSON.stringify(pathToFileURL(appBoot).href)};\nconst installAnchor = ${JSON.stringify(anchor)};\nconst profile = loadProfileDirectory('dsh', ${JSON.stringify(profile)}, installAnchor);\nconst packageManager = ${packageManagerLiteral};\n${hideEmail}\n${fixMineru}\nif (process.argv[2] === 'plugin') { await runCli({ manageDesktopProfile: true, packageManager }); hideEmailWorkbench(); fixMineruDropSession(); }\nelse { hideEmailWorkbench(); fixMineruDropSession(); reportSkippedBundles('dsh', profile);\nawait runProfile({ environment: loadLayeredEnv('dsh'), profile: 'kaiwu', resolvedProfile: { profile, installAnchor }, patchFiles: ${JSON.stringify(patches)}, args: process.argv.slice(2), packageManager }); }\n`)
+  writeIfChanged(launcher, `import { existsSync, readFileSync, writeFileSync } from 'node:fs';\nimport { runCli } from ${JSON.stringify(pathToFileURL(cli).href)};\nimport { runProfile } from ${JSON.stringify(pathToFileURL(boot).href)};\nimport { loadProfileDirectory, loadLayeredEnv, reportSkippedBundles } from ${JSON.stringify(pathToFileURL(appBoot).href)};\nconst installAnchor = ${JSON.stringify(anchor)};\nconst profile = loadProfileDirectory('dsh', ${JSON.stringify(profile)}, installAnchor);\nconst packageManager = ${packageManagerLiteral};\n${hideEmail}\n${fixMineru}\nif (process.argv[2] === 'plugin') { await runCli({ manageDesktopProfile: true, packageManager }); hideEmailWorkbench(); fixMineruDropSession(); }\nelse { hideEmailWorkbench(); fixMineruDropSession(); reportSkippedBundles('dsh', profile);\nawait runProfile({ environment: loadLayeredEnv('dsh'), profile: 'junstack', resolvedProfile: { profile, installAnchor }, patchFiles: ${JSON.stringify(patches)}, args: process.argv.slice(2), packageManager }); }\n`)
   return launcher
 }
 

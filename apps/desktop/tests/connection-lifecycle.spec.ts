@@ -55,7 +55,7 @@ it('enforces the packaged backend, uses bundled enterprise identity, and clears 
   writeFileSync(join(root, 'resources/workdsh-config.json'), JSON.stringify({ enterprise: { backendUrl: 'https://company.test' } }))
   const savedBackend = JSON.stringify({ backend: 'https://other.test' })
   writeFileSync(join(state.userData, 'enterprise-backend.json'), savedBackend)
-  const source = join(root, 'bundle/profiles/kaiwu'), home = join(root, 'personal')
+  const source = join(root, 'bundle/profiles/junstack'), home = join(root, 'personal')
   for (const path of ['@deepseek-ai/dsh/lib', '@deepseek-ai/dsh-app-boot/lib', 'pnpm/bin']) mkdirSync(join(source, 'node_modules', path), { recursive: true })
   writeFileSync(join(source, 'node_modules/@deepseek-ai/dsh/package.json'), JSON.stringify({ version: '0.2.0-rc.2' }))
   writeFileSync(join(source, 'node_modules/@deepseek-ai/dsh/lib/bin.js'), '')
@@ -98,14 +98,14 @@ it('enforces the packaged backend, uses bundled enterprise identity, and clears 
     const loginPage = state.windows[1]
     expect(loginPage.url).toMatch(/^data:text\/html/)
     expect(vi.mocked(spawn)).not.toHaveBeenCalled()
-    const signIn = state.handlers['kaiwu:enterprise-login']!
+    const signIn = state.handlers['junstack:enterprise-login']!
     expect(await signIn({ sender: {} }, { account: 'a', password: 'secret' })).toEqual({ error: '此页面不能发起企业登录' })
     expect(await signIn({ sender: loginPage.webContents }, { account: 'a', password: 'secret' })).toEqual({})
     expect(state.logins).toEqual(['https://company.test'])
     expect(readFileSync(join(state.userData, 'enterprise-backend.json'), 'utf8')).toBe(savedBackend)
     expect(spawn).toHaveBeenCalledOnce()
-    expect(state.handlers['kaiwu:enterprise-install']).toBeUndefined()
-    expect(existsSync(join(enterprise.home, 'profiles/kaiwu/node_modules/workdsh-provider-identity-enterprise'))).toBe(false)
+    expect(state.handlers['junstack:enterprise-install']).toBeUndefined()
+    expect(existsSync(join(enterprise.home, 'profiles/junstack/node_modules/workdsh-provider-identity-enterprise'))).toBe(false)
     const launch = vi.mocked(spawn).mock.calls[0]!
     expect(launch[2]?.env?.DSH_HOME).toBe(enterprise.home)
     expect(launch[2]?.env?.DSH_AGENTS_HOME).toBe(join(enterprise.root, 'agents'))
@@ -120,7 +120,7 @@ it('enforces the packaged backend, uses bundled enterprise identity, and clears 
     state.loadGate = new Promise<void>(resolve => { finishLoad = resolve })
     const loadingPage = state.windows[1]
     const loadingLoadsBeforeReady = loadingPage.loads.length
-    expect(loadingPage.sent).toEqual([{ channel: 'kaiwu:loading-step', payload: { kind: 'enterprise', step: 'plugins' } }])
+    expect(loadingPage.sent).toEqual([{ channel: 'junstack:loading-step', payload: { kind: 'enterprise', step: 'plugins' } }])
     children[0].stdout.emit('data', Buffer.from('dsh web: http://127.0.0.1:19999/?token=local-token'))
     const workspace = state.windows[2]
     expect(workspace.url).toContain('127.0.0.1:19999')
@@ -128,8 +128,8 @@ it('enforces the packaged backend, uses bundled enterprise identity, and clears 
     expect(decodeURIComponent(loadingPage.url)).toContain('正在')
     expect(loadingPage.loads.length).toBe(loadingLoadsBeforeReady)
     expect(loadingPage.sent).toEqual([
-      { channel: 'kaiwu:loading-step', payload: { kind: 'enterprise', step: 'plugins' } },
-      { channel: 'kaiwu:loading-step', payload: { kind: 'enterprise', step: 'start' } },
+      { channel: 'junstack:loading-step', payload: { kind: 'enterprise', step: 'plugins' } },
+      { channel: 'junstack:loading-step', payload: { kind: 'enterprise', step: 'start' } },
     ])
     finishLoad()
     await vi.waitFor(() => expect(loadingPage.destroyed).toBe(true))

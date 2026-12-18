@@ -29,7 +29,7 @@ export const HOST_DIRECTORY = '.praxis-host'
  * Describe and validate one installation.
  *
  * @param directory - the installation root (Desktop ships it as
- *   `workdsh-runtime/profiles/kaiwu`).
+ *   `workdsh-runtime/profiles/junstack`).
  * @returns `{ directory, anchor, boot, appBoot }` with absolute paths.
  */
 export function readInstallation(directory) {

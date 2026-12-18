@@ -1,13 +1,13 @@
 /**
  * A junstack workbench declares itself in the product namespace of its package
- * manifest. Shipped business plugins declare `kaiwu.workbench`; the development
+ * manifest. Shipped business plugins declare `junstack.workbench`; the development
  * scaffolding and development sources write `workdsh.workbench`. Both are the
  * same declaration, so every reader has to accept either spelling — reading only
  * one of them silently rejects real installed packages.
  *
  * Precedence follows the rename direction: `workdsh` wins when both appear.
  */
-const NAMESPACE_KEYS = ['workdsh', 'kaiwu'] as const;
+const NAMESPACE_KEYS = ['workdsh', 'junstack'] as const;
 
 export type WorkbenchDeclarationRead =
   | { readonly status: 'absent' }

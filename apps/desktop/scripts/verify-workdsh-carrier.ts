@@ -122,7 +122,7 @@ export async function afterPack(context: PackContext): Promise<void> {
   if(!expectedArch||!['darwin','win32'].includes(context.electronPlatformName))throw Error('Unsupported packaged binary resource target')
   const binaryTarget=`${context.electronPlatformName==='darwin'?'mac':'win'}-${expectedArch}`
   verifyOfficialRuntimeProvenance(join(runtime,'primary-runtime'),binaryTarget)
-  const profile = join(runtime, 'profiles', 'kaiwu')
+  const profile = join(runtime, 'profiles', 'junstack')
   // Inspect copied Resources bytes: a preparation log or receipt cannot prove
   // that the official Conversation frame actually reached this installer.
   await verifyNativeWorkbenchFrame(profile)
@@ -198,7 +198,7 @@ export async function afterPack(context: PackContext): Promise<void> {
   if (/file:(?:\/|[a-z]:)/iu.test(lockfile)) {
     throw new Error('Bundled plugin lockfile contains a build-machine path')
   }
-  const packages = join(runtime, 'profiles', 'kaiwu', 'node_modules', '@deepseek-ai')
+  const packages = join(runtime, 'profiles', 'junstack', 'node_modules', '@deepseek-ai')
   const names = readdirSync(packages).filter(name => name === 'dsh' || name.startsWith('dsh-'))
   const instances = verifyInstalledDshVersions(profile, DSH_VERSION)
   const node = join(runtime, 'primary-runtime', 'dependencies', 'node', 'bin',

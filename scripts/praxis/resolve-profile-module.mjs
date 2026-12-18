@@ -4,7 +4,7 @@ import { existsSync, globSync, readdirSync, realpathSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 
 /**
- * @param {string} root Profile directory (…/profiles/kaiwu)
+ * @param {string} root Profile directory (…/profiles/junstack)
  * @param {string} packageName e.g. @deepseek-ai/dsh-client-ui-settings-account
  * @param {string} subpath e.g. lib/client.js or client (package exports key)
  */

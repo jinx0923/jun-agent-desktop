@@ -16,7 +16,7 @@ import { join, resolve } from 'node:path'
 /** Repository root, from `apps/web/src`. */
 export const REPOSITORY_ROOT = resolve(import.meta.dirname, '../../..')
 /** Where the shell installs its front door by default. */
-export const WEB_INSTALLATION = join(REPOSITORY_ROOT, 'apps', 'desktop', 'build', 'workdsh-runtime', 'profiles', 'kaiwu')
+export const WEB_INSTALLATION = join(REPOSITORY_ROOT, 'apps', 'desktop', 'build', 'workdsh-runtime', 'profiles', 'junstack')
 
 const fail = message => {
   throw new Error(`web/composition: ${message}`)

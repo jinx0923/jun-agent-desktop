@@ -46,7 +46,7 @@ const contextDefaults = readFileSync(join(sharedDefaults, contextDefaultsFile), 
 const mnemonDefaultsFile = 'praxis-default-mnemon.patch.yml'
 const mnemonDefaults = readFileSync(join(sharedDefaults, mnemonDefaultsFile), 'utf8')
 const output = join(desktopRoot, 'build/workdsh-runtime')
-const profile = join(output, 'profiles/kaiwu')
+const profile = join(output, 'profiles/junstack')
 const legacyProfile = join(output, 'profiles/workdsh')
 if (existsSync(legacyProfile) && !existsSync(profile)) renameSync(legacyProfile, profile)
 const cache = join(output, 'package-cache')
@@ -185,7 +185,7 @@ function verifyInstalled() {
   if (readFileSync(defaultsPath, 'utf8') !== contextDefaults) throw new Error('Packaged context defaults differ from source')
   const mnemonDefaultsPath = join(profile, mnemonDefaultsFile)
   if (readFileSync(mnemonDefaultsPath, 'utf8') !== mnemonDefaults) throw new Error('Packaged mnemon defaults differ from source')
-  const config = spawnSync(process.execPath, [cli, '--profile', 'kaiwu', '--patch', defaultsPath, '--dump-config'], { env: { ...process.env, DSH_HOME: output }, encoding: 'utf8', timeout: 120_000, maxBuffer: 8 * 1024 * 1024 })
+  const config = spawnSync(process.execPath, [cli, '--profile', 'junstack', '--patch', defaultsPath, '--dump-config'], { env: { ...process.env, DSH_HOME: output }, encoding: 'utf8', timeout: 120_000, maxBuffer: 8 * 1024 * 1024 })
   if (config.error || config.status !== 0) throw new Error('Official runtime composition failed: ' + (config.error ?? config.stderr))
   verifyOfficialWebPackages(manifest, profile, config.stdout)
   verifyDefaultComposition(config.stdout)

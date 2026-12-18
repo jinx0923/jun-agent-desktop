@@ -16,7 +16,7 @@ if (target === undefined || !['win-x64', 'mac-arm64', 'mac-x64'].includes(target
   throw new Error(`Unsupported junstack primary runtime target: ${target ?? process.platform}`)
 }
 const output = join(desktopRoot, 'build', 'workdsh-runtime')
-const profile = join(output, 'profiles', 'kaiwu')
+const profile = join(output, 'profiles', 'junstack')
 const profileMarker = join(profile, '.workdsh-desktop-release.json')
 if (!existsSync(profileMarker) || JSON.parse(readFileSync(profileMarker, 'utf8')).harness !== DSH_VERSION) {
   throw new Error('Prepare and verify the target junstack Profile before its primary runtime')

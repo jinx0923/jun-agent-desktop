@@ -43,7 +43,7 @@ export const DEFAULT_TEMPLATES: readonly DefaultTemplate[] = [
           prompt: '客户只有 5 分钟。请用钧智产品顾问讲清 AI 专有云、KuberCon 和钧智 各解决什么问题，以及什么情况下不要三款一起推。',
         },
         {
-          id: 'example-kaiwu-onsite',
+          id: 'example-junstack-onsite',
           title: '现场讲钧智工作台',
           prompt: '我在客户现场，听众是信息部门。请按 15 分钟介绍钧智，说明 Thor 一体机和机房 GPU 服务器怎么选，并列出不能承诺已经做好的能力。',
         },
