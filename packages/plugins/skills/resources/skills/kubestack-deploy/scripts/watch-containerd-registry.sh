@@ -7,12 +7,12 @@ set -euo pipefail
 SSH_USER="${KC_SSH_USER:-root}"
 SSH_KEY="${KC_SSH_KEY:-$HOME/.ssh/id_rsa}"
 SSH_PORT="${KC_SSH_PORT:-22}"
-REGISTRY_HOST="${KC_LOCAL_REGISTRY:-docker.kubercon.local}"
+REGISTRY_HOST="${KC_LOCAL_REGISTRY:-docker.kubestack.local}"
 PAUSE_IMAGE="${KC_PAUSE_IMAGE:-${REGISTRY_HOST}/kubercon/pause:3.9}"
 CA_PEM="${KC_REGISTRY_CA:-/etc/ssl/registry/ssl/ca.pem}"
 INTERVAL="${KC_WATCH_INTERVAL:-5}"
 INVENTORY="${KC_INVENTORY_FILE:-}"
-REMOTE_DIR="${KC_REMOTE_DIR:-/opt/kubercon}"
+REMOTE_DIR="${KC_REMOTE_DIR:-/opt/kubestack}"
 SSH_OPTS=(-o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=15 -p "$SSH_PORT")
 [[ "$SSH_KEY" == "~/"* ]] && SSH_KEY="$HOME/${SSH_KEY#\~/}"
 [[ -f "$SSH_KEY" ]] && SSH_OPTS+=(-i "$SSH_KEY")
@@ -52,57 +52,57 @@ if [[ -n "$INVENTORY" ]]; then
     "bash -s -- $(printf '%q ' "$REMOTE_DIR/inventory.json" "$INTERVAL")" <<'EOS'
 set -euo pipefail
 inventory="$1"; interval="$2"
-status=/tmp/kubercon-containerd-watch.aggregate.status
-pidfile=/tmp/kubercon-containerd-watch.aggregate.pid
+status=/tmp/kubestack-containerd-watch.aggregate.status
+pidfile=/tmp/kubestack-containerd-watch.aggregate.pid
 [[ -f "$inventory" ]] || { echo "missing remote inventory"; exit 1; }
 old=$(cat "$pidfile" 2>/dev/null || true)
 if [[ -n "$old" ]] && kill -0 "$old" 2>/dev/null; then kill "$old" || true; fi
 nohup bash -c '
 set +e
 inventory="'"$inventory"'"; interval="'"$interval"'"
-status=/tmp/kubercon-containerd-watch.aggregate.status
-pidfile=/tmp/kubercon-containerd-watch.aggregate.pid
+status=/tmp/kubestack-containerd-watch.aggregate.status
+pidfile=/tmp/kubestack-containerd-watch.aggregate.pid
 echo $$ > "$pidfile"
 read -r key user port < <(python3 - "$inventory" <<'"'"'PY'"'"'
 import json,sys
 d=json.load(open(sys.argv[1])); print(d["ssh"]["privateKeyPath"],d["ssh"]["user"],d["ssh"]["port"])
 PY
 )
-python3 - "$inventory" <<'"'"'PY'"'"' > /tmp/kubercon-watch-nodes.tsv
+python3 - "$inventory" <<'"'"'PY'"'"' > /tmp/kubestack-watch-nodes.tsv
 import json,sys
 for n in json.load(open(sys.argv[1]))["nodes"]: print(n["name"],n["internalAddress"],sep="\t")
 PY
 stop_all_watchers() {
   while IFS=$'"'"'\t'"'"' read -r name host; do
     ssh -i "$key" -p "$port" -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=5 "$user@$host" \
-      '"'"'p=$(cat /tmp/kubercon-containerd-watch.pid 2>/dev/null); [[ -z "$p" ]] || kill "$p" 2>/dev/null || true; rm -f /tmp/kubercon-containerd-watch.pid; echo "STOPPED aggregate" > /tmp/kubercon-containerd-watch.status'"'"' || true
-  done < /tmp/kubercon-watch-nodes.tsv
+      '"'"'p=$(cat /tmp/kubestack-containerd-watch.pid 2>/dev/null); [[ -z "$p" ]] || kill "$p" 2>/dev/null || true; rm -f /tmp/kubestack-containerd-watch.pid; echo "STOPPED aggregate" > /tmp/kubestack-containerd-watch.status'"'"' || true
+  done < /tmp/kubestack-watch-nodes.tsv
 }
 echo "RUNNING started=$(date -Is)" > "$status"
 while true; do
-  create=$(cat /tmp/kubercon-create.status 2>/dev/null)
+  create=$(cat /tmp/kubestack-create.status 2>/dev/null)
   if [[ "$create" =~ ^(SUCCESS|FAILED|START_FAILED) ]]; then
     stop_all_watchers
     echo "STOPPED finished=$(date -Is) create_status=${create%% *}" > "$status"
-    rm -f "$pidfile" /tmp/kubercon-watch-nodes.tsv
+    rm -f "$pidfile" /tmp/kubestack-watch-nodes.tsv
     exit 0
   fi
   failed=""
   while IFS=$'"'"'\t'"'"' read -r name host; do
     remote=$(ssh -i "$key" -p "$port" -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=5 "$user@$host" \
-      '"'"'s=$(cat /tmp/kubercon-containerd-watch.status 2>/dev/null); p=$(cat /tmp/kubercon-containerd-watch.pid 2>/dev/null); [[ "$s" == RUNNING* && -n "$p" ]] && kill -0 "$p" 2>/dev/null; rc=$?; printf "%s\n" "$s"; exit "$rc"'"'"' 2>/dev/null)
+      '"'"'s=$(cat /tmp/kubestack-containerd-watch.status 2>/dev/null); p=$(cat /tmp/kubestack-containerd-watch.pid 2>/dev/null); [[ "$s" == RUNNING* && -n "$p" ]] && kill -0 "$p" 2>/dev/null; rc=$?; printf "%s\n" "$s"; exit "$rc"'"'"' 2>/dev/null)
     rc=$?
     if ((rc != 0)) || [[ "$remote" == FAILED* ]]; then failed="$name"; break; fi
-  done < /tmp/kubercon-watch-nodes.tsv
+  done < /tmp/kubestack-watch-nodes.tsv
   if [[ -n "$failed" ]]; then
     echo "FAILED node=$failed finished=$(date -Is)" > "$status"
     stop_all_watchers
-    rm -f "$pidfile" /tmp/kubercon-watch-nodes.tsv
+    rm -f "$pidfile" /tmp/kubestack-watch-nodes.tsv
     exit 70
   fi
   sleep "$interval"
 done
-' >/tmp/kubercon-containerd-watch.aggregate.log 2>&1 &
+' >/tmp/kubestack-containerd-watch.aggregate.log 2>&1 &
 disown || true
 sleep 1
 pid=$(cat "$pidfile" 2>/dev/null || true)
@@ -127,9 +127,9 @@ out=$(ssh "${SSH_OPTS[@]}" "${SSH_USER}@${KC_NODE1}" \
   "bash -s -- $(printf '%q' "$REGISTRY_HOST") $(printf '%q' "$PAUSE_IMAGE") $(printf '%q' "$CA_PEM") $(printf '%q' "$INTERVAL")" <<'EOS'
 set -euo pipefail
 registry_host="$1"; pause_image="$2"; ca_pem="$3"; interval="$4"
-pidfile=/tmp/kubercon-containerd-watch.pid
-log=/tmp/kubercon-containerd-watch.log
-watch_status=/tmp/kubercon-containerd-watch.status
+pidfile=/tmp/kubestack-containerd-watch.pid
+log=/tmp/kubestack-containerd-watch.log
+watch_status=/tmp/kubestack-containerd-watch.status
 
 command -v python3 >/dev/null 2>&1 || { echo "错误: 需要 python3（D2 依赖）"; exit 1; }
 # 首次 D6：kk create 才会下发 crictl / 同步 registry CA。启动阶段不强制；
@@ -163,17 +163,17 @@ registry_host="'"$registry_host"'"
 pause_image="'"$pause_image"'"
 ca_pem="'"$ca_pem"'"
 interval="'"$interval"'"
-log=/tmp/kubercon-containerd-watch.log
-status=/tmp/kubercon-create.status
-watch_status=/tmp/kubercon-containerd-watch.status
-echo $$ > /tmp/kubercon-containerd-watch.pid
+log=/tmp/kubestack-containerd-watch.log
+status=/tmp/kubestack-create.status
+watch_status=/tmp/kubestack-containerd-watch.status
+echo $$ > /tmp/kubestack-containerd-watch.pid
 echo "watch start $(date -Is) host=$registry_host" >> "$log"
 echo "RUNNING pid=$$ started=$(date -Is)" > "$watch_status"
 while true; do
   if [[ -f "$status" ]] && grep -qE "^(SUCCESS|FAILED|START_FAILED) " "$status" 2>/dev/null; then
     echo "watch stop $(date -Is) $(head -1 "$status")" >> "$log"
     echo "STOPPED finished=$(date -Is) create_status=$(head -1 "$status")" > "$watch_status"
-    rm -f /tmp/kubercon-containerd-watch.pid
+    rm -f /tmp/kubestack-containerd-watch.pid
     exit 0
   fi
   if [[ ! -f /etc/containerd/config.toml ]]; then
@@ -235,7 +235,7 @@ PY
     if ! systemctl restart containerd >/dev/null 2>&1; then
       echo "FAILED reason=containerd-restart finished=$(date -Is)" > "$watch_status"
       echo "$(date -Is) FATAL containerd restart failed" >> "$log"
-      rm -f /tmp/kubercon-containerd-watch.pid
+      rm -f /tmp/kubestack-containerd-watch.pid
       exit 70
     fi
     # crictl 可能尚未随 kk 下发；有则校验，无则继续轮询等待
@@ -243,7 +243,7 @@ PY
       if ! crictl --runtime-endpoint unix:///run/containerd/containerd.sock info >/dev/null 2>&1; then
         echo "FAILED reason=cri finished=$(date -Is)" > "$watch_status"
         echo "$(date -Is) FATAL CRI validation failed" >> "$log"
-        rm -f /tmp/kubercon-containerd-watch.pid
+        rm -f /tmp/kubestack-containerd-watch.pid
         exit 70
       fi
     else

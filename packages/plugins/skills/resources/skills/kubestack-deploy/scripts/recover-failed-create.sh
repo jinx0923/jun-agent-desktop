@@ -10,7 +10,7 @@
 #   - kubeadm reset -f（若存在）
 #   - /var/lib/etcd、/etc/kubernetes、kubelet pki、CNI
 #   - etcd 残留：/etc/etcd.env、/etc/ssl/etcd、etcd.service、/usr/local/bin/etcd*
-#   - 归档并删除 /tmp/kubercon-create.status；停止 watchdog；wipe Dead screen 会话名
+#   - 归档并删除 /tmp/kubestack-create.status；停止 watchdog；wipe Dead screen 会话名
 #
 # 不清理：本地 registry 数据、离线包、config.yaml、已装 OS 依赖。
 # 建议顺序：本脚本 → fix-registry-containerd.sh → start-create-cluster.sh
@@ -19,7 +19,7 @@ set -euo pipefail
 SSH_USER="${KC_SSH_USER:-root}"
 SSH_KEY="${KC_SSH_KEY:-$HOME/.ssh/id_rsa}"
 SSH_PORT="${KC_SSH_PORT:-22}"
-REMOTE_DIR="${KC_REMOTE_DIR:-/opt/kubercon}"
+REMOTE_DIR="${KC_REMOTE_DIR:-/opt/kubestack}"
 INVENTORY="${KC_INVENTORY_FILE:-}"
 SSH_OPTS=(-o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=15 -p "$SSH_PORT")
 [[ "$SSH_KEY" == "~/"* ]] && SSH_KEY="$HOME/${SSH_KEY#\~/}"
@@ -52,7 +52,7 @@ if [[ -n "$INVENTORY" ]]; then
   [[ -f "$SSH_KEY" ]] && opts+=(-i "$SSH_KEY")
   state=SUCCESS; ((failed == 0)) || state=BLOCKED
   ssh "${opts[@]}" "$user@$address" \
-    "printf '%s finished=%s\\n' $(printf '%q' "$state") \"\$(date -Is)\" > /tmp/kubercon-recovery.aggregate.status"
+    "printf '%s finished=%s\\n' $(printf '%q' "$state") \"\$(date -Is)\" > /tmp/kubestack-recovery.aggregate.status"
   ((failed == 0)) || die "至少一个节点 D7 恢复失败；aggregate=BLOCKED"
   echo "MULTINODE_D7_RECOVER_DONE nodes=$("$SCRIPT_DIR/inventory.py" --inventory "$INVENTORY" count)"
   exit 0
@@ -64,28 +64,28 @@ ssh "${SSH_OPTS[@]}" "${SSH_USER}@${KC_NODE1}" \
 set -euo pipefail
 dir="$1"
 
-if screen -ls 2>/dev/null | grep -E '[.]kubercon-install[[:space:]]+[(](Attached|Detached)[)]' >/dev/null; then
+if screen -ls 2>/dev/null | grep -E '[.]kubestack-install[[:space:]]+[(](Attached|Detached)[)]' >/dev/null; then
   echo "错误: 安装器仍在运行，D7 禁止清理"
   screen -ls || true
   exit 1
 fi
-if [[ -f /tmp/kubercon-create.status ]] &&
-   ! grep -qE '^(FAILED|START_FAILED) ' /tmp/kubercon-create.status; then
-  if grep -q '^RUNNING ' /tmp/kubercon-create.status &&
+if [[ -f /tmp/kubestack-create.status ]] &&
+   ! grep -qE '^(FAILED|START_FAILED) ' /tmp/kubestack-create.status; then
+  if grep -q '^RUNNING ' /tmp/kubestack-create.status &&
      ! pgrep -af '(^|/)(kk|kc) create cluster' >/dev/null 2>&1; then
     echo "NOTE: 接受无安装器进程的孤儿 RUNNING 状态，按失败归档"
   else
     echo "错误: create 状态非可恢复失败态，禁止清理"
-    cat /tmp/kubercon-create.status
+    cat /tmp/kubestack-create.status
     exit 1
   fi
 fi
-watch_pid=$(cat /tmp/kubercon-containerd-watch.pid 2>/dev/null || true)
+watch_pid=$(cat /tmp/kubestack-containerd-watch.pid 2>/dev/null || true)
 if [[ -n "$watch_pid" ]] && kill -0 "$watch_pid" 2>/dev/null; then
   kill "$watch_pid"
 fi
-rm -f /tmp/kubercon-containerd-watch.pid
-echo "STOPPED_BY_D7 finished=$(date -Is)" > /tmp/kubercon-containerd-watch.status
+rm -f /tmp/kubestack-containerd-watch.pid
+echo "STOPPED_BY_D7 finished=$(date -Is)" > /tmp/kubestack-containerd-watch.status
 
 echo "=== D7 recover: stop control plane / etcd ==="
 systemctl stop kubelet 2>/dev/null || true
@@ -110,13 +110,13 @@ rm -f /usr/local/bin/etcd /usr/local/bin/etcdctl /usr/local/bin/etcdutl
 systemctl daemon-reload || true
 systemctl reset-failed etcd 2>/dev/null || true
 
-if [[ -f /tmp/kubercon-create.status ]]; then
-  archive="/tmp/kubercon-create.failed.$(date +%Y%m%d-%H%M%S)"
-  cp -a /tmp/kubercon-create.status "$archive.status"
-  [[ ! -f /tmp/kubercon-create.log ]] || cp -a /tmp/kubercon-create.log "$archive.log"
+if [[ -f /tmp/kubestack-create.status ]]; then
+  archive="/tmp/kubestack-create.failed.$(date +%Y%m%d-%H%M%S)"
+  cp -a /tmp/kubestack-create.status "$archive.status"
+  [[ ! -f /tmp/kubestack-create.log ]] || cp -a /tmp/kubestack-create.log "$archive.log"
   echo "失败证据已归档: $archive"
 fi
-rm -f /tmp/kubercon-create.status
+rm -f /tmp/kubestack-create.status
 screen -wipe >/dev/null 2>&1 || true
 
 [[ ! -d /var/lib/etcd/member && ! -d /var/lib/etcd/wal &&

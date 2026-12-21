@@ -4,7 +4,7 @@
 #
 # 相位（省时间关键）:
 #   light — 只传安装器 + yaml + sha256（数 MB），供远端 detect / 本机已 detect 后的轻量同步
-#   heavy — 只传 *.tar.gz 离线大包
+#   heavy — 只传 *-offline-*.tar.gz 离线大包
 #   all   — light 然后 heavy（默认）
 #
 # 用法:
@@ -17,7 +17,7 @@ set -euo pipefail
 SSH_USER="${KC_SSH_USER:-root}"
 SSH_KEY="${KC_SSH_KEY:-$HOME/.ssh/id_rsa}"
 SSH_PORT="${KC_SSH_PORT:-22}"
-REMOTE_DIR="${KC_REMOTE_DIR:-/opt/kubercon}"
+REMOTE_DIR="${KC_REMOTE_DIR:-/opt/kubestack}"
 MEDIA_DIR="${KC_MEDIA_DIR:-}"
 PHASE="${KC_TRANSFER_PHASE:-all}"
 INVENTORY="${KC_INVENTORY_FILE:-}"
@@ -82,7 +82,8 @@ transfer_light() {
   for match in \
     "$MEDIA_DIR"/kk "$MEDIA_DIR"/kk-linux-amd64 "$MEDIA_DIR"/kk_amd64 "$MEDIA_DIR"/kk_arm64 \
     "$MEDIA_DIR"/kc "$MEDIA_DIR"/kc_amd64 "$MEDIA_DIR"/kc_arm64 \
-    "$MEDIA_DIR"/kubercon-installer.yaml "$MEDIA_DIR"/cluster-configuration.yaml \
+    "$MEDIA_DIR"/kubestack-installer.yaml "$MEDIA_DIR"/kubercon-installer.yaml \
+    "$MEDIA_DIR"/cluster-configuration.yaml \
     "$MEDIA_DIR"/local-path-storage.yaml \
     "$MEDIA_DIR"/*.sha256sum "$MEDIA_DIR"/*.sha256
   do
@@ -112,19 +113,15 @@ transfer_light() {
 transfer_heavy() {
   echo "--- phase heavy: 离线 tar.gz（可续传）---"
   shopt -s nullglob
-  local tars=("$MEDIA_DIR"/kubercon-offline-*.tar.gz "$MEDIA_DIR"/*-offline-*.tar.gz)
+  local tars=("$MEDIA_DIR"/*-offline-*.tar.gz)
   shopt -u nullglob
-  # 两个 glob 会命中同一文件（如 kubercon-offline-*.tar.gz 也匹配 *-offline-*.tar.gz）
-  local real=() seen=""
-  local t base
+  local real=()
+  local t
   for t in "${tars[@]}"; do
     [[ -f "$t" ]] || continue
-    base=$(basename "$t")
-    [[ " $seen " == *" $base "* ]] && continue
-    seen+=" $base"
     real+=("$t")
   done
-  ((${#real[@]} >= 1)) || die "未找到离线包 kubercon-offline-*.tar.gz"
+  ((${#real[@]} >= 1)) || die "未找到匹配 *-offline-*.tar.gz 的离线包"
   ((${#real[@]} == 1)) || {
     echo "警告: 找到多个不同名离线包，将全部传输:"
     printf '  %s\n' "${real[@]}"
@@ -177,14 +174,14 @@ for s in *.sha256sum *.sha256; do
   if ! sha256sum -c "$s"; then
     echo "错误: sha256 失败，删除对应坏包"
     # 从 checksum 文件名推断 tar；或删所有 offline tar
-    rm -f kubercon-offline-*.tar.gz *-offline-*.tar.gz 2>/dev/null || true
+    rm -f *-offline-*.tar.gz 2>/dev/null || true
     exit 1
   fi
   ok=1
 done
 [[ "$ok" == 1 ]] || {
   echo "警告: 无 .sha256sum 文件；改为对 tar.gz 打印摘要供人工核对"
-  sha256sum kubercon-offline-*.tar.gz *-offline-*.tar.gz 2>/dev/null || true
+  sha256sum *-offline-*.tar.gz 2>/dev/null || true
   exit 0
 }
 echo "SHA256_OK"

@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # PROFILE=kk-artifact-then-cc 时：在 K8s Ready 后 apply 平台安装器与 ClusterConfiguration。
 # 依赖 node1 上已有 kubectl（kk 装完后通常有），以及同目录：
-#   kubercon-installer.yaml / cluster-configuration.yaml / local-path-storage.yaml(可选)
+#   平台安装清单 / cluster-configuration.yaml / local-path-storage.yaml(可选)
 set -uo pipefail
 
 SSH_USER="${KC_SSH_USER:-root}"
 SSH_KEY="${KC_SSH_KEY:-$HOME/.ssh/id_rsa}"
 SSH_PORT="${KC_SSH_PORT:-22}"
-REMOTE_DIR="${KC_REMOTE_DIR:-/opt/kubercon}"
+REMOTE_DIR="${KC_REMOTE_DIR:-/opt/kubestack}"
 INVENTORY="${KC_INVENTORY_FILE:-}"
 SSH_OPTS=(-o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=15
   -o ServerAliveInterval=30 -o ServerAliveCountMax=120 -p "$SSH_PORT")
@@ -41,12 +41,12 @@ fi
 [[ "${KC_CONFIRMED_D8C:-}" == "确认 D8C" || "${KC_AUTONOMOUS:-}" == "1" ]] ||
   die "需要 KC_CONFIRMED_D8C='确认 D8C' 或 KC_AUTONOMOUS=1"
 
-LOCAL_REGISTRY="${LOCAL_REGISTRY:-${KC_LOCAL_REGISTRY:-docker.kubercon.local}}"
+LOCAL_REGISTRY="${LOCAL_REGISTRY:-${KC_LOCAL_REGISTRY:-docker.kubestack.local}}"
 ADMIN_PASSWORD="${KC_ADMIN_PASSWORD:-KuberC0n#2025}"
-KUBESTACK_TAG="${KC_KUBERCON_TAG:-v22.6.0}"
+KUBESTACK_TAG="${KC_KUBESTACK_TAG:-${KC_KUBERCON_TAG:-v22.6.0}}"
 [[ "$REMOTE_DIR" =~ ^/[A-Za-z0-9._/-]+$ ]] || die "KC_REMOTE_DIR 含不安全字符"
 [[ "$LOCAL_REGISTRY" =~ ^[A-Za-z0-9.-]+(:[0-9]+)?$ ]] || die "KC_LOCAL_REGISTRY 格式错误"
-[[ "$KUBESTACK_TAG" =~ ^[A-Za-z0-9._-]+$ ]] || die "KC_KUBERCON_TAG 格式错误"
+[[ "$KUBESTACK_TAG" =~ ^[A-Za-z0-9._-]+$ ]] || die "KC_KUBESTACK_TAG 格式错误"
 [[ ${#ADMIN_PASSWORD} -ge 8 && ${#ADMIN_PASSWORD} -le 64 &&
    "$ADMIN_PASSWORD" =~ [a-z] && "$ADMIN_PASSWORD" =~ [A-Z] && "$ADMIN_PASSWORD" =~ [0-9] ]] ||
   die "KC_ADMIN_PASSWORD 必须 8~64 位，且至少含一个大写字母、一个小写字母和一个数字"
@@ -67,7 +67,7 @@ export KUBECONFIG=/root/.kube/config
 command -v kubectl >/dev/null || { echo "错误: 无 kubectl"; exit 1; }
 command -v python3 >/dev/null || { echo "错误: 无 python3"; exit 1; }
 command -v curl >/dev/null || { echo "错误: 无 curl"; exit 1; }
-grep -q '^SUCCESS ' /tmp/kubercon-create.status 2>/dev/null ||
+grep -q '^SUCCESS ' /tmp/kubestack-create.status 2>/dev/null ||
   { echo "错误: create cluster 状态不是 SUCCESS，禁止安装平台"; exit 1; }
 nodes=$(kubectl get nodes --no-headers)
 if [[ -z "$nodes" ]] || ! echo "$nodes" | awk '$2 != "Ready" {bad=1} END {exit bad}'; then
@@ -77,15 +77,17 @@ echo "$nodes"
 kubectl get ns
 
 # 所有镜像改写必须早于任何 kubectl apply。
-[ -f kubercon-installer.yaml ] || { echo "缺少 kubercon-installer.yaml"; exit 1; }
+installer_manifest=kubestack-installer.yaml
+[[ -f "$installer_manifest" ]] || installer_manifest=kubercon-installer.yaml
+[[ -f "$installer_manifest" ]] || { echo "缺少平台安装清单: kubestack-installer.yaml"; exit 1; }
 [ -f cluster-configuration.yaml ] || { echo "缺少 cluster-configuration.yaml"; exit 1; }
-for f in kubercon-installer.yaml local-path-storage.yaml "$storage_manifest"; do
+for f in "$installer_manifest" local-path-storage.yaml "$storage_manifest"; do
   if [[ -f "$f" ]] && grep -q 'docker\.changqingyun\.cn' "$f"; then
     sed -i "s#docker\.changqingyun\.cn#${local_registry}#g" "$f"
     echo "rewrote $f image registry -> ${local_registry}"
   fi
 done
-if grep -R 'image: *docker\.changqingyun\.cn' kubercon-installer.yaml local-path-storage.yaml "$storage_manifest" 2>/dev/null; then
+if grep -R 'image: *docker\.changqingyun\.cn' "$installer_manifest" local-path-storage.yaml "$storage_manifest" 2>/dev/null; then
   echo "错误: apply 清单仍含公网镜像"
   exit 1
 fi
@@ -153,8 +155,8 @@ echo "default StorageClass: $storage_class"
 
 if [[ "$deployment_profile" != single ]]; then
   echo "=== multi-node PVC scheduling smoke ==="
-  kubectl create namespace kubercon-storage-smoke --dry-run=client -o yaml | kubectl apply -f -
-  trap 'kubectl delete namespace kubercon-storage-smoke --wait=false >/dev/null 2>&1 || true' EXIT
+  kubectl create namespace kubestack-storage-smoke --dry-run=client -o yaml | kubectl apply -f -
+  trap 'kubectl delete namespace kubestack-storage-smoke --wait=false >/dev/null 2>&1 || true' EXIT
   while read -r worker; do
     safe=${worker//./-}
     cat <<EOF | kubectl apply -f -
@@ -162,7 +164,7 @@ apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
   name: pvc-${safe}
-  namespace: kubercon-storage-smoke
+  namespace: kubestack-storage-smoke
 spec:
   accessModes: [ReadWriteOnce]
   storageClassName: ${storage_class}
@@ -174,7 +176,7 @@ apiVersion: v1
 kind: Pod
 metadata:
   name: mount-${safe}
-  namespace: kubercon-storage-smoke
+  namespace: kubestack-storage-smoke
 spec:
   nodeSelector:
     kubernetes.io/hostname: ${worker}
@@ -193,8 +195,8 @@ spec:
     persistentVolumeClaim:
       claimName: pvc-${safe}
 EOF
-    kubectl -n kubercon-storage-smoke wait --for=condition=Ready "pod/mount-${safe}" --timeout=10m
-    [[ "$(kubectl -n kubercon-storage-smoke exec "mount-${safe}" -- cat /data/probe)" == storage-ok ]] ||
+    kubectl -n kubestack-storage-smoke wait --for=condition=Ready "pod/mount-${safe}" --timeout=10m
+    [[ "$(kubectl -n kubestack-storage-smoke exec "mount-${safe}" -- cat /data/probe)" == storage-ok ]] ||
       { echo "错误: $worker PVC 读写 smoke 失败"; exit 1; }
   done < <(python3 - <<'PY'
 import json
@@ -202,7 +204,7 @@ for n in json.load(open("inventory.json"))["nodes"]:
     if "worker" in n["roles"]: print(n["name"])
 PY
 )
-  kubectl delete namespace kubercon-storage-smoke --wait=true --timeout=5m
+  kubectl delete namespace kubestack-storage-smoke --wait=true --timeout=5m
   trap - EXIT
   echo "MULTINODE_STORAGE_SMOKE_OK"
 fi
@@ -217,7 +219,7 @@ python3 .render-platform-config.py \
   --admin-password "$admin_password"
 
 echo "=== apply installer ==="
-kubectl apply -f kubercon-installer.yaml
+kubectl apply -f "$installer_manifest"
 kubectl -n kubercon-system rollout status deploy/kubercon-installer --timeout=10m
 
 echo "=== apply ClusterConfiguration ==="
@@ -285,8 +287,8 @@ if "accessTokenMaxAge:" not in text:
     raise SystemExit("kubercon-config 缺少 accessTokenMaxAge")
 if text != orig:
     cm["data"]["kubercon.yaml"] = text
-    open("/tmp/kubercon-config.fixed.json", "w").write(json.dumps(cm))
-    subprocess.check_call(["kubectl", "apply", "-f", "/tmp/kubercon-config.fixed.json"])
+    open("/tmp/kubestack-config.fixed.json", "w").write(json.dumps(cm))
+    subprocess.check_call(["kubectl", "apply", "-f", "/tmp/kubestack-config.fixed.json"])
     print("PATCHED_TOKEN_MAX_AGE")
 else:
     print("TOKEN_MAX_AGE_OK")

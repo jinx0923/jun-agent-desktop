@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # 只读：探测安装器及 容器云安装所需的真实参数能力。
 # 支持两种 PROFILE：
-#   native-kubercon     — create cluster/config 带 --with-kubercon（理想交付 fork）
+#   native-kubestack     — create cluster/config 带 --with-kubercon（理想交付 fork）
 #   kk-artifact-then-cc — KubeKey 仅装 K8s+registry，平台靠 apply installer+CC
 #                         （V22.6.0 下载中心真实介质）
 # 禁止把 --with-kubesphere 当成钧智平台安装入口。
@@ -10,7 +10,7 @@ set -uo pipefail
 SSH_USER="${KC_SSH_USER:-root}"
 SSH_KEY="${KC_SSH_KEY:-$HOME/.ssh/id_rsa}"
 SSH_PORT="${KC_SSH_PORT:-22}"
-REMOTE_DIR="${KC_REMOTE_DIR:-/opt/kubercon}"
+REMOTE_DIR="${KC_REMOTE_DIR:-/opt/kubestack}"
 REGISTRY_STRATEGY="${KC_REGISTRY_STRATEGY:-local}"
 SSH_OPTS=(-o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 -p "$SSH_PORT")
 [[ "$SSH_KEY" == "~/"* ]] && SSH_KEY="$HOME/${SSH_KEY#\~/}"
@@ -65,7 +65,7 @@ if [ ! -e ./kk ] && [ -x ./kk_amd64 ]; then
 fi
 
 has_platform_manifests=no
-if [ -f kubercon-installer.yaml ] && [ -f cluster-configuration.yaml ]; then
+if [[ -f cluster-configuration.yaml && ( -f kubestack-installer.yaml || -f kubercon-installer.yaml ) ]]; then
   has_platform_manifests=yes
 fi
 
@@ -116,7 +116,7 @@ for b in ./kc ./kk ./kc_amd64 ./kc_arm64 ./kk_amd64 ./kk_arm64 ./kk-linux-amd64;
     registry_mode=separate
   fi
 
-  echo "MATRIX candidate=$b init_os=$has_init_os init_filename=$has_init_filename create_config=$has_config cluster_filename=$has_cluster_filename kubercon_create=$has_kubestack_cluster kubercon_config=$has_kubestack_config kubesphere=$has_kubesphere artifact=$has_artifact yes=$has_yes registry=$registry_mode manifests=$has_platform_manifests"
+  echo "MATRIX candidate=$b init_os=$has_init_os init_filename=$has_init_filename create_config=$has_config cluster_filename=$has_cluster_filename kubestack_create=$has_kubestack_cluster kubestack_config=$has_kubestack_config kubesphere=$has_kubesphere artifact=$has_artifact yes=$has_yes registry=$registry_mode manifests=$has_platform_manifests"
 
   emit_hit() {
     local profile="$1"
@@ -126,13 +126,13 @@ for b in ./kc ./kk ./kc_amd64 ./kc_arm64 ./kk_amd64 ./kk_arm64 ./kk-linux-amd64;
     echo "HAS_CREATE_CONFIG=$has_config"
     echo "HAS_CLUSTER_FILENAME=$has_cluster_filename"
     echo "HAS_INIT_FILENAME=$has_init_filename"
-    echo "HAS_KUBERCON_CREATE=$has_kubestack_cluster"
-    echo "HAS_KUBERCON_CONFIG=$has_kubestack_config"
+    echo "HAS_KUBESTACK_CREATE=$has_kubestack_cluster"
+    echo "HAS_KUBESTACK_CONFIG=$has_kubestack_config"
     echo "HAS_ARTIFACT=$has_artifact"
     echo "HAS_YES=$has_yes"
     echo "REGISTRY_MODE=$registry_mode"
     echo "PLATFORM_VIA=cc"
-    [ "$profile" = native-kubercon ] && echo "PLATFORM_VIA=installer-flag"
+    [ "$profile" = native-kubestack ] && echo "PLATFORM_VIA=installer-flag"
     exit 0
   }
 
@@ -146,7 +146,7 @@ for b in ./kc ./kk ./kc_amd64 ./kc_arm64 ./kk_amd64 ./kk_arm64 ./kk-linux-amd64;
      [ "$has_artifact" = yes ] &&
      [ "$has_yes" = yes ] &&
      [ "$registry_mode" != none ]; then
-    emit_hit native-kubercon
+    emit_hit native-kubestack
   fi
 
   # PROFILE 2: V22.6 下载中心真实路径 — kk 装 K8s，平台靠 installer+CC
@@ -176,8 +176,8 @@ if [[ -z "$INSTALLER" || "$PROFILE" == "unsupported" || -z "$PROFILE" ]]; then
   echo
   echo "错误: 没有找到可用的安装 PROFILE。"
   echo "      支持:"
-  echo "        native-kubercon     — 需 --with-kubercon"
-  echo "        kk-artifact-then-cc — 需 artifact + 同目录 kubercon-installer.yaml/cluster-configuration.yaml"
+  echo "        native-kubestack     — 需 --with-kubercon"
+  echo "        kk-artifact-then-cc — 需 artifact + 同目录的平台安装清单和 cluster-configuration.yaml"
   echo "      禁止用 --with-kubesphere 冒充钧智平台安装。"
   exit 1
 fi

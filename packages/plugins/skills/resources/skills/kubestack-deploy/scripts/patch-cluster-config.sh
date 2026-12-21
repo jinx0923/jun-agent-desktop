@@ -7,9 +7,9 @@ set -euo pipefail
 SSH_USER="${KC_SSH_USER:-root}"
 SSH_KEY="${KC_SSH_KEY:-$HOME/.ssh/id_rsa}"
 SSH_PORT="${KC_SSH_PORT:-22}"
-REMOTE_DIR="${KC_REMOTE_DIR:-/opt/kubercon}"
+REMOTE_DIR="${KC_REMOTE_DIR:-/opt/kubestack}"
 NS_OVERRIDE="${KC_NAMESPACE_OVERRIDE:-kubercon}"
-PRIVATE_REGISTRY="${KC_LOCAL_REGISTRY:-docker.kubercon.local}"
+PRIVATE_REGISTRY="${KC_LOCAL_REGISTRY:-docker.kubestack.local}"
 SSH_OPTS=(-o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=15 -p "$SSH_PORT")
 [[ "$SSH_KEY" == "~/"* ]] && SSH_KEY="$HOME/${SSH_KEY#\~/}"
 [[ -f "$SSH_KEY" ]] && SSH_OPTS+=(-i "$SSH_KEY")

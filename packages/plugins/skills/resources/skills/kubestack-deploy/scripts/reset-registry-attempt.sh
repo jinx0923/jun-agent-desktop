@@ -24,7 +24,7 @@ fi
 
 ssh "${SSH_OPTS[@]}" "${SSH_USER}@${KC_NODE1}" 'bash -s' <<'EOS'
 set -euo pipefail
-status=/tmp/kubercon-registry.status
+status=/tmp/kubestack-registry.status
 [[ -f "$status" ]] || { echo "D6R 状态不存在，无需重置"; exit 0; }
 grep -q '^FAILED ' "$status" || {
   echo "错误: 只允许重置 FAILED 状态"
@@ -36,9 +36,9 @@ if systemctl is-active --quiet registry 2>/dev/null ||
   echo "错误: 检测到 registry 仍在运行；先诊断，禁止掩盖部分成功状态"
   exit 1
 fi
-archive="/tmp/kubercon-registry.failed.$(date +%Y%m%d-%H%M%S)"
+archive="/tmp/kubestack-registry.failed.$(date +%Y%m%d-%H%M%S)"
 cp -a "$status" "$archive.status"
-[[ ! -f /tmp/kubercon-registry.log ]] || cp -a /tmp/kubercon-registry.log "$archive.log"
+[[ ! -f /tmp/kubestack-registry.log ]] || cp -a /tmp/kubestack-registry.log "$archive.log"
 rm -f "$status"
 echo "REGISTRY_FAILED_STATE_RESET archive=$archive"
 EOS

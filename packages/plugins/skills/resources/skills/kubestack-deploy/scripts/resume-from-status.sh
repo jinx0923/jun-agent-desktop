@@ -5,7 +5,7 @@
 # 用法:
 #   export KC_NODE1=... KC_SSH_KEY=... KC_INVENTORY_FILE=...  # 多节点
 #   export KC_PROFILE=kk-artifact-then-cc KC_REGISTRY_MODE=separate
-#   export KC_INSTALLER=./kk KC_OFFLINE=kubercon-offline-....tar.gz
+#   export KC_INSTALLER=./kk KC_OFFLINE='<实际离线包名>.tar.gz'  # 填写远端实际文件名
 #   ./scripts/resume-from-status.sh                 # 只诊断
 #   KC_RESUME_EXECUTE=1 ./scripts/resume-from-status.sh   # 执行下一阶段
 set -euo pipefail
@@ -17,7 +17,7 @@ source "$SCRIPT_DIR/lib-ssh.sh"
 SSH_USER="${KC_SSH_USER:-root}"
 SSH_KEY="${KC_SSH_KEY:-$HOME/.ssh/id_rsa}"
 SSH_PORT="${KC_SSH_PORT:-22}"
-REMOTE_DIR="${KC_REMOTE_DIR:-/opt/kubercon}"
+REMOTE_DIR="${KC_REMOTE_DIR:-/opt/kubestack}"
 INVENTORY="${KC_INVENTORY_FILE:-}"
 EXECUTE="${KC_RESUME_EXECUTE:-0}"
 PROFILE="${KC_PROFILE:-}"
@@ -52,9 +52,15 @@ status_kind() {
   fi
 }
 
-init_os=$(remote_cat /tmp/kubercon-init-os.status)
-registry=$(remote_cat /tmp/kubercon-registry.status)
-create=$(remote_cat /tmp/kubercon-create.status)
+init_os=$(remote_cat /tmp/kubestack-init-os.status)
+registry=$(remote_cat /tmp/kubestack-registry.status)
+create=$(remote_cat /tmp/kubestack-create.status)
+if [[ -z "$init_os$registry$create" ]] &&
+   ssh "${SSH_OPTS[@]}" "${SSH_USER}@${KC_NODE1}" \
+     'test -f /tmp/kubercon-init-os.status || test -f /tmp/kubercon-registry.status || test -f /tmp/kubercon-create.status'; then
+  echo "错误: 发现旧版部署记录，请使用原版本续跑"
+  exit 1
+fi
 io_k=$(status_kind "$init_os")
 rg_k=$(status_kind "$registry")
 cr_k=$(status_kind "$create")
@@ -75,7 +81,7 @@ if [[ "$cr_k" == SUCCESS ]]; then
   hint="集群已 SUCCESS。下一阶段: apply-platform-after-k8s.sh → accept-check.sh"
 elif [[ "$cr_k" == RUNNING ]]; then
   next=wait-create
-  hint="create 仍在跑。轮询: cat /tmp/kubercon-create.status；看日志 /tmp/kubercon-create.log"
+  hint="create 仍在跑。轮询: cat /tmp/kubestack-create.status；看日志 /tmp/kubestack-create.log"
 elif [[ "$cr_k" == FAILED ]]; then
   next=d7
   hint="create FAILED。保留证据；确认 D7 后 recover-failed-create.sh，禁止直接重跑 D6"
@@ -84,7 +90,7 @@ elif [[ "$rg_k" == SUCCESS && "$cr_k" == absent ]]; then
   hint="D6R SUCCESS 且尚无 create。下一阶段: start-create-cluster.sh（确认 D6）"
 elif [[ "$rg_k" == RUNNING ]]; then
   next=wait-registry
-  hint="registry 仍在跑。轮询 /tmp/kubercon-registry.status"
+  hint="registry 仍在跑。轮询 /tmp/kubestack-registry.status"
 elif [[ "$rg_k" == FAILED ]]; then
   next=d6r-retry
   hint="registry FAILED。查日志后 reset-registry-attempt.sh，再确认 D6R"
@@ -104,7 +110,7 @@ elif [[ "$io_k" == SUCCESS && "$rg_k" == absent ]]; then
   fi
 elif [[ "$io_k" == RUNNING ]]; then
   next=wait-init-os
-  hint="init-os 仍在跑。轮询 /tmp/kubercon-init-os.status"
+  hint="init-os 仍在跑。轮询 /tmp/kubestack-init-os.status"
 elif [[ "$io_k" == FAILED ]]; then
   next=d5-retry
   hint="init-os FAILED。查日志后人工处理，再确认 D5"

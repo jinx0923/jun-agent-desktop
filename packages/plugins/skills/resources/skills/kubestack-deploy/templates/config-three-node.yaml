@@ -29,7 +29,7 @@ spec:
     - node1
   controlPlaneEndpoint:
     internalLoadbalancer: haproxy
-    domain: lb.kubercon.local
+    domain: lb.kubestack.local
     address: ""
     port: 6443
   kubernetes:
@@ -54,7 +54,7 @@ spec:
       basePath: /var/openebs/local
   registry:
     type: registry
-    privateRegistry: "docker.kubercon.local"
+    privateRegistry: "docker.kubestack.local"
     # V22.6 离线包镜像在仓库命名空间 kubercon/
     namespaceOverride: "kubercon"
     registryMirrors: []

@@ -52,17 +52,17 @@ fi
 # 2) hosts：managed 块置顶；去掉 127.0.1.1 / fe80 对本机 hostname 的抢占
 tmp=$(mktemp)
 awk '
-  $0=="# BEGIN KUBERCON MANAGED" {skip=1; next}
-  $0=="# END KUBERCON MANAGED" {skip=0; next}
+  /^# BEGIN (KUBESTACK|KUBERCON) MANAGED$/ {skip=1; next}
+  /^# END (KUBESTACK|KUBERCON) MANAGED$/ {skip=0; next}
   !skip {print}
 ' /etc/hosts > "$tmp"
 grep -vE '^127\.0\.1\.1[[:space:]]|^fe80:' "$tmp" \
   | grep -vE '[[:space:]](node[0-9]+|'"$name"')(\.cluster\.local)?([[:space:]]|$)' \
   > "${tmp}.2" || true
 {
-  echo "# BEGIN KUBERCON MANAGED"
+  echo "# BEGIN KUBESTACK MANAGED"
   printf '%s' "$hosts_b64" | base64 -d
-  echo "# END KUBERCON MANAGED"
+  echo "# END KUBESTACK MANAGED"
   cat "${tmp}.2"
 } > /etc/hosts
 rm -f "$tmp" "${tmp}.2"

@@ -35,8 +35,8 @@ kubestack_ssh_opts "$seed_address" "$seed_port"
 echo "NOTE: 从 $_seed_name($seed_address) 预分发最小离线 RPM（若可上网）"
 ssh "${SSH_OPTS[@]}" "$seed_user@$seed_address" 'bash -s' <<'EOS' || echo "NOTE: seed 下载 RPM 跳过（可稍后由各节点在线 dnf 安装）"
 set -euo pipefail
-mkdir -p /opt/kubercon/rpms-min
-cd /opt/kubercon/rpms-min
+mkdir -p /opt/kubestack/rpms-min
+cd /opt/kubestack/rpms-min
 if ! compgen -G '*.rpm' >/dev/null; then
   dnf download tar gzip unzip which screen python3 curl rsync chrony timedatex libcurl || exit 0
 fi
@@ -48,12 +48,12 @@ while IFS=$'\t' read -r name address _ user port _; do
     "bash -s -- $(printf '%q ' "$address")" <<'EOS' || true
 set -euo pipefail
 peer="$1"
-[[ -d /opt/kubercon/rpms-min ]] || exit 0
-compgen -G '/opt/kubercon/rpms-min/*.rpm' >/dev/null || exit 0
+[[ -d /opt/kubestack/rpms-min ]] || exit 0
+compgen -G '/opt/kubestack/rpms-min/*.rpm' >/dev/null || exit 0
 ssh -o BatchMode=yes -o StrictHostKeyChecking=accept-new -i /root/.ssh/id_rsa "root@$peer" \
-  'mkdir -p /opt/kubercon/rpms-min'
+  'mkdir -p /opt/kubestack/rpms-min'
 scp -o BatchMode=yes -o StrictHostKeyChecking=accept-new -i /root/.ssh/id_rsa \
-  /opt/kubercon/rpms-min/*.rpm "root@$peer:/opt/kubercon/rpms-min/" || true
+  /opt/kubestack/rpms-min/*.rpm "root@$peer:/opt/kubestack/rpms-min/" || true
 EOS
 done < <("$SCRIPT_DIR/inventory.py" --inventory "$INVENTORY" nodes)
 
@@ -72,7 +72,7 @@ for p in "${pkgs[@]}"; do command -v "$p" >/dev/null 2>&1 || need_pkgs=1; done
 command -v chronyd >/dev/null 2>&1 || command -v chronyc >/dev/null 2>&1 || need_pkgs=1
 install_offline_rpms() {
   local dir
-  for dir in /opt/kubercon/rpms-min /opt/kubercon/rpms; do
+  for dir in /opt/kubestack/rpms-min /opt/kubestack/rpms; do
     [[ -d "$dir" ]] || continue
     compgen -G "$dir/*.rpm" >/dev/null || continue
     echo "NOTE: 使用离线 RPM: $dir"
@@ -112,17 +112,17 @@ hostnamectl set-hostname "$name"
 # managed 块置顶；去掉 cloud-init 常见的 127.0.1.1 / fe80 hostname，避免抢解析
 tmp=$(mktemp)
 awk '
-  $0=="# BEGIN KUBERCON MANAGED" {skip=1; next}
-  $0=="# END KUBERCON MANAGED" {skip=0; next}
+  /^# BEGIN (KUBESTACK|KUBERCON) MANAGED$/ {skip=1; next}
+  /^# END (KUBESTACK|KUBERCON) MANAGED$/ {skip=0; next}
   !skip {print}
 ' /etc/hosts > "$tmp"
 grep -vE '^127\.0\.1\.1[[:space:]]|^fe80:' "$tmp" \
   | grep -vE '[[:space:]]'"$name"'(\.cluster\.local)?([[:space:]]|$)' \
   > "${tmp}.2" || true
 {
-  echo "# BEGIN KUBERCON MANAGED"
+  echo "# BEGIN KUBESTACK MANAGED"
   printf '%s' "$hosts_b64" | base64 -d
-  echo "# END KUBERCON MANAGED"
+  echo "# END KUBESTACK MANAGED"
   cat "${tmp}.2"
 } > /etc/hosts
 rm -f "$tmp" "${tmp}.2"
@@ -136,13 +136,13 @@ systemctl disable --now firewalld 2>/dev/null || true
 systemctl disable --now ufw 2>/dev/null || true
 if command -v setenforce >/dev/null; then setenforce 0 || true; fi
 [[ ! -f /etc/selinux/config ]] || sed -ri 's/^SELINUX=.*/SELINUX=disabled/' /etc/selinux/config
-cat > /etc/modules-load.d/kubercon.conf <<EOF
+cat > /etc/modules-load.d/kubestack.conf <<EOF
 overlay
 br_netfilter
 EOF
 modprobe overlay
 modprobe br_netfilter
-cat > /etc/sysctl.d/99-kubercon.conf <<EOF
+cat > /etc/sysctl.d/99-kubestack.conf <<EOF
 net.bridge.bridge-nf-call-iptables = 1
 net.bridge.bridge-nf-call-ip6tables = 1
 net.ipv4.ip_forward = 1

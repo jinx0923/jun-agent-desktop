@@ -25,7 +25,7 @@ if [[ -n "$INVENTORY" ]]; then
   opts=(-o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=15 -p "$port")
   [[ -f "$SSH_KEY" ]] && opts+=(-i "$SSH_KEY")
   ssh "${opts[@]}" "$user@$address" \
-    'p=$(cat /tmp/kubercon-containerd-watch.aggregate.pid 2>/dev/null); [[ -z "$p" ]] || kill "$p" 2>/dev/null || true; rm -f /tmp/kubercon-containerd-watch.aggregate.pid; echo "STOPPED_BY_OPERATOR" > /tmp/kubercon-containerd-watch.aggregate.status' ||
+    'p=$(cat /tmp/kubestack-containerd-watch.aggregate.pid 2>/dev/null); [[ -z "$p" ]] || kill "$p" 2>/dev/null || true; rm -f /tmp/kubestack-containerd-watch.aggregate.pid; echo "STOPPED_BY_OPERATOR" > /tmp/kubestack-containerd-watch.aggregate.status' ||
     failed=1
   ((failed == 0))
   exit
@@ -35,7 +35,7 @@ kubestack_ssh_opts "$KC_NODE1" "$SSH_PORT"
 
 ssh "${SSH_OPTS[@]}" "${SSH_USER}@${KC_NODE1}" 'bash -s' <<'EOS'
 set -euo pipefail
-pidfile=/tmp/kubercon-containerd-watch.pid
+pidfile=/tmp/kubestack-containerd-watch.pid
 if [[ -f "$pidfile" ]]; then
   pid=$(cat "$pidfile" 2>/dev/null || true)
   if [[ -n "$pid" ]] && kill -0 "$pid" 2>/dev/null; then
@@ -44,6 +44,6 @@ if [[ -f "$pidfile" ]]; then
   fi
 fi
 rm -f "$pidfile"
-echo "STOPPED_BY_OPERATOR finished=$(date -Is)" > /tmp/kubercon-containerd-watch.status
+echo "STOPPED_BY_OPERATOR finished=$(date -Is)" > /tmp/kubestack-containerd-watch.status
 echo "WATCHDOG_STOPPED"
 EOS

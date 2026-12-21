@@ -17,10 +17,10 @@
 | create cluster | CRI `Unimplemented` / mirrors+config_path | 只用 `config_path`+hosts.toml，删光 mirrors；靠 watchdog |
 | 平台 | ImagePull `docker.changqingyun.cn` | `apply-platform-after-k8s.sh` 改写为本地仓 |
 | init os | 缺 RPM/DEB | 离线包与 OS 不匹配；`init os` 无 `--with-packages`，按制品说明补依赖或跳过 |
-| create cluster | 长时间无输出 | 先看 `/tmp/kubercon-create.status`，再看日志、CPU、磁盘；确认 screen 未断 |
+| create cluster | 长时间无输出 | 先看 `/tmp/kubestack-create.status`，再看日志、CPU、磁盘；确认 screen 未断 |
 | etcd | connection refused / raft 异常 | 时间同步、磁盘、2379/2380；单节点数据损坏时需专项恢复，勿盲目重装 |
 | API | kubectl 连 localhost:8080 | apiserver 未起来或 kubeconfig 未导出 |
-| 镜像 | ImagePullBackOff | `--with-registry`、hosts 中 `docker.kubercon.local`、私有仓认证 |
+| 镜像 | ImagePullBackOff | `--with-registry`、hosts 中 `docker.kubestack.local`、私有仓认证 |
 | 镜像 | `connection refused` 拉私有仓（:80） | separate registry 实际是 **HTTPS:443**；跑 `scripts/fix-registry-containerd.sh`，把 mirror 改为 `https://` 并挂 CA |
 | 镜像 / sandbox | pause 拉取失败 / `kubesphere/pause` 不存在 | 仓库命名空间是 `kubercon/`；`namespaceOverride: "kubercon"` + sandbox=`.../kubercon/pause:3.9` |
 | DNS | CoreDNS CrashLoop | 检查 `forward` 是否成环；可临时改为上游公共/内网 DNS |
@@ -53,11 +53,11 @@
 
 ```bash
 # 安装节点（INSTALLER 为探测到的 ./kc 或 ./kk；优先看已有 screen 日志）
-# 每次安装写一份带时间戳的日志，/tmp/kubercon-create.log 是指向最近一次的软链
-ls -lt /tmp/kubercon-create.*.log
-tail -n 200 /tmp/kubercon-create.log
-cat /tmp/kubercon-create.status
-# $INSTALLER create cluster ... 2>&1 | tee /tmp/kubercon-create.log   # 仅确认 D6 且无残留会话时
+# 每次安装写一份带时间戳的日志，/tmp/kubestack-create.log 是指向最近一次的软链
+ls -lt /tmp/kubestack-create.*.log
+tail -n 200 /tmp/kubestack-create.log
+cat /tmp/kubestack-create.status
+# $INSTALLER create cluster ... 2>&1 | tee /tmp/kubestack-create.log   # 仅确认 D6 且无残留会话时
 
 kubectl get nodes -o wide > /tmp/nodes.txt
 kubectl get pods -A > /tmp/pods.txt
@@ -65,6 +65,8 @@ kubectl -n kubercon-system logs -l app=kubercon-installer --tail=500 > /tmp/inst
 journalctl -u etcd -n 100 --no-pager > /tmp/etcd.log 2>/dev/null || true
 journalctl -u kubelet -n 100 --no-pager > /tmp/kubelet.log
 ```
+
+旧版脚本启动的任务请使用原版本查看状态和续跑。新部署默认使用 `/opt/kubestack`，可用 `KC_REMOTE_DIR` 指定介质目录。
 
 ## 3. 配置类易错点
 
@@ -94,8 +96,8 @@ journalctl -u kubelet -n 100 --no-pager > /tmp/kubelet.log
 **第一步：确认安装是否还在跑**（很多「卡住」其实是在导镜像）
 
 ```bash
-./scripts/ssh-run.sh --node1 -- 'screen -ls; cat /tmp/kubercon-create.status; ls -lt /tmp/kubercon-create.*.log | head -3'
-./scripts/ssh-run.sh --node1 -- 'tail -n 30 /tmp/kubercon-create.log; uptime; df -h /var/lib/containerd'
+./scripts/ssh-run.sh --node1 -- 'screen -ls; cat /tmp/kubestack-create.status; ls -lt /tmp/kubestack-create.*.log | head -3'
+./scripts/ssh-run.sh --node1 -- 'tail -n 30 /tmp/kubestack-create.log; uptime; df -h /var/lib/containerd'
 ```
 
 日志时间戳还在推进、或磁盘/CPU 在忙 → **继续等**，不要动。
@@ -103,7 +105,7 @@ journalctl -u kubelet -n 100 --no-pager > /tmp/kubelet.log
 **第二步：确认失败发生在哪一侧**
 
 ```bash
-./scripts/ssh-run.sh --node1 -- 'grep -nE "Failed|error|fatal" /tmp/kubercon-create.log | tail -20'
+./scripts/ssh-run.sh --node1 -- 'grep -nE "Failed|error|fatal" /tmp/kubestack-create.log | tail -20'
 ```
 
 | 日志最后停在 | 现场状态 | 处理 |

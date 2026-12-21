@@ -5,11 +5,11 @@
 #
 # 按数据流顺序检查：cc 开关 → otel-agent → deepflow-server → ClickHouse → BFF。
 # 适用 v22.6.0 及以后（安装器默认部署 DeepFlow）；旧版本为现场单独部署，命名空间可能不同。
-# 命名空间可用环境变量覆盖：KUBERCON_SYSTEM_NS / DEEPFLOW_NS / OTEL_NS
+# 命名空间可用环境变量覆盖：KUBESTACK_SYSTEM_NS / DEEPFLOW_NS / OTEL_NS
 
 set -uo pipefail
 
-SYS_NS="${KUBERCON_SYSTEM_NS:-kubercon-system}"
+SYS_NS="${KUBESTACK_SYSTEM_NS:-${KUBERCON_SYSTEM_NS:-kubercon-system}}"
 DF_NS="${DEEPFLOW_NS:-deepflow}"
 OTEL_NS="${OTEL_NS:-open-telemetry}"
 

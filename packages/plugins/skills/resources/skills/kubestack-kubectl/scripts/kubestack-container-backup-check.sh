@@ -6,11 +6,11 @@
 # 重要限制：etcd 自动备份由宿主机 systemd 管理，kubectl 查不到。
 # 本脚本只做「集群侧能查的部分」，并输出必须登录节点人工核对的清单。
 # 不要把本脚本通过就当成「备份没问题」——真正的结论取决于节点侧核对结果。
-# 命名空间可用环境变量覆盖：KUBERCON_SYSTEM_NS
+# 命名空间可用环境变量覆盖：KUBESTACK_SYSTEM_NS
 
 set -uo pipefail
 
-SYS_NS="${KUBERCON_SYSTEM_NS:-kubercon-system}"
+SYS_NS="${KUBESTACK_SYSTEM_NS:-${KUBERCON_SYSTEM_NS:-kubercon-system}}"
 
 section() {
   echo

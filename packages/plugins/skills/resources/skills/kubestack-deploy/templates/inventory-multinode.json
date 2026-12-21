@@ -1,13 +1,13 @@
 {
-  "apiVersion": "kubercon.io/v1alpha1",
+  "apiVersion": "kubestack.io/v1alpha1",
   "profile": "local-haproxy",
   "cluster": {
     "kubernetesVersion": "v1.28.15",
     "podCIDR": "10.233.64.0/18",
     "serviceCIDR": "10.233.0.0/18",
-    "apiDomain": "lb.kubercon.local",
+    "apiDomain": "lb.kubestack.local",
     "apiAddress": "",
-    "privateRegistry": "docker.kubercon.local",
+    "privateRegistry": "docker.kubestack.local",
     "registryCAPath": "/etc/ssl/registry/ssl/ca.pem"
   },
   "ssh": {

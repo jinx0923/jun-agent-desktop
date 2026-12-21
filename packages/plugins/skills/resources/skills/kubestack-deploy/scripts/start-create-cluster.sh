@@ -7,11 +7,11 @@ set -uo pipefail
 SSH_USER="${KC_SSH_USER:-root}"
 SSH_KEY="${KC_SSH_KEY:-$HOME/.ssh/id_rsa}"
 SSH_PORT="${KC_SSH_PORT:-22}"
-REMOTE_DIR="${KC_REMOTE_DIR:-/opt/kubercon}"
+REMOTE_DIR="${KC_REMOTE_DIR:-/opt/kubestack}"
 INSTALLER="${KC_INSTALLER:-}"
 OFFLINE="${KC_OFFLINE:-}"
 REGISTRY_MODE="${KC_REGISTRY_MODE:-}"
-# native-kubercon | kk-artifact-then-cc — 禁止默认 native（V22.6 下载中心真实路径是 kk-artifact-then-cc）
+# native-kubestack | kk-artifact-then-cc — 禁止默认 native（V22.6 下载中心真实路径是 kk-artifact-then-cc）
 PROFILE="${KC_PROFILE:-}"
 INVENTORY="${KC_INVENTORY_FILE:-}"
 SSH_OPTS=(-o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 -p "$SSH_PORT")
@@ -51,15 +51,24 @@ fi
 [[ -n "${KC_NODE1:-}" ]] || die "请设置 KC_NODE1"
 [[ -n "$INSTALLER" ]] || die "请设置 KC_INSTALLER（detect-installer.sh 输出的 ./kc 或 ./kk）"
 [[ -n "$OFFLINE" ]] || die "请设置 KC_OFFLINE（远程离线包文件名）"
-[[ -n "$PROFILE" ]] || die "请设置 KC_PROFILE=native-kubercon 或 kk-artifact-then-cc（禁止省略；V22.6 下载中心用后者）"
+[[ -n "$PROFILE" ]] || die "请设置 KC_PROFILE=native-kubestack 或 kk-artifact-then-cc（禁止省略；V22.6 下载中心用后者）"
 [[ -n "$REGISTRY_MODE" ]] || die "请设置 KC_REGISTRY_MODE=inline|separate|external（V22.6 本机仓多为 separate）"
 [[ "$REMOTE_DIR" =~ ^/[A-Za-z0-9._/-]+$ ]] || die "KC_REMOTE_DIR 含不安全字符"
 [[ "$INSTALLER" =~ ^\./[A-Za-z0-9._-]+$ ]] || die "KC_INSTALLER 只接受 ./kc、./kk 等相对文件名"
 [[ "$OFFLINE" =~ ^[A-Za-z0-9._-]+\.tar\.gz$ ]] || die "KC_OFFLINE 只接受不含路径和空格的 .tar.gz 文件名"
 [[ "$REGISTRY_MODE" == "inline" || "$REGISTRY_MODE" == "separate" || "$REGISTRY_MODE" == "external" ]] ||
   die "KC_REGISTRY_MODE 只能是 inline、separate 或 external"
-[[ "$PROFILE" == "native-kubercon" || "$PROFILE" == "kk-artifact-then-cc" ]] ||
-  die "KC_PROFILE 只能是 native-kubercon 或 kk-artifact-then-cc"
+[[ "$PROFILE" != native-kubercon ]] || PROFILE=native-kubestack
+[[ "$PROFILE" == "native-kubestack" || "$PROFILE" == "kk-artifact-then-cc" ]] ||
+  die "KC_PROFILE 只能是 native-kubestack 或 kk-artifact-then-cc"
+
+ssh "${SSH_OPTS[@]}" "${SSH_USER}@${KC_NODE1}" 'bash -s' <<'EOS' || die "旧版部署状态检查未通过"
+if [[ -f /tmp/kubercon-create.status ]] ||
+   screen -ls 2>/dev/null | grep -qE '[.]kubercon-(install|init-os|registry)[[:space:]]'; then
+  echo "错误: 发现旧版部署记录或会话，请先使用原版本处理"
+  exit 1
+fi
+EOS
 
 if [[ -n "$INVENTORY" ]]; then
   echo "NOTE: D6 前重渲染 config.yaml（hosts.address=internalAddress，避免公网 hairpin）"
@@ -113,7 +122,7 @@ cd "$dir" || { echo "错误: 目录不存在: $dir"; exit 1; }
 [[ -x "$installer" && -f "$offline" && -f config.yaml ]] ||
   { echo "错误: installer/offline/config.yaml 不完整"; exit 1; }
 if [[ "$multinode" == 1 ]]; then
-  grep -q '^SUCCESS ' /tmp/kubercon-init-os.status 2>/dev/null ||
+  grep -q '^SUCCESS ' /tmp/kubestack-init-os.status 2>/dev/null ||
     { echo "错误: 多节点 D5 init os 尚未 SUCCESS"; exit 1; }
   d5_fp=$(
     {
@@ -125,13 +134,13 @@ print(hashlib.sha256(json.dumps(d,sort_keys=True,separators=(",",":")).encode())
 PY
     } | sha256sum | awk '{print $1}'
   )
-  d5_recorded=$(sed -n 's/.* fingerprint=\([^ ]*\).*/\1/p' /tmp/kubercon-init-os.status)
+  d5_recorded=$(sed -n 's/.* fingerprint=\([^ ]*\).*/\1/p' /tmp/kubestack-init-os.status)
   [[ "$d5_recorded" == "$d5_fp" ]] ||
     { echo "错误: D5 后输入已变化，必须重新 D5"; exit 1; }
 fi
-if [[ -f /tmp/kubercon-create.status ]]; then
-  echo "错误: 已存在 /tmp/kubercon-create.status："
-  cat /tmp/kubercon-create.status
+if [[ -f /tmp/kubestack-create.status ]]; then
+  echo "错误: 已存在 /tmp/kubestack-create.status："
+  cat /tmp/kubestack-create.status
   echo "禁止覆盖。失败重装须确认 D7 后 recover-failed-create.sh"
   exit 1
 fi
@@ -146,8 +155,8 @@ if [[ -x /usr/local/bin/etcd || -f /etc/etcd.env || -d /etc/ssl/etcd ]]; then
   ls -la /usr/local/bin/etcd /etc/etcd.env /etc/ssl/etcd 2>/dev/null || true
   exit 1
 fi
-if screen -ls 2>/dev/null | grep -q '[.]kubercon-install'; then
-  echo "错误: 存在 kubercon-install screen 会话"
+if screen -ls 2>/dev/null | grep -q '[.]kubestack-install'; then
+  echo "错误: 存在 kubestack-install screen 会话"
   screen -ls || true
   exit 1
 fi
@@ -160,9 +169,9 @@ for flag in --filename --artifact --yes; do
   echo "$help" | grep -Eq -- "(^|[[:space:],])${flag}([=[:space:],]|$)" ||
     { echo "错误: 安装器缺少 $flag"; exit 1; }
 done
-if [[ "$profile" == "native-kubercon" ]]; then
+if [[ "$profile" == "native-kubestack" ]]; then
   echo "$help" | grep -Eq -- '(^|[[:space:],])--with-kubercon([=[:space:],]|$)' ||
-    { echo "错误: native-kubercon 缺 --with-kubercon"; exit 1; }
+    { echo "错误: native-kubestack 缺 --with-kubercon"; exit 1; }
 fi
 if [[ "$multinode" == 1 ]]; then
   delivery_profile=$(python3 -c 'import json;print(json.load(open("inventory.json"))["profile"])')
@@ -185,7 +194,7 @@ PY
       fi
     } | sha256sum | awk '{print $1}'
   )
-  status=/tmp/kubercon-registry.status
+  status=/tmp/kubestack-registry.status
   recorded=$(sed -n 's/.* fingerprint=\([^ ]*\).*/\1/p' "$status" 2>/dev/null)
   [[ -f "$status" ]] && grep -q '^SUCCESS ' "$status" && [[ "$recorded" == "$fp" ]] || {
     echo "错误: D6R 未成功或 installer/offline 内容指纹不一致"
@@ -258,7 +267,7 @@ help=$("$installer" create cluster --help 2>&1) ||
   { echo "错误: 无法读取 create cluster help"; exit 1; }
 has_flag() { printf '%s\n' "$help" | grep -Eq -- "(^|[[:space:],])$1([=[:space:],]|$)"; }
 required_flags=(--filename --artifact --yes)
-if [[ "$profile" == "native-kubercon" ]]; then
+if [[ "$profile" == "native-kubestack" ]]; then
   required_flags+=(--with-kubercon)
 fi
 for flag in "${required_flags[@]}"; do
@@ -296,32 +305,32 @@ PY
   } | sha256sum | awk '{print $1}'
 ) || { echo "错误: 无法计算 installer/artifact 内容指纹"; exit 1; }
 if [[ "$registry_mode" == "separate" ]]; then
-  registry_status=/tmp/kubercon-registry.status
+  registry_status=/tmp/kubestack-registry.status
   recorded_fingerprint=$(sed -n 's/.* fingerprint=\([^ ]*\).*/\1/p' "$registry_status" 2>/dev/null)
   [[ -f "$registry_status" ]] && grep -q '^SUCCESS ' "$registry_status" &&
     [[ "$recorded_fingerprint" == "$fingerprint" ]] ||
     { echo "错误: separate registry 尚未成功；先按确认 D6R 运行 start-init-registry.sh"; exit 1; }
 fi
 
-status=/tmp/kubercon-create.status
+status=/tmp/kubestack-create.status
 if [[ -f "$status" ]]; then
   echo "错误: 已存在安装状态文件 $status："
   cat "$status"
   echo "禁止自动覆盖。若是已失败且用户决定重装，须按确认 D7 清理后再启动。"
   exit 1
 fi
-if screen -ls 2>/dev/null | grep -E '[.]kubercon-install[[:space:]]+[(](Attached|Detached)[)]' >/dev/null; then
+if screen -ls 2>/dev/null | grep -E '[.]kubestack-install[[:space:]]+[(](Attached|Detached)[)]' >/dev/null; then
   echo "错误: 已有活动安装会话，禁止重复启动"
   exit 1
 fi
-if screen -ls 2>/dev/null | grep -q '[.]kubercon-install'; then
+if screen -ls 2>/dev/null | grep -q '[.]kubestack-install'; then
   echo "错误: 存在同名 Dead/Unknown 会话。先人工核对日志，禁止自动 screen -wipe 后重启。"
   exit 1
 fi
 
 stamp=$(date +%Y%m%d-%H%M%S)
-log="/tmp/kubercon-create.${stamp}.log"
-runner="/tmp/kubercon-create.${stamp}.sh"
+log="/tmp/kubestack-create.${stamp}.log"
+runner="/tmp/kubestack-create.${stamp}.sh"
 registry_arg=()
 [[ "$registry_mode" == "inline" ]] && registry_arg=(--with-registry)
 
@@ -330,7 +339,7 @@ registry_arg=()
   echo 'set -uo pipefail'
   printf 'cd %q\n' "$dir"
   echo '{'
-  if [[ "$profile" == "native-kubercon" ]]; then
+  if [[ "$profile" == "native-kubestack" ]]; then
     printf '%q create cluster --filename config.yaml --with-kubercon ' "$installer"
   else
     # kk-artifact-then-cc: 只装 K8s(+registry 已由 D6R 或 inline 处理)，平台后续 apply CC
@@ -345,11 +354,11 @@ registry_arg=()
   echo 'watch_failed=0'
   if [[ "$profile" == "kk-artifact-then-cc" && "$registry_mode" == "separate" ]]; then
     if [[ "$multinode" == 1 ]]; then
-      watch_status=/tmp/kubercon-containerd-watch.aggregate.status
-      watch_pidfile=/tmp/kubercon-containerd-watch.aggregate.pid
+      watch_status=/tmp/kubestack-containerd-watch.aggregate.status
+      watch_pidfile=/tmp/kubestack-containerd-watch.aggregate.pid
     else
-      watch_status=/tmp/kubercon-containerd-watch.status
-      watch_pidfile=/tmp/kubercon-containerd-watch.pid
+      watch_status=/tmp/kubestack-containerd-watch.status
+      watch_pidfile=/tmp/kubestack-containerd-watch.pid
     fi
     echo 'while kill -0 "$installer_pid" 2>/dev/null; do'
     printf '  if grep -q "^FAILED " %q 2>/dev/null; then\n' "$watch_status"
@@ -400,17 +409,17 @@ registry_arg=()
   echo 'exit "$failure_rc"'
 } > "$runner"
 chmod 700 "$runner"
-ln -sfn "$log" /tmp/kubercon-create.log
+ln -sfn "$log" /tmp/kubestack-create.log
 printf 'RUNNING fingerprint=%s started=%s log=%s runner=%s\n' "$fingerprint" "$(date -Is)" "$log" "$runner" > "$status"
 
-if ! screen -dmS kubercon-install bash "$runner"; then
+if ! screen -dmS kubestack-install bash "$runner"; then
   printf 'START_FAILED finished=%s log=%s runner=%s\n' "$(date -Is)" "$log" "$runner" > "$status"
   echo "错误: screen 启动失败"
   exit 1
 fi
 
 sleep 1
-if ! screen -ls 2>/dev/null | grep -q '[.]kubercon-install'; then
+if ! screen -ls 2>/dev/null | grep -q '[.]kubestack-install'; then
   if grep -q '^SUCCESS ' "$status" 2>/dev/null; then
     echo "安装已快速成功完成。"
     cat "$status"
@@ -424,15 +433,15 @@ fi
 echo "安装已启动且仅启动一次。"
 echo "状态: $status"
 echo "日志: $log"
-echo "轮询: cat $status; tail -n 30 /tmp/kubercon-create.log"
+echo "轮询: cat $status; tail -n 30 /tmp/kubestack-create.log"
 EOS
 then
   # 响应丢失不等于 screen 未启动；先重连确认，避免误停 watchdog 和安装器。
   if ssh "${SSH_OPTS[@]}" "${SSH_USER}@${KC_NODE1}" \
-    "grep -q '^RUNNING ' /tmp/kubercon-create.status 2>/dev/null &&
-     screen -ls 2>/dev/null | grep -q '[.]kubercon-install'"; then
-    watch_pidfile=/tmp/kubercon-containerd-watch.pid
-    [[ -n "$INVENTORY" ]] && watch_pidfile=/tmp/kubercon-containerd-watch.aggregate.pid
+    "grep -q '^RUNNING ' /tmp/kubestack-create.status 2>/dev/null &&
+     screen -ls 2>/dev/null | grep -q '[.]kubestack-install'"; then
+    watch_pidfile=/tmp/kubestack-containerd-watch.pid
+    [[ -n "$INVENTORY" ]] && watch_pidfile=/tmp/kubestack-containerd-watch.aggregate.pid
     if (( WATCHDOG_STARTED == 0 )) || ssh "${SSH_OPTS[@]}" "${SSH_USER}@${KC_NODE1}" \
       "p=\$(cat $(printf '%q' "$watch_pidfile") 2>/dev/null); [ -n \"\$p\" ] && kill -0 \"\$p\" 2>/dev/null"; then
       echo "警告: 启动响应中断，但已重连确认 create 正在运行。"

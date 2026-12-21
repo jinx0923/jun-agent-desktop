@@ -21,7 +21,7 @@
 
 ## 1.7 首过与省时间要点
 
-1. **传 11G 之前**跑 `detect-installer-local.sh`（确认 `native-kubercon` 或 `kk-artifact-then-cc`）
+1. **传 11G 之前**跑 `detect-installer-local.sh`（确认 `native-kubestack` 或 `kk-artifact-then-cc`）
 2. **`rsync-offline.sh`**：`light` → `heavy`（去重、可续传、失败重试、sha256 失败删坏包）
 3. **多节点先** `bootstrap-multinode-ssh.sh`（跳板 forwarding + peer 密钥）
 4. **D2 依赖含** `tar gzip unzip which screen`；无外网 peer 靠 `rpms-min`
@@ -117,6 +117,6 @@ KC_PREFLIGHT_PHASE=full ./scripts/preflight-ssh.sh
 
 本包已内置 v22.6.0 的 installer manifest 与轻量 CC。现场版本、默认密码、apiVersion 以**离线包与实际安装器探测结果**为准。
 
-- 有 `--with-kubercon` → `native-kubercon`
+- 有 `--with-kubercon` → `native-kubestack`
 - 无 `--with-kubercon` 但有 installer+cc → `kk-artifact-then-cc`（**不要**用 `--with-kubesphere` 冒充）
 - 两者皆无 → **停止**，向研发要正确介质

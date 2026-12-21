@@ -4,7 +4,7 @@ set -euo pipefail
 
 SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 INVENTORY="${KC_INVENTORY_FILE:-}"
-REMOTE_DIR="${KC_REMOTE_DIR:-/opt/kubercon}"
+REMOTE_DIR="${KC_REMOTE_DIR:-/opt/kubestack}"
 INSTALLER="${KC_INSTALLER:-}"
 OFFLINE="${KC_OFFLINE:-}"
 LOCAL_KEY="${KC_SSH_KEY:-$HOME/.ssh/id_rsa}"
@@ -24,6 +24,10 @@ ssh "${opts[@]}" "$user@$address" \
   "bash -s -- $(printf '%q ' "$REMOTE_DIR" "$INSTALLER" "$OFFLINE")" <<'EOS'
 set -euo pipefail
 dir="$1"; installer="$2"; offline="$3"
+if screen -ls 2>/dev/null | grep -qE '[.]kubercon-(init-os|registry|install)[[:space:]]'; then
+  echo "错误: 发现旧版部署会话，请先使用原版本处理"
+  exit 1
+fi
 cd "$dir"
 [[ -x "$installer" && -f "$offline" && -f config.yaml && -f inventory.json ]] ||
   { echo "错误: D5 输入不完整"; exit 1; }
@@ -32,13 +36,13 @@ for flag in --filename --artifact; do
   grep -Eq -- "(^|[[:space:],])${flag}([=[:space:],]|$)" <<<"$help" ||
     { echo "错误: init os 缺 $flag"; exit 1; }
 done
-status=/tmp/kubercon-init-os.status
+status=/tmp/kubestack-init-os.status
 [[ ! -f "$status" ]] || { echo "错误: D5 状态已存在"; cat "$status"; exit 1; }
-screen -ls 2>/dev/null | grep -q '[.]kubercon-init-os' &&
+screen -ls 2>/dev/null | grep -q '[.]kubestack-init-os' &&
   { echo "错误: D5 screen 已存在"; exit 1; }
 stamp=$(date +%Y%m%d-%H%M%S)
-log="/tmp/kubercon-init-os.${stamp}.log"
-runner="/tmp/kubercon-init-os.${stamp}.sh"
+log="/tmp/kubestack-init-os.${stamp}.log"
+runner="/tmp/kubestack-init-os.${stamp}.sh"
 fingerprint=$(
   {
     sha256sum "$installer" "$offline" config.yaml | awk '{print $1}'
@@ -64,9 +68,9 @@ exit "\$rc"
 EOF
 chmod 700 "$runner"
 printf 'RUNNING fingerprint=%s started=%s log=%s\n' "$fingerprint" "$(date -Is)" "$log" > "$status"
-screen -dmS kubercon-init-os bash "$runner"
+screen -dmS kubestack-init-os bash "$runner"
 sleep 1
-screen -ls 2>/dev/null | grep -q '[.]kubercon-init-os' ||
+screen -ls 2>/dev/null | grep -q '[.]kubestack-init-os' ||
   grep -q '^SUCCESS ' "$status" ||
   { cat "$status"; exit 1; }
 echo "INIT_OS_STARTED status=$status log=$log"

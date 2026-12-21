@@ -6,10 +6,10 @@ set -euo pipefail
 SSH_USER="${KC_SSH_USER:-root}"
 SSH_KEY="${KC_SSH_KEY:-$HOME/.ssh/id_rsa}"
 SSH_PORT="${KC_SSH_PORT:-22}"
-REMOTE_DIR="${KC_REMOTE_DIR:-/opt/kubercon}"
+REMOTE_DIR="${KC_REMOTE_DIR:-/opt/kubestack}"
 PROFILE="${KC_PROFILE:-}"
 EXPECTED_NODES="${KC_EXPECT_NODES:-1}"
-EXPECTED_REGISTRY="${KC_LOCAL_REGISTRY:-docker.kubercon.local}"
+EXPECTED_REGISTRY="${KC_LOCAL_REGISTRY:-docker.kubestack.local}"
 INVENTORY="${KC_INVENTORY_FILE:-}"
 SSH_OPTS=(-o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=15 -p "$SSH_PORT")
 [[ "$SSH_KEY" == "~/"* ]] && SSH_KEY="$HOME/${SSH_KEY#\~/}"
@@ -17,7 +17,7 @@ SSH_OPTS=(-o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout
 
 die() { echo "错误: $*" >&2; exit 1; }
 [[ -n "${KC_NODE1:-}" ]] || die "请设置 KC_NODE1"
-[[ -n "$PROFILE" ]] || die "请设置 KC_PROFILE（native-kubercon 或 kk-artifact-then-cc）"
+[[ -n "$PROFILE" ]] || die "请设置 KC_PROFILE（native-kubestack 或 kk-artifact-then-cc）"
 if [[ -n "$INVENTORY" ]]; then
   [[ -f "$INVENTORY" ]] || die "KC_INVENTORY_FILE 不存在"
   SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
@@ -200,7 +200,9 @@ if os.environ["USE_INVENTORY"] == "1":
         bad("privateRegistry 与 inventory 不一致")
 
 if os.environ["PROFILE"] == "kk-artifact-then-cc":
-    required_files = ["kubercon-installer.yaml", "cluster-configuration.yaml"]
+    if not any(Path(name).is_file() for name in ("kubestack-installer.yaml", "kubercon-installer.yaml")):
+        bad("缺少平台安装清单: kubestack-installer.yaml")
+    required_files = ["cluster-configuration.yaml"]
     if os.environ["USE_INVENTORY"] != "1":
         required_files.append("local-path-storage.yaml")
     elif json.loads(Path("inventory.json").read_text())["profile"] == "external-prod":

@@ -19,7 +19,7 @@ spec:
     registry:
     - node1
   controlPlaneEndpoint:
-    domain: lb.kubercon.local
+    domain: lb.kubestack.local
     address: ""
     port: 6443
   kubernetes:
@@ -40,7 +40,7 @@ spec:
       basePath: /var/openebs/local
   registry:
     type: registry
-    privateRegistry: "docker.kubercon.local"
+    privateRegistry: "docker.kubestack.local"
     # V22.6 离线包镜像在仓库命名空间 kubercon/（pause 等）；留空时 kk 常误用 kubesphere/
     namespaceOverride: "kubercon"
     registryMirrors: []

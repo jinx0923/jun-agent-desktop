@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Any
 
 PROFILES = {"local-haproxy", "local-kube-vip", "external-prod"}
+INVENTORY_API_VERSION = "kubestack.io/v1alpha1"
 ROLE_ORDER = ("etcd", "control-plane", "worker", "registry")
 DNS_LABEL = re.compile(r"^[a-z0-9]([-a-z0-9]*[a-z0-9])?$")
 DNS_NAME = re.compile(r"^[A-Za-z0-9]([A-Za-z0-9.-]*[A-Za-z0-9])?$")
@@ -40,8 +41,8 @@ def require_string(obj: dict[str, Any], key: str, where: str) -> str:
 
 
 def validate(data: dict[str, Any]) -> dict[str, Any]:
-    if data.get("apiVersion") != "kubercon.io/v1alpha1":
-        raise InventoryError("apiVersion 必须是 kubercon.io/v1alpha1")
+    if data.get("apiVersion") not in (INVENTORY_API_VERSION, "kubercon.io/v1alpha1"):
+        raise InventoryError(f"apiVersion 必须是 {INVENTORY_API_VERSION}")
     profile = require_string(data, "profile", "inventory")
     if profile not in PROFILES:
         raise InventoryError(f"profile 必须是 {sorted(PROFILES)} 之一")
@@ -213,7 +214,7 @@ def validate(data: dict[str, Any]) -> dict[str, Any]:
         ].strip()
 
     return {
-        "apiVersion": "kubercon.io/v1alpha1",
+        "apiVersion": INVENTORY_API_VERSION,
         "profile": profile,
         "cluster": normalized_cluster,
         "ssh": {"user": user, "port": port, "privateKeyPath": key},

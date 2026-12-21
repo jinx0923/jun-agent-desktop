@@ -97,7 +97,7 @@ cd scripts
 命名空间不是默认的 `kubercon-system` 时，用环境变量覆盖：
 
 ```bash
-KUBERCON_SYSTEM_NS=kubesphere-system ./kubestack-container-health-check.sh
+KUBESTACK_SYSTEM_NS=kubesphere-system ./kubestack-container-health-check.sh
 ```
 
 

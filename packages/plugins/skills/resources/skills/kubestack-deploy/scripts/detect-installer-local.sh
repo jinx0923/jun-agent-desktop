@@ -31,7 +31,7 @@ if [[ ! -e ./kk && -x ./kk-linux-amd64 ]]; then
 fi
 
 has_platform_manifests=no
-if [[ -f kubercon-installer.yaml && -f cluster-configuration.yaml ]]; then
+if [[ -f cluster-configuration.yaml && ( -f kubestack-installer.yaml || -f kubercon-installer.yaml ) ]]; then
   has_platform_manifests=yes
 fi
 
@@ -69,19 +69,19 @@ for b in ./kc ./kk ./kc_amd64 ./kc_arm64 ./kk_amd64 ./kk_arm64 ./kk-linux-amd64;
     registry_mode=separate
   fi
 
-  echo "MATRIX candidate=$b kubercon_create=$has_kubestack_cluster artifact=$has_artifact yes=$has_yes registry=$registry_mode manifests=$has_platform_manifests"
+  echo "MATRIX candidate=$b kubestack_create=$has_kubestack_cluster artifact=$has_artifact yes=$has_yes registry=$registry_mode manifests=$has_platform_manifests"
 
   if [[ "$has_init_os" == yes && "$has_config" == yes && "$has_cluster_filename" == yes &&
         "$has_init_filename" == yes && "$has_kubestack_cluster" == yes &&
         "$has_kubestack_config" == yes && "$has_artifact" == yes &&
         "$has_yes" == yes && "$registry_mode" != none ]]; then
-    found=native-kubercon
+    found=native-kubestack
     echo "INSTALLER=$b"
-    echo "PROFILE=native-kubercon"
+    echo "PROFILE=native-kubestack"
     echo "REGISTRY_MODE=$registry_mode"
     echo "PLATFORM_VIA=installer-flag"
     echo
-    echo "结论: PROFILE=native-kubercon — 可以开始传离线大包。"
+    echo "结论: PROFILE=native-kubestack — 可以开始传离线大包。"
     exit 0
   fi
 
@@ -109,7 +109,7 @@ echo
 echo "错误: 本机介质无法匹配可用 PROFILE。"
 echo "      最小清单（模式 A）:"
 echo "        1) kk* 或 kc* 安装器"
-echo "        2) kubercon-offline-*.tar.gz (+ .sha256)"
-echo "        3) 若无 --with-kubercon：还必须有 kubercon-installer.yaml + cluster-configuration.yaml"
+echo "        2) *-offline-*.tar.gz（配套 .sha256 或 .sha256sum）"
+echo "        3) 若无 --with-kubercon：还必须有平台安装清单 + cluster-configuration.yaml"
 echo "      禁止用 --with-kubesphere 冒充钧智平台。"
 exit 1

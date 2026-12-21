@@ -13,7 +13,7 @@
 | 控制面入口 | 无 VIP / VIP+kube-vip / 外部 LB | |
 | OS 与架构 | openEuler 22.03 / x86_64 | |
 | 安装器（探测后填写） | ./kc 或 ./kk | |
-| 离线包文件名 | kubercon-offline-….tar.gz | |
+| 离线包文件名 | 填写下载所得的 `.tar.gz` 文件名，含扩展名 | |
 | K8s 版本 | v1.28.15 | |
 | Pod CIDR / Service CIDR | 10.233.64.0/18 / 10.233.0.0/18 | |
 | 是否允许关防火墙/SELinux | 是/否 | |
@@ -26,8 +26,8 @@
 | 文件 | 必需 |
 | --- | --- |
 | `kk*` / `kc*` 安装器 | 是 |
-| `kubercon-offline-*.tar.gz` + `.sha256` | 是 |
-| `kubercon-installer.yaml` + `cluster-configuration.yaml` | 无 `--with-kubercon` 时是 |
+| `*-offline-*.tar.gz` 离线包及配套校验文件（`.sha256` 或 `.sha256sum`） | 是 |
+| `kubestack-installer.yaml`（兼容原介质 `kubercon-installer.yaml`） + `cluster-configuration.yaml` | 无 `--with-kubercon` 时是 |
 | `local-path-storage.yaml` | 单节点首过保证必需（裸集群默认无 SC） |
 
 **禁止**照抄下载中心 `config-sample.yaml` 的他人 IP / Harbor 密码。
@@ -41,7 +41,7 @@ export KC_SSH_KEY=~/.ssh/id_rsa
 export KC_NODE1=<ip>
 export KC_NODE2=<ip>   # 可选
 export KC_NODE3=<ip>   # 可选
-export KC_REMOTE_DIR=/opt/kubercon
+export KC_REMOTE_DIR=/opt/kubestack
 export KC_MEDIA_DIR=/path/to/media
 ```
 
@@ -113,12 +113,12 @@ sed -i.bak '/^[^#].*swap/s/^/#/' /etc/fstab
 ```
 
 hosts（单节点示例；三节点写全三台 IP，**三台文件内容一致**）。
-公有云双地址：hosts / `docker.kubercon.local` 用**内网 IP**；config 里 `address` 可为公网，`internalAddress` 必须内网。
+公有云双地址：hosts / `docker.kubestack.local` 用**内网 IP**；config 里 `address` 可为公网，`internalAddress` 必须内网。
 
 ```text
 172.31.0.2 node1
-172.31.0.2 docker.kubercon.local
-# 三节点再加 node2/node3；docker.kubercon.local 指向 registry 所在节点（通常 node1）
+172.31.0.2 docker.kubestack.local
+# 三节点再加 node2/node3；docker.kubestack.local 指向 registry 所在节点（通常 node1）
 ```
 
 ```bash
@@ -148,8 +148,8 @@ systemctl enable chronyd --now 2>/dev/null || systemctl enable chrony --now 2>/d
 ## 4. 生成与改写 config.yaml
 
 ```bash
-cd /opt/kubercon
-# PROFILE=native-kubercon:
+cd /opt/kubestack
+# PROFILE=native-kubestack:
 $INSTALLER create config --filename config.yaml --with-kubernetes v1.28.15 --with-kubercon
 # PROFILE=kk-artifact-then-cc（V22.6 下载中心真实路径，无 --with-kubercon）:
 $INSTALLER create config --filename config.yaml --with-kubernetes v1.28.15
@@ -159,7 +159,7 @@ $INSTALLER create config --filename config.yaml --with-kubernetes v1.28.15
 规则：
 
 - 先 `detect-installer-local.sh` / `detect-installer.sh`，记录 `INSTALLER`、`PROFILE`、`REGISTRY_MODE`
-- **`PROFILE=native-kubercon` 或 `kk-artifact-then-cc` 均可继续**；禁止用 `--with-kubesphere` 冒充平台
+- **`PROFILE=native-kubestack` 或 `kk-artifact-then-cc` 均可继续**；禁止用 `--with-kubesphere` 冒充平台
 - D4 后必须通过：`KC_PROFILE=... ./scripts/validate-cluster-config.sh`
 - V22.6 separate 必改：`namespaceOverride: "kubercon"`、`insecureRegistries: []`、公网/内网分栏
 - `apiVersion` / 角色字段名（`control-plane` vs `master`）**以生成结果为准**
@@ -185,10 +185,10 @@ $INSTALLER create config --filename config.yaml --with-kubernetes v1.28.15
 ## 5. 安装命令（仅安装节点）
 
 ```bash
-cd /opt/kubercon
+cd /opt/kubestack
 export INSTALLER=./kk     # detect-installer.sh 的探测结果
-export OFFLINE=kubercon-offline-<版本>-amd64.tar.gz
-export KC_PROFILE=kk-artifact-then-cc   # V22.6 下载中心；有 --with-kubercon 则用 native-kubercon
+export OFFLINE='<实际离线包名>.tar.gz'   # 填写远端实际文件名
+export KC_PROFILE=kk-artifact-then-cc   # V22.6 下载中心；有 --with-kubercon 则用 native-kubestack
 export KC_REGISTRY_MODE=separate        # V22.6 本机仓；勿抄旧文档的 inline
 sha256sum -c "${OFFLINE}.sha256sum"   # 或同名 .sha256sum 文件
 
@@ -209,7 +209,7 @@ KC_CONFIRMED_D6='确认 D6' ./scripts/start-create-cluster.sh
 
 # 轮询状态与日志
 ./scripts/ssh-run.sh --node1 -- \
-  'cat /tmp/kubercon-create.status; tail -n 30 /tmp/kubercon-create.log'
+  'cat /tmp/kubestack-create.status; tail -n 30 /tmp/kubestack-create.log'
 
 # PROFILE=kk-artifact-then-cc 且 K8s Ready 后：
 KC_AUTONOMOUS=1 ./scripts/apply-platform-after-k8s.sh   # 或确认 D8I+D8C

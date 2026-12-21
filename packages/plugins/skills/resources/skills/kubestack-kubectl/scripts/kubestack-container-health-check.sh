@@ -8,7 +8,7 @@
 
 set -uo pipefail
 
-SYS_NS="${KUBERCON_SYSTEM_NS:-kubercon-system}"
+SYS_NS="${KUBESTACK_SYSTEM_NS:-${KUBERCON_SYSTEM_NS:-kubercon-system}}"
 
 section() {
   echo
@@ -34,7 +34,7 @@ if ! kubectl get ns "$SYS_NS" >/dev/null 2>&1; then
   echo "警告: 未找到命名空间 ${SYS_NS}，该集群可能不是钧智部署。"
   echo "实际存在的疑似平台命名空间："
   kubectl get ns -o name 2>/dev/null | grep -iE 'kubercon|kubesphere' || echo "  （无）"
-  echo "如命名空间不同，请用 KUBERCON_SYSTEM_NS=<实际名> 重新运行。"
+  echo "如命名空间不同，请用 KUBESTACK_SYSTEM_NS=<实际名> 重新运行。"
 else
   echo "平台命名空间: $SYS_NS"
   if kubectl -n "$SYS_NS" get cc kubercon-installer >/dev/null 2>&1; then
@@ -247,7 +247,7 @@ else:
   echo "--- 准入链实测（server 端演练，不落盘）---"
   # 用最少假设的方式验证：真实走完准入链但不写入。
   # 比拼 jsonpath 反推可靠——路径写错会得到空值，误判成后端全挂。
-  PROBE=$(kubectl -n default create configmap kubercon-admission-probe \
+  PROBE=$(kubectl -n default create configmap kubestack-admission-probe \
     --from-literal=probe=1 --dry-run=server 2>&1)
   if echo "$PROBE" | grep -q 'server dry run'; then
     echo "准入链通畅（${PROBE}）"

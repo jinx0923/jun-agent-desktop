@@ -8,7 +8,7 @@ source "$SCRIPT_DIR/lib-ssh.sh"
 INVENTORY="${KC_INVENTORY_FILE:-}"
 PHASE="${KC_PREFLIGHT_PHASE:-}"
 LOCAL_KEY="${KC_SSH_KEY:-$HOME/.ssh/id_rsa}"
-REMOTE_DIR="${KC_REMOTE_DIR:-/opt/kubercon}"
+REMOTE_DIR="${KC_REMOTE_DIR:-/opt/kubestack}"
 [[ "$LOCAL_KEY" == "~/"* ]] && LOCAL_KEY="$HOME/${LOCAL_KEY#\~/}"
 MIN_CPU="${KC_MIN_CPU:-8}"
 MIN_MEM_GB="${KC_MIN_MEM_GB:-16}"
@@ -133,7 +133,7 @@ if [[ "$PHASE" != "hardware" ]]; then
   if ! remote "$NODE1" "bash -s -- $(printf '%q ' "$REMOTE_DIR/inventory.json")" <<'EOS'
 set -euo pipefail
 inventory="$1"
-python3 - "$inventory" <<'PY' > /tmp/kubercon-inventory-nodes.tsv
+python3 - "$inventory" <<'PY' > /tmp/kubestack-inventory-nodes.tsv
 import json,sys
 d=json.load(open(sys.argv[1]))
 for n in d["nodes"]:
@@ -149,8 +149,8 @@ PY
 while IFS=$'\t' read -r name internal; do
   ssh -i "$key" -p "$port" -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=5 \
     "$user@$internal" 'true' || { echo "node1 -> $name($internal) 密钥 SSH 失败"; exit 1; }
-done < /tmp/kubercon-inventory-nodes.tsv
-rm -f /tmp/kubercon-inventory-nodes.tsv
+done < /tmp/kubestack-inventory-nodes.tsv
+rm -f /tmp/kubestack-inventory-nodes.tsv
 EOS
   then
     echo "BAD node1 到集群节点的真实 SSH 失败"

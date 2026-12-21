@@ -33,33 +33,33 @@ for p in "${ports[@]}"; do
   ss -lnt "( sport = :$p )" | grep -q LISTEN &&
     { echo "端口 $p 已被占用，现场不干净"; exit 1; }
 done
-rm -f /tmp/kubercon-netprobe.ready /tmp/kubercon-netprobe.results
-nohup python3 - "$ports_csv" <<'PY' >/tmp/kubercon-netprobe.log 2>&1 &
+rm -f /tmp/kubestack-netprobe.ready /tmp/kubestack-netprobe.results
+nohup python3 - "$ports_csv" <<'PY' >/tmp/kubestack-netprobe.log 2>&1 &
 import select,socket,time
 tcp=[]
 for port in map(int,__import__("sys").argv[1].split(",")):
     s=socket.socket(); s.setsockopt(socket.SOL_SOCKET,socket.SO_REUSEADDR,1)
     s.bind(("0.0.0.0",port)); s.listen(32); s.setblocking(False); tcp.append(s)
 udp=socket.socket(socket.AF_INET,socket.SOCK_DGRAM); udp.bind(("0.0.0.0",4789)); udp.setblocking(False)
-open("/tmp/kubercon-netprobe.ready","w").write("ready\n")
+open("/tmp/kubestack-netprobe.ready","w").write("ready\n")
 end=time.time()+120
-with open("/tmp/kubercon-netprobe.results","a",buffering=1) as out:
+with open("/tmp/kubestack-netprobe.results","a",buffering=1) as out:
     while time.time()<end:
         readable,_,_=select.select(tcp+[udp],[],[],1)
         for s in readable:
             if s is udp:
                 data,addr=s.recvfrom(1024)
-                if data==b"kubercon-vxlan-probe": out.write(f"udp:4789:{addr[0]}\n")
+                if data==b"kubestack-vxlan-probe": out.write(f"udp:4789:{addr[0]}\n")
             else:
                 conn,addr=s.accept(); out.write(f"tcp:{s.getsockname()[1]}:{addr[0]}\n"); conn.close()
 PY
-echo $! >/tmp/kubercon-netprobe.pid
-for _ in $(seq 1 20); do [[ -f /tmp/kubercon-netprobe.ready ]] && exit 0; sleep 0.2; done
-cat /tmp/kubercon-netprobe.log; exit 1
+echo $! >/tmp/kubestack-netprobe.pid
+for _ in $(seq 1 20); do [[ -f /tmp/kubestack-netprobe.ready ]] && exit 0; sleep 0.2; done
+cat /tmp/kubestack-netprobe.log; exit 1
 EOS
   cleanup() {
     ssh "${opts[@]}" "$dst_user@$dst_address" \
-      'p=$(cat /tmp/kubercon-netprobe.pid 2>/dev/null); [[ -z "$p" ]] || kill "$p" 2>/dev/null || true; rm -f /tmp/kubercon-netprobe.pid /tmp/kubercon-netprobe.ready' >/dev/null 2>&1 || true
+      'p=$(cat /tmp/kubestack-netprobe.pid 2>/dev/null); [[ -z "$p" ]] || kill "$p" 2>/dev/null || true; rm -f /tmp/kubestack-netprobe.pid /tmp/kubestack-netprobe.ready' >/dev/null 2>&1 || true
   }
   trap cleanup EXIT
   expected=0
@@ -75,7 +75,7 @@ for port in map(int,sys.argv[2].split(",")):
     with socket.create_connection((host,port),5):
         pass
 s=socket.socket(socket.AF_INET,socket.SOCK_DGRAM)
-for _ in range(3): s.sendto(b"kubercon-vxlan-probe",(host,4789))
+for _ in range(3): s.sendto(b"kubestack-vxlan-probe",(host,4789))
 PY
     then
       expected=$((expected+1))
@@ -89,7 +89,7 @@ PY
     "python3 - $(printf '%q ' "$expected" "$ports_csv")" <<'PY'
 import sys
 n=int(sys.argv[1]); ports=map(int,sys.argv[2].split(","))
-lines=open("/tmp/kubercon-netprobe.results").read().splitlines()
+lines=open("/tmp/kubestack-netprobe.results").read().splitlines()
 for p in ports:
     if sum(x.startswith(f"tcp:{p}:") for x in lines)<n: raise SystemExit(f"tcp {p} missing")
 if sum(x.startswith("udp:4789:") for x in lines)<n: raise SystemExit("udp 4789 missing")

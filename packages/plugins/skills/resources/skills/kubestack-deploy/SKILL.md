@@ -105,7 +105,7 @@ export KC_SSH_PORT=22
 export KC_NODE1=10.10.10.11
 # 三节点时再设 KC_NODE2 / KC_NODE3
 export KC_SSH_KEY=~/.ssh/id_rsa
-export KC_REMOTE_DIR=/opt/kubercon
+export KC_REMOTE_DIR=/opt/kubestack
 ```
 
 不要把密码写进技能文档或长期聊天记录。跳板机场景让用户先在 `~/.ssh/config` 配好 `ProxyJump`，并把 `KC_NODE1` 设成对应 Host 别名；所有脚本只做非交互密钥登录，失败立即退出。
@@ -129,7 +129,7 @@ KC_MEDIA_DIR=/path/to/media ./scripts/detect-installer-local.sh
 
 运维用的 `kc`（kubectl 插件）**没有** `init os` / `create cluster`。离线包里的 `./kc` 才可能是安装器；有的现场二进制叫 `kk`。同名或同子命令仍不代表兼容。
 
-**下载中心文件名 `kk-linux-amd64` ≠ 一定带 `--with-kubercon`。** V22.6.0 实测只有 `--with-kubesphere`，但同目录有 `kubercon-installer.yaml` + `cluster-configuration.yaml` 时走 `kk-artifact-then-cc`，这是正常交付路径，不是失败。
+**下载中心文件名 `kk-linux-amd64` ≠ 一定带 `--with-kubercon`。** V22.6.0 实测只有 `--with-kubesphere`，同目录有平台安装清单和 `cluster-configuration.yaml` 时走 `kk-artifact-then-cc`。
 
 ```bash
 # ① 本机先探（不传 11G）
@@ -146,8 +146,8 @@ export KC_REGISTRY_STRATEGY=local   # 或 external
 | 必需 | 说明 |
 | --- | --- |
 | `kk*` 或 `kc*` | 安装器二进制 |
-| `kubercon-offline-*.tar.gz` + `.sha256` | 离线大包 |
-| `kubercon-installer.yaml` + `cluster-configuration.yaml` | 无 `--with-kubercon` 时必需（PROFILE=`kk-artifact-then-cc`） |
+| `*-offline-*.tar.gz` 及配套校验文件（`.sha256` 或 `.sha256sum`） | 离线大包，使用实际下载的文件名 |
+| `kubestack-installer.yaml`（兼容原介质 `kubercon-installer.yaml`） + `cluster-configuration.yaml` | 无 `--with-kubercon` 时必需（PROFILE=`kk-artifact-then-cc`）。两份同在时优先用新文件名 |
 | `local-path-storage.yaml` | 单节点首过保证必需（裸集群默认无 SC） |
 
 **禁止**直接套用下载中心 `config-sample.yaml` 里的他人 IP / Harbor 密码；模式 A 必须用 `prepare-single-node-config.sh` 生成，模式 B 才以 `create config` 为底稿人工核对。
@@ -156,7 +156,7 @@ export KC_REGISTRY_STRATEGY=local   # 或 external
 
 | PROFILE | 含义 | create cluster |
 | --- | --- | --- |
-| `native-kubercon` | 交付 fork 带 `--with-kubercon` | 带 `--with-kubercon` |
+| `native-kubestack` | 交付 fork 带 `--with-kubercon` | 带 `--with-kubercon` |
 | `kk-artifact-then-cc` | V22.6 下载中心真实路径：kk 只有 KubeKey 能力，同目录有 installer+cc | **不**传 `--with-kubercon` / `--with-kubesphere`；装完 K8s 后跑 `scripts/apply-platform-after-k8s.sh` |
 
 任一 PROFILE 都**禁止**用 `--with-kubesphere` 冒充钧智平台。`KC_AUTONOMOUS=1` 时允许跳过口头确认编号（仅用于用户明确要求全自动验收的场合）。
@@ -222,7 +222,7 @@ KC_TRANSFER_PHASE=heavy ./scripts/rsync-offline.sh   # 大包，可断点续传
    export KC_PROFILE=kk-artifact-then-cc   # 以探测为准
    export KC_NODE_ADDRESS=<SSH/公网IP>           # 仅本机 SSH，不写入 kk hosts.address
    export KC_NODE_INTERNAL_ADDRESS=<内网IP>      # 写入 kk hosts.address（防 hairpin）
-   export KC_LOCAL_REGISTRY=docker.kubercon.local
+   export KC_LOCAL_REGISTRY=docker.kubestack.local
    KC_CONFIRMED_D4='确认 D4' ./scripts/prepare-single-node-config.sh
    # 自动 validate：hosts 恰好 1 个，四个 roleGroups 都只能是 node1
    ```
@@ -255,7 +255,7 @@ export KC_MEDIA_DIR=/path/to/media
 export KC_SSH_KEY=~/.ssh/id_rsa
 export KC_PROFILE=kk-artifact-then-cc
 export KC_INSTALLER=./kk
-export KC_OFFLINE=kubercon-offline-<实际文件名>.tar.gz
+export KC_OFFLINE='<实际离线包名>.tar.gz'   # 填写远端实际文件名
 
 ./scripts/inventory.py --inventory "$KC_INVENTORY_FILE" validate
 # 重置/首装密钥（可选密码一次性写 peer）
@@ -275,11 +275,11 @@ KC_CONFIRMED_D4='确认 D4' ./scripts/prepare-multinode-config.sh
 KC_PREFLIGHT_PHASE=full ./scripts/preflight-multinode.sh
 
 KC_CONFIRMED_D5='确认 D5' ./scripts/start-init-os.sh
-# 轮询 /tmp/kubercon-init-os.status，必须 SUCCESS
+# 轮询 /tmp/kubestack-init-os.status，必须 SUCCESS
 
 # local-* profile 执行；external-prod 必须跳过 D6R
 KC_CONFIRMED_D6R='确认 D6R' ./scripts/start-init-registry.sh
-# 轮询 /tmp/kubercon-registry.status，必须 SUCCESS
+# 轮询 /tmp/kubestack-registry.status，必须 SUCCESS
 
 KC_CONFIRMED_D6='确认 D6' ./scripts/start-create-cluster.sh
 # D6 自动：重渲染 hosts.address=internalAddress → precreate-sanitize → full 门禁
@@ -346,22 +346,22 @@ export KC_PLATFORM_REGISTRY_PORT=<443 或现场端口>
   ./container-cloud-installer-v22.6.0.yaml ./cluster-configuration-minimal.yaml
 ```
 
-通过后记录输出的 SHA256，再把两份小文件复制到 node1 的 `/opt/kubercon/`，核对远端 SHA256 一致。严格按以下顺序。`kubectl diff` 返回 1 表示“存在差异”，不是命令失败；但其它错误必须停止：
+通过后记录输出的 SHA256，再把两份小文件复制到 node1 的 `/opt/kubestack/`，核对远端 SHA256 一致。严格按以下顺序。`kubectl diff` 返回 1 表示“存在差异”，不是命令失败；但其它错误必须停止：
 
 ```bash
 # 只读预览后展示给用户
 ./scripts/ssh-run.sh --node1 -- \
-  'kubectl diff -f /opt/kubercon/container-cloud-installer-v22.6.0.yaml; rc=$?; test $rc -eq 0 -o $rc -eq 1'
+  'kubectl diff -f /opt/kubestack/container-cloud-installer-v22.6.0.yaml; rc=$?; test $rc -eq 0 -o $rc -eq 1'
 
 # 用户回复「确认 D8I」后才能执行
 ./scripts/ssh-run.sh --node1 -- \
-  'kubectl apply -f /opt/kubercon/container-cloud-installer-v22.6.0.yaml && kubectl -n kubercon-system rollout status deploy/kubercon-installer --timeout=10m'
+  'kubectl apply -f /opt/kubestack/container-cloud-installer-v22.6.0.yaml && kubectl -n kubercon-system rollout status deploy/kubercon-installer --timeout=10m'
 
 # 修改并预览 CC；用户回复「确认 D8C」后才能执行
 ./scripts/ssh-run.sh --node1 -- \
-  'kubectl diff -f /opt/kubercon/cluster-configuration-minimal.yaml; rc=$?; test $rc -eq 0 -o $rc -eq 1'
+  'kubectl diff -f /opt/kubestack/cluster-configuration-minimal.yaml; rc=$?; test $rc -eq 0 -o $rc -eq 1'
 ./scripts/ssh-run.sh --node1 -- \
-  'kubectl apply -f /opt/kubercon/cluster-configuration-minimal.yaml'
+  'kubectl apply -f /opt/kubestack/cluster-configuration-minimal.yaml'
 ```
 
 跟踪（apply 之后，只读）：

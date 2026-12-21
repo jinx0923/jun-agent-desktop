@@ -11,7 +11,7 @@
 
 ## 成功定义（安装成功 = 这些全绿）
 
-1. `/tmp/kubercon-create.status` → `SUCCESS`
+1. `/tmp/kubestack-create.status` → `SUCCESS`
 2. `kubectl get nodes` → node Ready
 3. `kubercon-system` 中 apiserver / controller-manager / ui Ready
 4. 节点上 `kubercon-ui` NodePort（默认 30880）本机/内网 HTTP 可达（302→/login）
@@ -34,7 +34,7 @@
 ## 单节点前置条件（缺一则拒绝声称首过）
 
 1. 本机已 `detect-installer-local` → `PROFILE=kk-artifact-then-cc`（或真有 `--with-kubercon` 的 native）
-2. 介质：`kk*` + `offline*.tar.gz`+sha256 + `kubercon-installer.yaml` + `cluster-configuration.yaml` + `local-path-storage.yaml`
+2. 介质：`kk*` + `*-offline-*.tar.gz` 及配套校验文件 + 平台安装清单（见 [REFERENCE.md](REFERENCE.md)） + `cluster-configuration.yaml` + `local-path-storage.yaml`
 3. SSH 密钥可达；D2 含：`tar gzip unzip which screen rsync python3 curl`
 4. D4：`prepare-single-node-config.sh`；**kk hosts.address = internalAddress**（`KC_NODE_ADDRESS` 仅 SSH）
 5. D6R SUCCESS 且 installer/offline **内容指纹**一致

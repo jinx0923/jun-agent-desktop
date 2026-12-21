@@ -6,7 +6,7 @@ set -uo pipefail
 SSH_USER="${KC_SSH_USER:-root}"
 SSH_KEY="${KC_SSH_KEY:-$HOME/.ssh/id_rsa}"
 SSH_PORT="${KC_SSH_PORT:-22}"
-REMOTE_DIR="${KC_REMOTE_DIR:-/opt/kubercon}"
+REMOTE_DIR="${KC_REMOTE_DIR:-/opt/kubestack}"
 INSTALLER="${KC_INSTALLER:-}"
 OFFLINE="${KC_OFFLINE:-}"
 INVENTORY="${KC_INVENTORY_FILE:-}"
@@ -52,9 +52,13 @@ ssh "${SSH_OPTS[@]}" "${SSH_USER}@${KC_NODE1}" \
   "bash -s -- $(printf '%q ' "$REMOTE_DIR" "$INSTALLER" "$OFFLINE" "${INVENTORY:+1}")" <<'EOS'
 set -uo pipefail
 dir="$1"; installer="$2"; offline="$3"; use_inventory="$4"
+if screen -ls 2>/dev/null | grep -qE '[.]kubercon-(init-os|registry|install)[[:space:]]'; then
+  echo "错误: 发现旧版部署会话，请先使用原版本处理"
+  exit 1
+fi
 cd "$dir" || exit 1
 if [[ "$use_inventory" == 1 ]]; then
-  grep -q '^SUCCESS ' /tmp/kubercon-init-os.status 2>/dev/null ||
+  grep -q '^SUCCESS ' /tmp/kubestack-init-os.status 2>/dev/null ||
     { echo "错误: 多节点 D5 init os 尚未 SUCCESS"; exit 1; }
   d5_fp=$(
     {
@@ -66,7 +70,7 @@ print(hashlib.sha256(json.dumps(d,sort_keys=True,separators=(",",":")).encode())
 PY
     } | sha256sum | awk '{print $1}'
   )
-  recorded=$(sed -n 's/.* fingerprint=\([^ ]*\).*/\1/p' /tmp/kubercon-init-os.status)
+  recorded=$(sed -n 's/.* fingerprint=\([^ ]*\).*/\1/p' /tmp/kubestack-init-os.status)
   [[ "$recorded" == "$d5_fp" ]] ||
     { echo "错误: D5 后 installer/offline/config/inventory 已变化，必须重新 D5"; exit 1; }
 fi
@@ -109,17 +113,17 @@ PY
   } | sha256sum | awk '{print $1}'
 ) || { echo "错误: 无法计算 installer/artifact 内容指纹"; exit 1; }
 
-status=/tmp/kubercon-registry.status
+status=/tmp/kubestack-registry.status
 [[ ! -e "$status" ]] ||
   { echo "错误: 已存在 registry 状态，禁止自动覆盖："; cat "$status"; exit 1; }
-if screen -ls 2>/dev/null | grep -q '[.]kubercon-registry'; then
+if screen -ls 2>/dev/null | grep -q '[.]kubestack-registry'; then
   echo "错误: 已有同名活动或残留会话，禁止重复启动"
   exit 1
 fi
 
 stamp=$(date +%Y%m%d-%H%M%S)
-log="/tmp/kubercon-registry.${stamp}.log"
-runner="/tmp/kubercon-registry.${stamp}.sh"
+log="/tmp/kubestack-registry.${stamp}.log"
+runner="/tmp/kubestack-registry.${stamp}.sh"
 {
   echo '#!/usr/bin/env bash'
   echo 'set -uo pipefail'
@@ -137,12 +141,12 @@ runner="/tmp/kubercon-registry.${stamp}.sh"
   echo 'exit "$failure_rc"'
 } > "$runner"
 chmod 700 "$runner"
-ln -sfn "$log" /tmp/kubercon-registry.log
+ln -sfn "$log" /tmp/kubestack-registry.log
 printf 'RUNNING fingerprint=%s started=%s log=%s runner=%s\n' "$fingerprint" "$(date -Is)" "$log" "$runner" > "$status"
-screen -dmS kubercon-registry bash "$runner" ||
+screen -dmS kubestack-registry bash "$runner" ||
   { printf 'START_FAILED finished=%s log=%s\n' "$(date -Is)" "$log" > "$status"; exit 1; }
 sleep 1
-if ! screen -ls 2>/dev/null | grep -q '[.]kubercon-registry'; then
+if ! screen -ls 2>/dev/null | grep -q '[.]kubestack-registry'; then
   if grep -q '^SUCCESS ' "$status" 2>/dev/null; then
     echo "registry 已快速成功完成。"
     cat "$status"
@@ -154,5 +158,5 @@ if ! screen -ls 2>/dev/null | grep -q '[.]kubercon-registry'; then
   exit 1
 fi
 echo "registry 初始化已启动。完成后状态必须为 SUCCESS，才能执行 D6。"
-echo "查看: cat $status; tail -n 30 /tmp/kubercon-registry.log"
+echo "查看: cat $status; tail -n 30 /tmp/kubestack-registry.log"
 EOS

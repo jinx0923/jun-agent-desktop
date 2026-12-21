@@ -11,7 +11,7 @@
 
 set -uo pipefail
 
-SYS_NS="${KUBERCON_SYSTEM_NS:-kubercon-system}"
+SYS_NS="${KUBESTACK_SYSTEM_NS:-${KUBERCON_SYSTEM_NS:-kubercon-system}}"
 ARG="${1:-}"
 
 section() {
@@ -35,7 +35,7 @@ if ! kubectl get ns "$SYS_NS" >/dev/null 2>&1; then
   echo "错误: 命名空间 $SYS_NS 不存在。"
   echo "疑似平台命名空间："
   kubectl get ns -o name 2>/dev/null | sed 's|namespace/||' | grep -iE 'kubercon|kubesphere' || echo "  （无）"
-  echo "用 KUBERCON_SYSTEM_NS=<实际名> 重新运行。"
+  echo "用 KUBESTACK_SYSTEM_NS=<实际名> 重新运行。"
   exit 1
 fi
 

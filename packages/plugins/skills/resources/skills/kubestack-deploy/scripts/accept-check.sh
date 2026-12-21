@@ -21,7 +21,7 @@ SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 source "$SCRIPT_DIR/lib-ssh.sh"
 
 REMOTE_KUBECONFIG="${KC_REMOTE_KUBECONFIG:-/root/.kube/config}"
-REMOTE_DIR="${KC_REMOTE_DIR:-/opt/kubercon}"
+REMOTE_DIR="${KC_REMOTE_DIR:-/opt/kubestack}"
 INVENTORY="${KC_INVENTORY_FILE:-}"
 
 if [[ -n "$INVENTORY" ]]; then
@@ -107,7 +107,7 @@ echo
 
 if [[ "$MODE" == "remote" ]]; then
   INSTALL_STATUS=$(ssh "${SSH_OPTS[@]}" "${SSH_USER}@${KC_NODE1}" \
-    "cat /tmp/kubercon-create.status 2>/dev/null || true")
+    "cat /tmp/kubestack-create.status 2>/dev/null || true")
   if ! grep -q '^SUCCESS ' <<<"$INSTALL_STATUS"; then
     echo "失败: 安装器状态不是 SUCCESS"
     echo "${INSTALL_STATUS:-NO_STATUS}" | sed 's/^/  /'
