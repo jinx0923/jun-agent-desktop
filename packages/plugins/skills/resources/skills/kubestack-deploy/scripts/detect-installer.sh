@@ -86,8 +86,8 @@ for b in ./kc ./kk ./kc_amd64 ./kc_arm64 ./kk_amd64 ./kk_arm64 ./kk-linux-amd64;
   has_config=no
   has_cluster_filename=no
   has_init_filename=no
-  has_kubercon_cluster=no
-  has_kubercon_config=no
+  has_kubestack_cluster=no
+  has_kubestack_config=no
   has_kubesphere=no
   has_artifact=no
   has_yes=no
@@ -100,8 +100,8 @@ for b in ./kc ./kk ./kc_amd64 ./kc_arm64 ./kk_amd64 ./kk_arm64 ./kk-linux-amd64;
   [ "$init_rc" -eq 0 ] && has_flag "$init_help" --filename && has_init_filename=yes
   [ "$config_rc" -eq 0 ] && has_flag "$config_help" --filename && has_config=yes
   has_flag "$cluster_help" --filename && has_cluster_filename=yes
-  has_flag "$cluster_help" --with-kubercon && has_kubercon_cluster=yes
-  [ "$config_rc" -eq 0 ] && has_flag "$config_help" --with-kubercon && has_kubercon_config=yes
+  has_flag "$cluster_help" --with-kubercon && has_kubestack_cluster=yes
+  [ "$config_rc" -eq 0 ] && has_flag "$config_help" --with-kubercon && has_kubestack_config=yes
   has_flag "$cluster_help" --with-kubesphere && has_kubesphere=yes
   has_flag "$cluster_help" --artifact && has_artifact=yes
   has_flag "$cluster_help" --yes && has_yes=yes
@@ -116,7 +116,7 @@ for b in ./kc ./kk ./kc_amd64 ./kc_arm64 ./kk_amd64 ./kk_arm64 ./kk-linux-amd64;
     registry_mode=separate
   fi
 
-  echo "MATRIX candidate=$b init_os=$has_init_os init_filename=$has_init_filename create_config=$has_config cluster_filename=$has_cluster_filename kubercon_create=$has_kubercon_cluster kubercon_config=$has_kubercon_config kubesphere=$has_kubesphere artifact=$has_artifact yes=$has_yes registry=$registry_mode manifests=$has_platform_manifests"
+  echo "MATRIX candidate=$b init_os=$has_init_os init_filename=$has_init_filename create_config=$has_config cluster_filename=$has_cluster_filename kubercon_create=$has_kubestack_cluster kubercon_config=$has_kubestack_config kubesphere=$has_kubesphere artifact=$has_artifact yes=$has_yes registry=$registry_mode manifests=$has_platform_manifests"
 
   emit_hit() {
     local profile="$1"
@@ -126,8 +126,8 @@ for b in ./kc ./kk ./kc_amd64 ./kc_arm64 ./kk_amd64 ./kk_arm64 ./kk-linux-amd64;
     echo "HAS_CREATE_CONFIG=$has_config"
     echo "HAS_CLUSTER_FILENAME=$has_cluster_filename"
     echo "HAS_INIT_FILENAME=$has_init_filename"
-    echo "HAS_KUBERCON_CREATE=$has_kubercon_cluster"
-    echo "HAS_KUBERCON_CONFIG=$has_kubercon_config"
+    echo "HAS_KUBERCON_CREATE=$has_kubestack_cluster"
+    echo "HAS_KUBERCON_CONFIG=$has_kubestack_config"
     echo "HAS_ARTIFACT=$has_artifact"
     echo "HAS_YES=$has_yes"
     echo "REGISTRY_MODE=$registry_mode"
@@ -141,8 +141,8 @@ for b in ./kc ./kk ./kc_amd64 ./kc_arm64 ./kk_amd64 ./kk_arm64 ./kk-linux-amd64;
      [ "$has_config" = yes ] &&
      [ "$has_cluster_filename" = yes ] &&
      [ "$has_init_filename" = yes ] &&
-     [ "$has_kubercon_cluster" = yes ] &&
-     [ "$has_kubercon_config" = yes ] &&
+     [ "$has_kubestack_cluster" = yes ] &&
+     [ "$has_kubestack_config" = yes ] &&
      [ "$has_artifact" = yes ] &&
      [ "$has_yes" = yes ] &&
      [ "$registry_mode" != none ]; then
@@ -155,7 +155,7 @@ for b in ./kc ./kk ./kc_amd64 ./kc_arm64 ./kk_amd64 ./kk_arm64 ./kk-linux-amd64;
      [ "$has_artifact" = yes ] &&
      [ "$has_yes" = yes ] &&
      [ "$registry_mode" != none ] &&
-     [ "$has_kubercon_cluster" = no ] &&
+     [ "$has_kubestack_cluster" = no ] &&
      [ "$has_platform_manifests" = yes ]; then
     echo "NOTE=using kk-artifact-then-cc; do NOT pass --with-kubesphere for platform install"
     emit_hit kk-artifact-then-cc

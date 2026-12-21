@@ -10,8 +10,8 @@
 
 | 技能 | 做什么 |
 | --- | --- |
-| KubeStack 容器云装机（`kubercon-deploy`） | 装集群 / 在已有 K8s 上装平台 |
-| KubeStack 容器云运维（`kubercon-kubectl`，可选外部技能） | 集群已存在后的巡检与排障，不随本包提供 |
+| KubeStack 容器云装机（`kubestack-deploy`） | 装集群 / 在已有 K8s 上装平台 |
+| KubeStack 容器云运维（`kubestack-kubectl`，可选外部技能） | 集群已存在后的巡检与排障，不随本包提供 |
 
 ## 覆盖模式
 
@@ -45,7 +45,7 @@
 ## 目录
 
 ```text
-kubercon-deploy/
+kubestack-deploy/
 ├── SKILL.md
 ├── README.md
 ├── CHANGELOG.md
@@ -90,8 +90,8 @@ kubercon-deploy/
 
 ```bash
 # 在解压目录执行；不要使用作者电脑的绝对路径
-cp -R ./kubercon-deploy ~/.claude/skills/kubercon-deploy
-chmod +x ~/.claude/skills/kubercon-deploy/scripts/*.sh
+cp -R ./kubestack-deploy ~/.claude/skills/kubestack-deploy
+chmod +x ~/.claude/skills/kubestack-deploy/scripts/*.sh
 ```
 
 ## 快速预检 / 快路径

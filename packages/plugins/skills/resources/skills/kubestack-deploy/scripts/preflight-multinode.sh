@@ -32,7 +32,7 @@ SSH_OPTS=(-o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout
 
 remote() {
   local host="$1"; shift
-  kubercon_ssh_opts "$host" "$SSH_PORT"
+  kubestack_ssh_opts "$host" "$SSH_PORT"
   ssh "${SSH_OPTS[@]}" "${SSH_USER}@${host}" "$@"
 }
 

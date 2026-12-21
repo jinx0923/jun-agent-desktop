@@ -43,10 +43,10 @@ fi
 
 LOCAL_REGISTRY="${LOCAL_REGISTRY:-${KC_LOCAL_REGISTRY:-docker.kubercon.local}}"
 ADMIN_PASSWORD="${KC_ADMIN_PASSWORD:-KuberC0n#2025}"
-KUBERCON_TAG="${KC_KUBERCON_TAG:-v22.6.0}"
+KUBESTACK_TAG="${KC_KUBERCON_TAG:-v22.6.0}"
 [[ "$REMOTE_DIR" =~ ^/[A-Za-z0-9._/-]+$ ]] || die "KC_REMOTE_DIR 含不安全字符"
 [[ "$LOCAL_REGISTRY" =~ ^[A-Za-z0-9.-]+(:[0-9]+)?$ ]] || die "KC_LOCAL_REGISTRY 格式错误"
-[[ "$KUBERCON_TAG" =~ ^[A-Za-z0-9._-]+$ ]] || die "KC_KUBERCON_TAG 格式错误"
+[[ "$KUBESTACK_TAG" =~ ^[A-Za-z0-9._-]+$ ]] || die "KC_KUBERCON_TAG 格式错误"
 [[ ${#ADMIN_PASSWORD} -ge 8 && ${#ADMIN_PASSWORD} -le 64 &&
    "$ADMIN_PASSWORD" =~ [a-z] && "$ADMIN_PASSWORD" =~ [A-Z] && "$ADMIN_PASSWORD" =~ [0-9] ]] ||
   die "KC_ADMIN_PASSWORD 必须 8~64 位，且至少含一个大写字母、一个小写字母和一个数字"
@@ -57,7 +57,7 @@ ssh "${SSH_OPTS[@]}" "${SSH_USER}@${KC_NODE1}" \
   die "上传 ClusterConfiguration 渲染器失败"
 
 ssh "${SSH_OPTS[@]}" "${SSH_USER}@${KC_NODE1}" \
-  "bash -s -- $(printf '%q ' "$REMOTE_DIR" "$LOCAL_REGISTRY" "$ADMIN_PASSWORD" "$KUBERCON_TAG" "$DEPLOYMENT_PROFILE" "$STORAGE_CLASS_EXPECTED" "$STORAGE_MANIFEST")" <<'EOS'
+  "bash -s -- $(printf '%q ' "$REMOTE_DIR" "$LOCAL_REGISTRY" "$ADMIN_PASSWORD" "$KUBESTACK_TAG" "$DEPLOYMENT_PROFILE" "$STORAGE_CLASS_EXPECTED" "$STORAGE_MANIFEST")" <<'EOS'
 set -euo pipefail
 dir="$1"; local_registry="$2"; admin_password="$3"; tag="$4"; deployment_profile="$5"
 expected_sc="$6"; storage_manifest="$7"

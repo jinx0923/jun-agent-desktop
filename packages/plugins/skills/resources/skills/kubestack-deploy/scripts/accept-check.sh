@@ -71,7 +71,7 @@ k() {
   if [[ "$MODE" == "local" ]]; then
     kubectl "$@" 2>"$ERRF"
   else
-    kubercon_ssh_opts "$KC_NODE1" "$SSH_PORT"
+    kubestack_ssh_opts "$KC_NODE1" "$SSH_PORT"
     ssh "${SSH_OPTS[@]}" "${SSH_USER}@${KC_NODE1}" \
       "export KUBECONFIG='$REMOTE_KUBECONFIG'; kubectl $(printf '%q ' "$@")" 2>"$ERRF"
   fi
@@ -295,7 +295,7 @@ if [[ -n "$INVENTORY" && "$MODE" == remote ]]; then
   fi
   registry=$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["cluster"]["privateRegistry"])' "$INVENTORY")
   while IFS=$'\t' read -r name address internal _ _ roles; do
-    kubercon_ssh_opts "$address" "$SSH_PORT"
+    kubestack_ssh_opts "$address" "$SSH_PORT"
     if [[ ",$roles," == *,control-plane,* ]]; then
       if ! ssh "${SSH_OPTS[@]}" "${SSH_USER}@${address}" \
         "kubectl --kubeconfig=/etc/kubernetes/admin.conf --server=https://127.0.0.1:6443 --insecure-skip-tls-verify get --raw=/readyz" |

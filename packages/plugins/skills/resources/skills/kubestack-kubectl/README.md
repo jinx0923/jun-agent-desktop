@@ -5,7 +5,7 @@
 ## 内容
 
 ```
-kubercon-kubectl/
+kubestack-kubectl/
 ├── SKILL.md                              # 主指令：纪律、命名空间地图、CRD 表、排障流程
 ├── README.md                             # 本文件
 ├── references/
@@ -29,10 +29,10 @@ kubercon-kubectl/
 
 ## 安装
 
-技能包放在 Agent 的 skills 目录下即可被发现。按你用的 Agent 选一处：
+从本仓库根目录执行下面的命令，按你用的 Agent 选一处：
 
 ```bash
-SRC=/Users/viccao/Documents/trae_projects/kubercon/skills/kubercon-kubectl
+SRC="$(pwd -P)/packages/plugins/skills/resources/skills/kubestack-kubectl"
 
 # Claude Code
 cp -r "$SRC" ~/.claude/skills/
@@ -47,7 +47,7 @@ cp -r "$SRC" ~/.cursor/skills-cursor/
 想让技能包跟着仓库更新走，用软链代替复制：
 
 ```bash
-ln -sfn "$SRC" ~/.claude/skills/kubercon-kubectl
+ln -sfn "$SRC" ~/.claude/skills/kubestack-kubectl
 ```
 
 首次使用前给脚本执行权限：

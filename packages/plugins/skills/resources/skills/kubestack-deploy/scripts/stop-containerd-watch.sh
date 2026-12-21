@@ -31,7 +31,7 @@ if [[ -n "$INVENTORY" ]]; then
   exit
 fi
 [[ -n "${KC_NODE1:-}" ]] || { echo "错误: 请设置 KC_NODE1"; exit 1; }
-kubercon_ssh_opts "$KC_NODE1" "$SSH_PORT"
+kubestack_ssh_opts "$KC_NODE1" "$SSH_PORT"
 
 ssh "${SSH_OPTS[@]}" "${SSH_USER}@${KC_NODE1}" 'bash -s' <<'EOS'
 set -euo pipefail

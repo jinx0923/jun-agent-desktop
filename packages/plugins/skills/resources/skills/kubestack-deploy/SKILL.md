@@ -1,5 +1,5 @@
 ---
-name: kubercon-deploy
+name: kubestack-deploy
 description: >-
   按钧智交付规范，通过本机 SSH 远程驱动服务器，离线安装 KubeStack 容器云集群（单节点 POC、3 control-plane/etcd + 任意 worker 多节点交付、已有 Kubernetes 仅装平台）。
   覆盖介质校验、系统准备、config.yaml 生成与改写、安装器探测（kc/kk）、init os、create cluster、平台验收与 License。
@@ -19,12 +19,12 @@ compatibility: >-
 
 # KubeStack 容器云自动部署技能
 
-在客户服务器上**按交付流程安装** KubeStack 容器云。本技能与 `kubercon-kubectl` 分工明确：
+在客户服务器上**按交付流程安装** KubeStack 容器云。本技能与 `kubestack-kubectl` 分工明确：
 
 | 技能 | 时机 |
 | --- | --- |
-| **kubercon-deploy（本技能）** | 集群还不存在，或已有裸 K8s、要装平台 |
-| **kubercon-kubectl**（同包内置） | 集群已存在，做巡检 / 排障 / 组件运维 |
+| **kubestack-deploy（本技能）** | 集群还不存在，或已有裸 K8s、要装平台 |
+| **kubestack-kubectl**（同包内置） | 集群已存在，做巡检 / 排障 / 组件运维 |
 
 权威流程以**现场离线包说明 + 安装器 `create config` 生成结果**为准。仓库里的 POC 手册仅作结构参考；与源码冲突时听源码与现场二进制。
 
@@ -419,7 +419,7 @@ Agent 在这一步只做三件事：
 2. 对照 `references/TROUBLESHOOTING.md`。
 3. 有残留或半装集群：停 + 收日志 + 转人，不要自动重装。
 4. **不要**自动 `delete cluster`。
-5. 平台已部分起来时，改用 `kubercon-kubectl` 做只读巡检。
+5. 平台已部分起来时，改用 `kubestack-kubectl` 做只读巡检。
 
 ## 9. 禁止事项
 

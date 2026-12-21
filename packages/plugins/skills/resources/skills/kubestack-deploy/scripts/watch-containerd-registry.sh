@@ -119,7 +119,7 @@ EOS
   exit 0
 fi
 [[ -n "${KC_NODE1:-}" ]] || die "请设置 KC_NODE1"
-kubercon_ssh_opts "$KC_NODE1" "$SSH_PORT"
+kubestack_ssh_opts "$KC_NODE1" "$SSH_PORT"
 [[ "${KC_AUTONOMOUS:-}" == "1" || "${KC_CONFIRMED_D6:-}" == "确认 D6" ]] ||
   die "需要 KC_CONFIRMED_D6='确认 D6' 或 KC_AUTONOMOUS=1"
 

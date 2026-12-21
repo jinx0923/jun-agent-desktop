@@ -20,7 +20,7 @@ IFS=$'\t' read -r _ _ _ user port _ <<<"$first"
 
 restore() {
   local address="$1"
-  kubercon_ssh_opts "$address" "$port"
+  kubestack_ssh_opts "$address" "$port"
   ssh "${SSH_OPTS[@]}" "$user@$address" 'systemctl start kubelet' >/dev/null 2>&1 || true
 }
 
@@ -48,7 +48,7 @@ while IFS=$'\t' read -r name address _ _ _ roles; do
   probe_address=$(pick_probe_address "$name") ||
     { echo "错误: 找不到未隔离的控制面来探测 API"; exit 1; }
   echo "=== HA failover: isolate $name probe_from=$probe_address ==="
-  kubercon_ssh_opts "$address" "$port"
+  kubestack_ssh_opts "$address" "$port"
   ssh "${SSH_OPTS[@]}" "$user@$address" 'bash -s' <<'EOS'
 set -euo pipefail
 systemctl stop kubelet
@@ -60,7 +60,7 @@ EOS
   ok=0
   server=$(probe_server)
   for _ in $(seq 1 12); do
-    kubercon_ssh_opts "$probe_address" "$port"
+    kubestack_ssh_opts "$probe_address" "$port"
     if ssh "${SSH_OPTS[@]}" "$user@$probe_address" \
       "kubectl --kubeconfig=/root/.kube/config --server=$(printf '%q' "$server") --insecure-skip-tls-verify get --raw=/readyz 2>/dev/null" |
       grep -qx ok; then
@@ -73,7 +73,7 @@ EOS
   trap - EXIT
   ready=""
   for _ in $(seq 1 60); do
-    kubercon_ssh_opts "$probe_address" "$port"
+    kubestack_ssh_opts "$probe_address" "$port"
     ready=$(ssh "${SSH_OPTS[@]}" "$user@$probe_address" \
       "kubectl --kubeconfig=/root/.kube/config --server=$(printf '%q' "$server") --insecure-skip-tls-verify get node $(printf '%q' "$name") -o jsonpath='{.status.conditions[?(@.type==\"Ready\")].status}'" 2>/dev/null || true)
     [[ "$ready" == True ]] && break

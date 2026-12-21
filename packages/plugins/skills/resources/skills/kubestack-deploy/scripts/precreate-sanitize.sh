@@ -31,7 +31,7 @@ hosts_b64=$(printf '%s\n' "$hosts_block" | base64 | tr -d '\n')
 failed=0
 while IFS=$'\t' read -r name address _ user port roles; do
   echo "=== precreate-sanitize node=$name ==="
-  kubercon_ssh_opts "$address" "$port"
+  kubestack_ssh_opts "$address" "$port"
   if ! ssh "${SSH_OPTS[@]}" "$user@$address" \
     "bash -s -- $(printf '%q ' "$name" "$hosts_b64" "$roles")" <<'EOS'
 set -euo pipefail

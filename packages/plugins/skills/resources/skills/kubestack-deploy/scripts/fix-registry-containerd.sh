@@ -50,7 +50,7 @@ if [[ -n "$INVENTORY" ]]; then
   exit 0
 fi
 [[ -n "${KC_NODE1:-}" ]] || die "请设置 KC_NODE1"
-kubercon_ssh_opts "$KC_NODE1" "$SSH_PORT"
+kubestack_ssh_opts "$KC_NODE1" "$SSH_PORT"
 
 ssh "${SSH_OPTS[@]}" "${SSH_USER}@${KC_NODE1}" \
   "bash -s -- $(printf '%q ' "$REMOTE_DIR" "$REGISTRY_HOST" "$PAUSE_IMAGE" "$CA_PEM" "$NS_OVERRIDE" "$SKIP_CONFIG_PATCH")" <<'EOS'

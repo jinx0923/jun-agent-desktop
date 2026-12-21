@@ -58,7 +58,7 @@ if [[ -n "$INVENTORY" ]]; then
   exit 0
 fi
 
-kubercon_ssh_opts "$KC_NODE1" "$SSH_PORT"
+kubestack_ssh_opts "$KC_NODE1" "$SSH_PORT"
 ssh "${SSH_OPTS[@]}" "${SSH_USER}@${KC_NODE1}" \
   "bash -s -- $(printf '%q' "$REMOTE_DIR")" <<'EOS'
 set -euo pipefail

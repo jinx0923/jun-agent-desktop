@@ -79,7 +79,7 @@ CMD=("$@")
 FAIL=0
 for host in "${TARGETS[@]}"; do
   echo "===== ${SSH_USER}@${host} ====="
-  kubercon_ssh_opts "$host" "$SSH_PORT"
+  kubestack_ssh_opts "$host" "$SSH_PORT"
   if ! ssh "${SSH_OPTS[@]}" "${SSH_USER}@${host}" "${CMD[@]}"; then
     FAIL=1
   fi

@@ -111,11 +111,11 @@ journalctl -u kubelet -n 100 --no-pager > /tmp/kubelet.log
 | 介质校验 / 解包 | 系统基本未被改 | 修好介质，可从头开始 |
 | `init os` 阶段 | 系统依赖已被改，K8s 未装 | 修掉具体报错后，可重跑 `init os`（相对安全） |
 | etcd / kubeadm init | **已写入 etcd 数据** | **停**，收日志转人，禁止重跑 |
-| 平台组件部署 | K8s 已就绪，只是平台没装完 | 不要重跑 `create cluster`；改用 `kubercon-kubectl` 查 installer 日志 |
+| 平台组件部署 | K8s 已就绪，只是平台没装完 | 不要重跑 `create cluster`；改用 `kubestack-kubectl` 查 installer 日志 |
 
 **第三步：按状态选路**
 
-- K8s 已起来（`kubectl get nodes` 有输出）→ 这已经不是部署问题，是平台组件问题，转 `kubercon-kubectl` 排障。
+- K8s 已起来（`kubectl get nodes` 有输出）→ 这已经不是部署问题，是平台组件问题，转 `kubestack-kubectl` 排障。
 - etcd 有数据但集群不可用 → 收齐 `/tmp/*.log` + `journalctl -u etcd`。POC 且用户要求重装时走 `确认 D7`。
 - 客户明确要求重装 / Agent 获 `确认 D7` 或 `KC_AUTONOMOUS=1` → 按序执行：
   1. `scripts/recover-failed-create.sh`（清 etcd/kubernetes 半装，**不**删 registry 与离线包）
@@ -127,7 +127,7 @@ journalctl -u kubelet -n 100 --no-pager > /tmp/kubelet.log
 
 ## 6. 装完后只读巡检
 
-若平台已部分起来，可改用独立安装的 `kubercon-kubectl` 技能（可选外部技能，不随本包提供）与：
+若平台已部分起来，可改用独立安装的 `kubestack-kubectl` 技能（可选外部技能，不随本包提供）与：
 
 ```bash
 kubestack-container-health-check.sh

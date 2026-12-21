@@ -29,7 +29,7 @@ die() { echo "错误: $*" >&2; exit 1; }
 [[ -n "${KC_NODE1:-}" ]] || die "请设置 KC_NODE1"
 [[ -f "$SSH_KEY" || "$SSH_KEY" == "~/"* ]] || true
 [[ "$SSH_KEY" == "~/"* ]] && SSH_KEY="$HOME/${SSH_KEY#\~/}"
-kubercon_ssh_opts "$KC_NODE1" "$SSH_PORT"
+kubestack_ssh_opts "$KC_NODE1" "$SSH_PORT"
 
 remote_cat() {
   local f="$1"

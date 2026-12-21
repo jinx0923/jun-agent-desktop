@@ -22,7 +22,7 @@ for dst_line in "${NODE_LINES[@]}"; do
   [[ ",$dst_roles," == *,control-plane,* ]] && tcp_ports+=(6443)
   [[ ",$dst_roles," == *,etcd,* ]] && tcp_ports+=(2379 2380)
   ports_csv=$(IFS=,; echo "${tcp_ports[*]}")
-  kubercon_ssh_opts "$dst_address" "$dst_port"
+  kubestack_ssh_opts "$dst_address" "$dst_port"
   opts=("${SSH_OPTS[@]}")
   echo "=== network probe destination=$dst_name ==="
   ssh "${opts[@]}" "$dst_user@$dst_address" "bash -s -- $(printf '%q' "$ports_csv")" <<'EOS'
@@ -65,7 +65,7 @@ EOS
   expected=0
   for src_line in "${NODE_LINES[@]}"; do
     IFS=$'\t' read -r src_name src_address _ src_user src_port _ <<<"$src_line"
-    kubercon_ssh_opts "$src_address" "$src_port"
+    kubestack_ssh_opts "$src_address" "$src_port"
     src_opts=("${SSH_OPTS[@]}")
     if ssh "${src_opts[@]}" "$src_user@$src_address" \
       "python3 - $(printf '%q ' "$dst_internal" "$ports_csv")" <<'PY'

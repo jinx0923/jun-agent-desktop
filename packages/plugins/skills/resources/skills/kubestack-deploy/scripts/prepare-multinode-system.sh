@@ -31,7 +31,7 @@ hosts_b64=$(printf '%s\n' "$hosts_block" | base64 | tr -d '\n')
 {
   read -r _seed_name seed_address _ seed_user seed_port _
 } < <("$SCRIPT_DIR/inventory.py" --inventory "$INVENTORY" nodes)
-kubercon_ssh_opts "$seed_address" "$seed_port"
+kubestack_ssh_opts "$seed_address" "$seed_port"
 echo "NOTE: 从 $_seed_name($seed_address) 预分发最小离线 RPM（若可上网）"
 ssh "${SSH_OPTS[@]}" "$seed_user@$seed_address" 'bash -s' <<'EOS' || echo "NOTE: seed 下载 RPM 跳过（可稍后由各节点在线 dnf 安装）"
 set -euo pipefail
@@ -43,7 +43,7 @@ fi
 EOS
 while IFS=$'\t' read -r name address _ user port _; do
   [[ "$address" == "$seed_address" ]] && continue
-  kubercon_ssh_opts "$seed_address" "$seed_port"
+  kubestack_ssh_opts "$seed_address" "$seed_port"
   ssh "${SSH_OPTS[@]}" "$seed_user@$seed_address" \
     "bash -s -- $(printf '%q ' "$address")" <<'EOS' || true
 set -euo pipefail
@@ -60,7 +60,7 @@ done < <("$SCRIPT_DIR/inventory.py" --inventory "$INVENTORY" nodes)
 failed=0
 while IFS=$'\t' read -r name address _ user port _; do
   echo "=== prepare node=$name address=$address ==="
-  kubercon_ssh_opts "$address" "$port"
+  kubestack_ssh_opts "$address" "$port"
   if ! ssh "${SSH_OPTS[@]}" "$user@$address" \
     "bash -s -- $(printf '%q ' "$name" "$hosts_b64")" <<'EOS'
 set -euo pipefail

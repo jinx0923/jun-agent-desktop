@@ -3,7 +3,7 @@
 set -euo pipefail
 
 [[ $# -eq 2 ]] || {
-  echo "用法: $0 <kubercon-installer.yaml> <cluster-configuration.yaml>" >&2
+  echo "用法: $0 <installer.yaml> <cluster-configuration.yaml>" >&2
   exit 1
 }
 INSTALLER_MANIFEST="$1"

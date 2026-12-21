@@ -1,5 +1,5 @@
 ---
-name: kubercon-kubectl
+name: kubestack-kubectl
 description: 通过 kubectl 与 kc 运维 KubeStack 容器云平台（基于 KubeSphere 商业发行版）。查询平台组件、启停可插拔组件、排查 Pod 与流水线故障、盘点多租户资源（企业空间/项目/DevOps 项目）、核对监控日志栈、处理 License 授权与验签失败、排查 DeepFlow 链路追踪、核对 etcd 备份与容灾能力。当用户提到 KubeStack 容器云、kubercon-system、kc 命令、企业空间、ClusterConfiguration、授权文件、链路追踪、etcd 备份，或在钧智集群上做容器云运维时使用。Operate the KubeStack container cloud platform via kubectl and kc.
 license: 内部使用
 metadata:

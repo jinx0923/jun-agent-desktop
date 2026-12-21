@@ -3,7 +3,7 @@
 # 重置虚机 / hostkey 变更时配合确认 D9H 刷新 known_hosts。
 #
 # 用法:
-#   export KC_INVENTORY_FILE=... KC_SSH_KEY=~/.ssh/kubercon_deploy
+#   export KC_INVENTORY_FILE=... KC_SSH_KEY=~/.ssh/kubestack_deploy
 #   export KC_JUMP_HOST=root@<node1公网>   # 仅 node1 有公网时
 #   KC_CONFIRMED_D9='确认 D9' ./scripts/bootstrap-multinode-ssh.sh
 #   # 同 IP 重建后:
@@ -39,7 +39,7 @@ if [[ "${KC_CONFIRMED_D9H:-}" == "确认 D9H" ]]; then
     ssh-keygen -R "$address" 2>/dev/null || true
     ssh-keygen -R "[$address]:$SSH_PORT" 2>/dev/null || true
   done < <("$SCRIPT_DIR/inventory.py" --inventory "$INVENTORY" nodes)
-  jump=$(kubercon_jump_host)
+  jump=$(kubestack_jump_host)
   [[ -n "$jump" ]] && ssh-keygen -R "$jump" 2>/dev/null || true
 fi
 
@@ -59,7 +59,7 @@ export KC_JUMP_HOST="${KC_JUMP_HOST:-${SSH_USER}@${node1_mgmt}}"
 
 probe() {
   local target="$1"
-  kubercon_ssh_opts "$target" "$SSH_PORT"
+  kubestack_ssh_opts "$target" "$SSH_PORT"
   ssh "${SSH_OPTS[@]}" -o ConnectTimeout=10 "${SSH_USER}@${target}" 'hostname' >/dev/null 2>&1
 }
 
@@ -86,7 +86,7 @@ if ! probe "$node1_mgmt"; then
   fi
 fi
 
-kubercon_ssh_opts "$node1_mgmt" "$SSH_PORT"
+kubestack_ssh_opts "$node1_mgmt" "$SSH_PORT"
 ssh "${SSH_OPTS[@]}" "${SSH_USER}@${node1_mgmt}" \
   "bash -s -- $(printf '%q' "$PUB")" <<'EOS'
 set -euo pipefail
@@ -129,7 +129,7 @@ while IFS=$'\t' read -r name address internal _user _port _roles; do
     echo "PEER_OK $name (deploy-key)"
   elif [[ -n "$PASSWORD" ]]; then
     echo "NOTE: $name BatchMode 失败，经 node1 密码写入公钥"
-    kubercon_ssh_opts "$node1_mgmt" "$SSH_PORT"
+    kubestack_ssh_opts "$node1_mgmt" "$SSH_PORT"
     if ! ssh "${SSH_OPTS[@]}" "${SSH_USER}@${node1_mgmt}" \
       "bash -s -- $(printf '%q ' "$internal" "$PUB" "$PASSWORD" "$SSH_PORT")" <<'EOS'
 set -euo pipefail
@@ -153,7 +153,7 @@ EOS
     continue
   fi
   # node1 id_rsa.pub → peer（kk 从 node1 连 peer）
-  kubercon_ssh_opts "$node1_mgmt" "$SSH_PORT"
+  kubestack_ssh_opts "$node1_mgmt" "$SSH_PORT"
   ssh "${SSH_OPTS[@]}" "${SSH_USER}@${node1_mgmt}" \
     "bash -s -- $(printf '%q' "$internal")" <<'EOS' || true
 set -euo pipefail

@@ -49,15 +49,15 @@ for b in ./kc ./kk ./kc_amd64 ./kc_arm64 ./kk_amd64 ./kk_arm64 ./kk-linux-amd64;
   }
 
   has_init_os=no; has_config=no; has_cluster_filename=no; has_init_filename=no
-  has_kubercon_cluster=no; has_kubercon_config=no; has_artifact=no; has_yes=no
+  has_kubestack_cluster=no; has_kubestack_config=no; has_artifact=no; has_yes=no
   registry_mode=none
 
   has_flag "$init_help" --artifact && has_init_os=yes
   has_flag "$init_help" --filename && has_init_filename=yes
   has_flag "$config_help" --filename && has_config=yes
   has_flag "$cluster_help" --filename && has_cluster_filename=yes
-  has_flag "$cluster_help" --with-kubercon && has_kubercon_cluster=yes
-  has_flag "$config_help" --with-kubercon && has_kubercon_config=yes
+  has_flag "$cluster_help" --with-kubercon && has_kubestack_cluster=yes
+  has_flag "$config_help" --with-kubercon && has_kubestack_config=yes
   has_flag "$cluster_help" --artifact && has_artifact=yes
   has_flag "$cluster_help" --yes && has_yes=yes
 
@@ -69,11 +69,11 @@ for b in ./kc ./kk ./kc_amd64 ./kc_arm64 ./kk_amd64 ./kk_arm64 ./kk-linux-amd64;
     registry_mode=separate
   fi
 
-  echo "MATRIX candidate=$b kubercon_create=$has_kubercon_cluster artifact=$has_artifact yes=$has_yes registry=$registry_mode manifests=$has_platform_manifests"
+  echo "MATRIX candidate=$b kubercon_create=$has_kubestack_cluster artifact=$has_artifact yes=$has_yes registry=$registry_mode manifests=$has_platform_manifests"
 
   if [[ "$has_init_os" == yes && "$has_config" == yes && "$has_cluster_filename" == yes &&
-        "$has_init_filename" == yes && "$has_kubercon_cluster" == yes &&
-        "$has_kubercon_config" == yes && "$has_artifact" == yes &&
+        "$has_init_filename" == yes && "$has_kubestack_cluster" == yes &&
+        "$has_kubestack_config" == yes && "$has_artifact" == yes &&
         "$has_yes" == yes && "$registry_mode" != none ]]; then
     found=native-kubercon
     echo "INSTALLER=$b"
@@ -87,7 +87,7 @@ for b in ./kc ./kk ./kc_amd64 ./kc_arm64 ./kk_amd64 ./kk_arm64 ./kk-linux-amd64;
 
   if [[ "$has_config" == yes && "$has_cluster_filename" == yes &&
         "$has_artifact" == yes && "$has_yes" == yes &&
-        "$registry_mode" != none && "$has_kubercon_cluster" == no &&
+        "$registry_mode" != none && "$has_kubestack_cluster" == no &&
         "$has_platform_manifests" == yes ]]; then
     found=kk-artifact-then-cc
     echo "NOTE=using kk-artifact-then-cc; do NOT pass --with-kubesphere"
