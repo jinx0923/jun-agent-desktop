@@ -1,10 +1,10 @@
 #!/bin/bash
-# kubercon-component.sh
+# kubestack-container-component.sh
 # 钧智平台组件清单、状态与日志（只读）
 # 用法:
-#   ./kubercon-component.sh              列出控制面全部组件与就绪状态
-#   ./kubercon-component.sh <组件名>      查看单个组件详情、事件与错误日志
-#   ./kubercon-component.sh --scan       扫描所有组件近 10 分钟的错误日志
+#   ./kubestack-container-component.sh              列出控制面全部组件与就绪状态
+#   ./kubestack-container-component.sh <组件名>      查看单个组件详情、事件与错误日志
+#   ./kubestack-container-component.sh --scan       扫描所有组件近 10 分钟的错误日志
 #
 # 组件名一律从集群探测。钧智历史版本中 ks-* 与 kubercon-* 命名可能并存，
 # 本脚本不做任何前缀假设。

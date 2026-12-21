@@ -1,9 +1,9 @@
 #!/bin/bash
-# kubercon-tenant-inspect.sh
+# kubestack-container-tenant-inspect.sh
 # 钧智多租户资源盘点（只读）
 # 用法:
-#   ./kubercon-tenant-inspect.sh                列出全部企业空间及其项目数
-#   ./kubercon-tenant-inspect.sh <企业空间名>     盘点该企业空间：项目、配额、工作负载
+#   ./kubestack-container-tenant-inspect.sh                列出全部企业空间及其项目数
+#   ./kubestack-container-tenant-inspect.sh <企业空间名>     盘点该企业空间：项目、配额、工作负载
 #
 # 钧智是「平台 → 企业空间(Workspace) → 项目(Namespace)」三级租户结构。
 # 项目通过 kubercloud.com/workspace 标签归属企业空间（部分版本保留

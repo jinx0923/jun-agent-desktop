@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 只读：探测安装器及 KuberCon 安装所需的真实参数能力。
+# 只读：探测安装器及 容器云安装所需的真实参数能力。
 # 支持两种 PROFILE：
 #   native-kubercon     — create cluster/config 带 --with-kubercon（理想交付 fork）
 #   kk-artifact-then-cc — KubeKey 仅装 K8s+registry，平台靠 apply installer+CC

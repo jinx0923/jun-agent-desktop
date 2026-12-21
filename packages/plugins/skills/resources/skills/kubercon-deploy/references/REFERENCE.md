@@ -1,4 +1,4 @@
-# kubercon-deploy 命令与参数参考
+# KubeStack 容器云部署命令与参数参考
 
 配合 `SKILL.md` 使用。IP、密码、版本均为占位符。
 
@@ -234,7 +234,7 @@ kubectl get ns | grep -E 'kubercon|kubesphere' && echo '已有平台命名空间
 ```
 
 先设置精确的 `KC_EXPECT_APISERVER_HOST`、`KC_EXPECT_NODES` 并运行 `scripts/existing-k8s-preflight.sh`。
-然后核对 `templates/kubercon-installer-v22.6.0.yaml` 的镜像，确认 D8I 后 apply；等待 installer Available。
+然后核对 `templates/container-cloud-installer-v22.6.0.yaml` 的镜像，确认 D8I 后 apply；等待 installer Available。
 最后修改 `templates/cluster-configuration-minimal.yaml`，确认 D8C 后 apply。
 两份修改后的文件在复制/apply 前必须通过 `scripts/validate-mode-c-manifests.sh <installer> <cc>`，禁止遗留 `REPLACE_*`。
 这两个文件随 standalone 技能包交付；只 apply CC 不会创建 installer。

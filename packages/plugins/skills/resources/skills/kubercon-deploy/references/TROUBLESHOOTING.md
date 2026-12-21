@@ -130,6 +130,6 @@ journalctl -u kubelet -n 100 --no-pager > /tmp/kubelet.log
 若平台已部分起来，可改用独立安装的 `kubercon-kubectl` 技能（可选外部技能，不随本包提供）与：
 
 ```bash
-kubercon-health-check.sh
-kubercon-component.sh
+kubestack-container-health-check.sh
+kubestack-container-component.sh
 ```

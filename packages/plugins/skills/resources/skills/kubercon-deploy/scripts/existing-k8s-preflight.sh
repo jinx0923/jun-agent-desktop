@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # 模式 C 专用只读门禁：验证目标集群身份、节点、存储和 cluster-admin 权限，
-# 并拒绝覆盖已有/半装的 KuberCon。不要用裸机 preflight-ssh.sh 替代。
+# 并拒绝覆盖已有或未装完的容器云。不要用裸机 preflight-ssh.sh 替代。
 set -uo pipefail
 
 SSH_USER="${KC_SSH_USER:-root}"
@@ -123,7 +123,7 @@ if k get ns kubesphere-system >/dev/null 2>&1; then
   exit 1
 fi
 if k get crd clusterconfigurations.installer.kubercloud.com >/dev/null 2>&1; then
-  echo "错误: 已存在 KuberCon installer CRD；可能有残留，禁止重复安装"
+  echo "错误: 已存在容器云安装器 CRD；可能有残留，禁止重复安装"
   exit 1
 fi
 

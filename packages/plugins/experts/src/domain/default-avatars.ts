@@ -5,7 +5,7 @@ import type { ExpertDefinition } from 'workdsh-contracts';
 
 /** File names under resources/avatars/, keyed by default expert id. */
 const DEFAULT_AVATAR_FILES = {
-  'changqingyun-container-advisor': 'kubercon.png',
+  'changqingyun-container-advisor': 'kubestack-container.png',
   'requirement-analysis-advisor': 'requirement.png',
   'document-review-advisor': 'document.png',
   'work-retrospective-advisor': 'retrospective.png',

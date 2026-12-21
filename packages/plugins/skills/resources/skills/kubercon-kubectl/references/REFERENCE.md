@@ -1,6 +1,6 @@
-# 钧智容器云 kubectl 命令参考
+# KubeStack 容器云 kubectl 命令参考
 
-面向钧智容器云（KuberCon，KubeSphere v3.4.1 商业发行）的 kubectl / kc 命令全集。示例中 `<项目>`、`<企业空间>`、`<组件>` 等占位符须替换为现场实际值。
+面向 KubeStack 容器云（基于 KubeSphere v3.4.1 商业发行版）的 kubectl / kc 命令全集。示例中 `<项目>`、`<企业空间>`、`<组件>` 等占位符须替换为现场实际值。
 
 **通用原则：** 组件名与命名空间先探测再使用；写操作先 `--dry-run`；生产变更走变更单。
 
@@ -598,7 +598,7 @@ kubectl -n kubercon-system logs deploy/deepflow-trace-bff --tail=100
 - chart 自带 `deepflow-grafana`，`kubectl get deploy -A | grep -i grafana` 会匹配到它，别与监控栈 Grafana 混淆。
 - 单节点或小规格环境资源紧张时，`patch cc` 关掉 `deepflow` 比硬扛稳妥（属变更操作）。
 
-自检脚本：`scripts/kubercon-deepflow-check.sh`。详细接入步骤见 `docs/钧智容器云-链路追踪接入OTel-部署手册.md`。
+自检脚本：`scripts/kubestack-container-deepflow-check.sh`。详细接入步骤见 `docs/钧智容器云-链路追踪接入OTel-部署手册.md`。
 
 ---
 
@@ -793,7 +793,7 @@ license signature verification failed: signature is empty (forged or unsigned li
 
 ## 17. 与上游命名对照
 
-| 上游 KubeSphere | 钧智 KuberCon |
+| 上游 KubeSphere | KubeStack 容器云 |
 | --- | --- |
 | `kubesphere-system` | `kubercon-system` |
 | `kubesphere-monitoring-system` | `kubercon-monitoring-system` |

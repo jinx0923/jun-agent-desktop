@@ -1,7 +1,7 @@
 #!/bin/bash
-# kubercon-deepflow-check.sh
+# kubestack-container-deepflow-check.sh
 # 钧智容器云链路追踪（DeepFlow + OTel）链路自检（只读）
-# 用法: ./kubercon-deepflow-check.sh
+# 用法: ./kubestack-container-deepflow-check.sh
 #
 # 按数据流顺序检查：cc 开关 → otel-agent → deepflow-server → ClickHouse → BFF。
 # 适用 v22.6.0 及以后（安装器默认部署 DeepFlow）；旧版本为现场单独部署，命名空间可能不同。

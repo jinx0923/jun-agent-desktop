@@ -1,17 +1,17 @@
 ---
 name: kubercon-kubectl
-description: 通过 kubectl 与 kc 运维钧智容器云平台（KuberCon，基于 KubeSphere 商业发行版）。查询平台组件、启停可插拔组件、排查 Pod 与流水线故障、盘点多租户资源（企业空间/项目/DevOps 项目）、核对监控日志栈、处理 License 授权与验签失败、排查 DeepFlow 链路追踪、核对 etcd 备份与容灾能力。当用户提到钧智、KuberCon、kubercon-system、kc 命令、企业空间、ClusterConfiguration、授权文件、链路追踪、etcd 备份，或在钧智集群上做容器云运维时使用。Operate the Junstack KuberCon container platform via kubectl and kc.
+description: 通过 kubectl 与 kc 运维 KubeStack 容器云平台（基于 KubeSphere 商业发行版）。查询平台组件、启停可插拔组件、排查 Pod 与流水线故障、盘点多租户资源（企业空间/项目/DevOps 项目）、核对监控日志栈、处理 License 授权与验签失败、排查 DeepFlow 链路追踪、核对 etcd 备份与容灾能力。当用户提到 KubeStack 容器云、kubercon-system、kc 命令、企业空间、ClusterConfiguration、授权文件、链路追踪、etcd 备份，或在钧智集群上做容器云运维时使用。Operate the KubeStack container cloud platform via kubectl and kc.
 license: 内部使用
 metadata:
   author: 钧智交付与运维
   version: "1.5.0"
-  keywords: "钧智,KuberCon,KubeSphere,kubectl,kc,kubernetes,容器云,企业空间,ClusterConfiguration,多租户,License,授权,DeepFlow,链路追踪,OpenTelemetry,etcd,备份,容灾,快照"
-  compatibility: 需要 kubectl 与可用的 kubeconfig（平台管理员或等价 RBAC 权限）。目标平台为钧智容器云 v22.x，内容以 v22.6.0 为基线（KubeSphere v3.4.1 商业发行）。kc 为可选增强工具，缺失时全部操作均有 kubectl 等价写法。
+  keywords: "钧智,KubeStack,KubeSphere,kubectl,kc,kubernetes,容器云,企业空间,ClusterConfiguration,多租户,License,授权,DeepFlow,链路追踪,OpenTelemetry,etcd,备份,容灾,快照"
+  compatibility: 需要 kubectl 与可用的 kubeconfig（平台管理员或等价 RBAC 权限）。目标平台为 KubeStack 容器云 v22.x，内容以 v22.6.0 为基线（KubeSphere v3.4.1 商业发行）。kc 为可选增强工具，缺失时全部操作均有 kubectl 等价写法。
 ---
 
-# 钧智容器云 kubectl 运维技能
+# KubeStack 容器云 kubectl 运维技能
 
-在钧智容器云（KuberCon）集群上执行查询、排障与组件运维。钧智是基于 KubeSphere 的商业发行版，**API group、命名空间、组件名都与上游不同**，直接套用 KubeSphere 或原生 Kubernetes 的命令会失败。
+在 KubeStack 容器云集群上执行查询、排障与组件运维。钧智是基于 KubeSphere 的商业发行版，**API group、命名空间、组件名都与上游不同**，直接套用 KubeSphere 或原生 Kubernetes 的命令会失败。
 
 ## 三条硬性纪律（先读，违反会误判或误操作）
 
@@ -265,7 +265,7 @@ kubectl get pod -A --field-selector=status.phase!=Running,status.phase!=Succeede
 kubectl get events -A --sort-by='.lastTimestamp' | tail -50
 ```
 
-`kubercon-health-check.sh` 脚本把这三步连同平台组件、存储、证书一起跑完。
+`kubestack-container-health-check.sh` 脚本把这三步连同平台组件、存储、证书一起跑完。
 
 ### 「突然什么都创建不了」——先查准入 Webhook
 
@@ -426,7 +426,7 @@ kubectl -n kubercon-system get cc kubercon-installer \
 
 ### Pod 级排障
 
-用 `kubercon-pod-debug.sh` 一次性收集描述、状态、事件、日志、上一次崩溃日志与资源配置。常见状态含义：
+用 `kubestack-container-pod-debug.sh` 一次性收集描述、状态、事件、日志、上一次崩溃日志与资源配置。常见状态含义：
 
 
 | 状态                           | 排查方向                                                                              |
@@ -958,12 +958,12 @@ kubectl -n kubercon-system rollout restart deploy/<组件> --dry-run=server
 
 | 脚本                                                                       | 用途                                            |
 | ------------------------------------------------------------------------ | --------------------------------------------- |
-| [scripts/kubercon-health-check.sh](scripts/kubercon-health-check.sh)     | 平台整体健康巡检（节点、控制面、组件、存储、证书、异常 Pod）              |
-| [scripts/kubercon-pod-debug.sh](scripts/kubercon-pod-debug.sh)           | 单 Pod 排障信息一次性收集                               |
-| [scripts/kubercon-component.sh](scripts/kubercon-component.sh)           | 平台组件清单、状态与日志（kc 缺失时自动退回 kubectl）              |
-| [scripts/kubercon-tenant-inspect.sh](scripts/kubercon-tenant-inspect.sh) | 租户盘点：企业空间 → 项目 → 配额 → 工作负载                    |
-| [scripts/kubercon-deepflow-check.sh](scripts/kubercon-deepflow-check.sh) | 链路追踪链路自检：开关 → DeepFlow → OTel → BFF → 存储      |
-| [scripts/kubercon-backup-check.sh](scripts/kubercon-backup-check.sh)     | 备份能力自检：etcd 形态判定、健康度、监控开关、应用级备份缺口，并输出节点侧待核对清单 |
+| [scripts/kubestack-container-health-check.sh](scripts/kubestack-container-health-check.sh)     | 平台整体健康巡检（节点、控制面、组件、存储、证书、异常 Pod）              |
+| [scripts/kubestack-container-pod-debug.sh](scripts/kubestack-container-pod-debug.sh)           | 单 Pod 排障信息一次性收集                               |
+| [scripts/kubestack-container-component.sh](scripts/kubestack-container-component.sh)           | 平台组件清单、状态与日志（kc 缺失时自动退回 kubectl）              |
+| [scripts/kubestack-container-tenant-inspect.sh](scripts/kubestack-container-tenant-inspect.sh) | 租户盘点：企业空间 → 项目 → 配额 → 工作负载                    |
+| [scripts/kubestack-container-deepflow-check.sh](scripts/kubestack-container-deepflow-check.sh) | 链路追踪链路自检：开关 → DeepFlow → OTel → BFF → 存储      |
+| [scripts/kubestack-container-backup-check.sh](scripts/kubestack-container-backup-check.sh)     | 备份能力自检：etcd 形态判定、健康度、监控开关、应用级备份缺口，并输出节点侧待核对清单 |
 
 
 脚本全部只读，不含写操作。首次使用先 `chmod +x scripts/*.sh`。
@@ -976,7 +976,7 @@ kubectl -n kubercon-system rollout restart deploy/<组件> --dry-run=server
 
 ---
 
-**版本：** 1.5.0　**适配：** 钧智容器云 v22.x，内容以 **v22.6.0** 为基线（KubeSphere v3.4.1）
+**版本：** 1.5.0　**适配：** KubeStack 容器云 v22.x，内容以 **v22.6.0** 为基线（KubeSphere v3.4.1）
 **改编自：** SkillHub 社区 kubectl skill（MIT），已按钧智 API group、命名空间、组件命名与运维规范重写
 
 **v1.5.0 的修正（2026-09-09，基于 20.44 cc 回退事故核查；此前页脚版本号停留在 1.1.0 与 frontmatter 不同步，已一并统一）：**
@@ -986,7 +986,7 @@ kubectl -n kubercon-system rollout restart deploy/<组件> --dry-run=server
 3. spec 顶层键清单补上 `deepflow`（v22.6.0 为 24 个），消除与 deepflow 开关表的自相矛盾。
 4. v22.6.0 判定特征加升级集群警示：hub_registry 前缀与 local-path 供给者两判据**只对全新安装成立**，升级集群 cc 保留旧值（实测某升级集群仍为 `/mirror/` + rancher 实现），仅 deepflow 开关可靠。
 5. 修正 REFERENCE.md 存储：rancher 与 openebs 两套实现的宿主机路径**来源不同**（rancher 实测 `/mnt/localfs`，openebs 模板 `/opt/local-path-provisioner`），替换"两者都配成 /opt"的错误表述。
-6. kubercon-health-check.sh 组件开关清单补 `deepflow`（v22.6.0 核心开关）；修正"Webhook 全部为 Fail"的错误注释（实测 26/38 条为 Fail）。
+6. kubestack-container-health-check.sh 组件开关清单补 `deepflow`（v22.6.0 核心开关）；修正"Webhook 全部为 Fail"的错误注释（实测 26/38 条为 Fail）。
 
 **v1.1.0 相对 v1.0.0 的修正（均已对照 v22.6.0 源码核实）：**
 

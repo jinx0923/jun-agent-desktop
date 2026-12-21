@@ -1,25 +1,25 @@
 ---
 name: kubercon-deploy
 description: >-
-  按钧智交付规范，通过本机 SSH 远程驱动服务器，离线安装 KuberCon 容器集群（单节点 POC、3 control-plane/etcd + 任意 worker 多节点交付、已有 Kubernetes 仅装平台）。
+  按钧智交付规范，通过本机 SSH 远程驱动服务器，离线安装 KubeStack 容器云集群（单节点 POC、3 control-plane/etcd + 任意 worker 多节点交付、已有 Kubernetes 仅装平台）。
   覆盖介质校验、系统准备、config.yaml 生成与改写、安装器探测（kc/kk）、init os、create cluster、平台验收与 License。
-  当用户提到安装钧智、部署 KuberCon、kc init os、kc create cluster、kk create cluster、离线包安装、单节点/三节点 POC、已有集群装平台时使用。
-  Deploy Junstack KuberCon clusters via SSH-driven offline install.
+  当用户提到安装钧智、部署容器云、kc init os、kc create cluster、kk create cluster、离线包安装、单节点/三节点 POC、已有集群装平台时使用。
+  Deploy KubeStack container cloud clusters via SSH-driven offline install.
 license: 内部使用
 # 装机技能必须由人显式发起，不允许模型在无关对话里自行加载并开始装。
 disable-model-invocation: true
 metadata:
   author: 钧智交付与运维
   version: "1.7.0"
-  keywords: "钧智,KuberCon,安装,部署,kc,kk,init os,create cluster,离线包,单节点,三节点,已有K8s,SSH"
+  keywords: "钧智,KubeStack,容器云,安装,部署,kc,kk,init os,create cluster,离线包,单节点,三节点,已有K8s,SSH"
 compatibility: >-
   本机需能 SSH 到目标节点（建议 root）；目标节点为交付支持的 Linux；现场提供与 OS/架构匹配的安装器二进制与离线包。
   先探测现场到底是 ./kc 还是 ./kk 带 create cluster。已有 K8s 场景由人工 apply，Agent 只做检查与生成清单。
 ---
 
-# 钧智容器云自动部署技能
+# KubeStack 容器云自动部署技能
 
-在客户服务器上**按交付流程安装**钧智容器云（KuberCon）。本技能与 `kubercon-kubectl` 分工明确：
+在客户服务器上**按交付流程安装** KubeStack 容器云。本技能与 `kubercon-kubectl` 分工明确：
 
 | 技能 | 时机 |
 | --- | --- |
@@ -334,7 +334,7 @@ export KC_PLATFORM_REGISTRY_PORT=<443 或现场端口>
 
 交付物均在 standalone 技能包内：
 
-1. `templates/kubercon-installer-v22.6.0.yaml`：CRD、Namespace、RBAC、installer Deployment。先核对镜像 registry/tag，与现场制品不一致就停。展示 diff，取得 `确认 D8I` 后由指定的人 apply，并等待 Deployment Available。
+1. `templates/container-cloud-installer-v22.6.0.yaml`：CRD、Namespace、RBAC、installer Deployment。先核对镜像 registry/tag，与现场制品不一致就停。展示 diff，取得 `确认 D8I` 后由指定的人 apply，并等待 Deployment Available。
 2. `templates/cluster-configuration-minimal.yaml`：改 registry/tag/storageClass/adminPassword/DeepFlow。展示 diff，取得 `确认 D8C` 后 apply。
 
 两步不能颠倒；只 apply CC 不会创建 installer。禁止把旧环境整份 cc 直接 apply，也禁止以 `kc install installer` 代替这两个已审阅文件。
@@ -343,7 +343,7 @@ export KC_PLATFORM_REGISTRY_PORT=<443 或现场端口>
 
 ```bash
 ./scripts/validate-mode-c-manifests.sh \
-  ./kubercon-installer-v22.6.0.yaml ./cluster-configuration-minimal.yaml
+  ./container-cloud-installer-v22.6.0.yaml ./cluster-configuration-minimal.yaml
 ```
 
 通过后记录输出的 SHA256，再把两份小文件复制到 node1 的 `/opt/kubercon/`，核对远端 SHA256 一致。严格按以下顺序。`kubectl diff` 返回 1 表示“存在差异”，不是命令失败；但其它错误必须停止：
@@ -351,11 +351,11 @@ export KC_PLATFORM_REGISTRY_PORT=<443 或现场端口>
 ```bash
 # 只读预览后展示给用户
 ./scripts/ssh-run.sh --node1 -- \
-  'kubectl diff -f /opt/kubercon/kubercon-installer-v22.6.0.yaml; rc=$?; test $rc -eq 0 -o $rc -eq 1'
+  'kubectl diff -f /opt/kubercon/container-cloud-installer-v22.6.0.yaml; rc=$?; test $rc -eq 0 -o $rc -eq 1'
 
 # 用户回复「确认 D8I」后才能执行
 ./scripts/ssh-run.sh --node1 -- \
-  'kubectl apply -f /opt/kubercon/kubercon-installer-v22.6.0.yaml && kubectl -n kubercon-system rollout status deploy/kubercon-installer --timeout=10m'
+  'kubectl apply -f /opt/kubercon/container-cloud-installer-v22.6.0.yaml && kubectl -n kubercon-system rollout status deploy/kubercon-installer --timeout=10m'
 
 # 修改并预览 CC；用户回复「确认 D8C」后才能执行
 ./scripts/ssh-run.sh --node1 -- \
@@ -444,7 +444,7 @@ Agent 在这一步只做三件事：
 | `templates/config-three-node.yaml` | 三节点样例 |
 | `templates/inventory-multinode.json` | v1.6 多节点唯一配置事实源样例 |
 | `templates/cluster-configuration-minimal.yaml` | 模式 C 轻量 cc（DeepFlow 默认关） |
-| `templates/kubercon-installer-v22.6.0.yaml` | 模式 C installer CRD/RBAC/Deployment |
+| `templates/container-cloud-installer-v22.6.0.yaml` | 模式 C installer CRD/RBAC/Deployment |
 | `scripts/preflight-ssh.sh` | 预检门禁 |
 | `scripts/inventory.py` | 多节点 inventory 校验、规范化、指纹与 config 渲染 |
 | `scripts/preflight-multinode.sh` | 全节点硬件/磁盘/SSH/DNS/registry 门禁 |

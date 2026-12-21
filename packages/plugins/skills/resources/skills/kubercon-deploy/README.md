@@ -1,17 +1,17 @@
-# kubercon-deploy · 钧智容器云自动部署技能
+# KubeStack 容器云自动部署技能
 
-给豆包、WorkBuddy、Claude Code、Cursor 等 Agent 使用：按交付规范，**本机 SSH 远程驱动**服务器，执行钧智（KuberCon）离线安装。
+给豆包、WorkBuddy、Claude Code、Cursor 等 Agent 使用：按交付规范，**本机 SSH 远程驱动**服务器，执行 KubeStack 容器云离线安装。
 
 **当前版本：1.7.0**（见 `CHANGELOG.md`；成功口径见 `references/SUCCESS-CRITERIA.md`）
 
 发布状态：**field-validated**（青云 `local-haproxy` 3 节点重置首装 + 平台验收已通过）。完整 **delivery-certified** 仍须真实环境完成 D7 恢复演练与 D11 HA。
 
-## 与 kubercon-kubectl 的分工
+## 部署与运维技能的分工
 
 | 技能 | 做什么 |
 | --- | --- |
-| **kubercon-deploy** | 装集群 / 在已有 K8s 上装平台 |
-| **kubercon-kubectl**（可选外部技能） | 集群已存在后的巡检与排障，不随本包提供 |
+| KubeStack 容器云装机（`kubercon-deploy`） | 装集群 / 在已有 K8s 上装平台 |
+| KubeStack 容器云运维（`kubercon-kubectl`，可选外部技能） | 集群已存在后的巡检与排障，不随本包提供 |
 
 ## 覆盖模式
 
@@ -57,7 +57,7 @@ kubercon-deploy/
 │   ├── config-single.yaml
 │   ├── config-three-node.yaml
 │   ├── cluster-configuration-minimal.yaml
-│   └── kubercon-installer-v22.6.0.yaml
+│   └── container-cloud-installer-v22.6.0.yaml
 └── scripts/
     ├── preflight-ssh.sh
     ├── preflight-multinode.sh

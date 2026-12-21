@@ -1,7 +1,7 @@
 #!/bin/bash
-# kubercon-health-check.sh
+# kubestack-container-health-check.sh
 # 钧智容器云平台健康巡检（只读）
-# 用法: ./kubercon-health-check.sh
+# 用法: ./kubestack-container-health-check.sh
 #
 # 覆盖：平台身份与版本、节点、控制面组件、异常 Pod、事件、存储、组件开关。
 # 组件名与命名空间一律探测取得，不硬编码 ks-* / kubercon-*。

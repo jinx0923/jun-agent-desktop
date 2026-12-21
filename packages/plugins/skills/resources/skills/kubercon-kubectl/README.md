@@ -1,6 +1,6 @@
-# 钧智容器云 kubectl 运维技能包
+# KubeStack 容器云 kubectl 运维技能包
 
-给 AI Agent 用的技能包（Agent Skills 格式），让 Agent 能正确操作**钧智容器云（KuberCon）**集群，而不是把它当成原生 Kubernetes 或上游 KubeSphere。
+给 AI Agent 用的技能包（Agent Skills 格式），让 Agent 能正确操作**KubeStack 容器云**集群，而不是把它当成原生 Kubernetes 或上游 KubeSphere。
 
 ## 内容
 
@@ -11,12 +11,12 @@ kubercon-kubectl/
 ├── references/
 │   └── REFERENCE.md                      # 命令全参考（18 节）
 └── scripts/
-    ├── kubercon-health-check.sh          # 平台健康巡检（含准入 Webhook 阻塞风险）
-    ├── kubercon-pod-debug.sh             # 单 Pod 排障收集
-    ├── kubercon-component.sh             # 组件清单/状态/日志
-    ├── kubercon-tenant-inspect.sh        # 租户盘点
-    ├── kubercon-deepflow-check.sh        # 链路追踪链路自检（v22.6.0+）
-    └── kubercon-backup-check.sh          # 备份能力自检与容灾缺口核对
+    ├── kubestack-container-health-check.sh          # 平台健康巡检（含准入 Webhook 阻塞风险）
+    ├── kubestack-container-pod-debug.sh             # 单 Pod 排障收集
+    ├── kubestack-container-component.sh             # 组件清单/状态/日志
+    ├── kubestack-container-tenant-inspect.sh        # 租户盘点
+    ├── kubestack-container-deepflow-check.sh        # 链路追踪链路自检（v22.6.0+）
+    └── kubestack-container-backup-check.sh          # 备份能力自检与容灾缺口核对
 ```
 
 
@@ -73,31 +73,31 @@ chmod +x "$SRC"/scripts/*.sh
 cd scripts
 
 # 1. 先确认这是钧智集群，以及版本、组件开关
-./kubercon-health-check.sh
+./kubestack-container-health-check.sh
 
 # 2. 看控制面组件（不硬编码组件名）
-./kubercon-component.sh
-./kubercon-component.sh --scan            # 扫近 10 分钟错误日志
-./kubercon-component.sh kubercon-apiserver   # 单组件详情
+./kubestack-container-component.sh
+./kubestack-container-component.sh --scan            # 扫近 10 分钟错误日志
+./kubestack-container-component.sh kubercon-apiserver   # 单组件详情
 
 # 3. 租户盘点
-./kubercon-tenant-inspect.sh
-./kubercon-tenant-inspect.sh <企业空间名>
+./kubestack-container-tenant-inspect.sh
+./kubestack-container-tenant-inspect.sh <企业空间名>
 
 # 4. Pod 排障
-./kubercon-pod-debug.sh <Pod名> <项目名>
+./kubestack-container-pod-debug.sh <Pod名> <项目名>
 
 # 5. 链路追踪不出数据（v22.6.0+）
-./kubercon-deepflow-check.sh
+./kubestack-container-deepflow-check.sh
 
 # 6. 备份与容灾能力核对（变更窗口前、客户问备份方案时）
-./kubercon-backup-check.sh
+./kubestack-container-backup-check.sh
 ```
 
 命名空间不是默认的 `kubercon-system` 时，用环境变量覆盖：
 
 ```bash
-KUBERCON_SYSTEM_NS=kubesphere-system ./kubercon-health-check.sh
+KUBERCON_SYSTEM_NS=kubesphere-system ./kubestack-container-health-check.sh
 ```
 
 
@@ -151,7 +151,7 @@ KUBERCON_SYSTEM_NS=kubesphere-system ./kubercon-health-check.sh
 
 顺带修正一处存储路径错误：`local-path` 的 PV 宿主机路径实测是 **`/mnt/localfs`**，不是原文写的 `/opt/local-path-provisioner`。这个路径决定排查磁盘占用时该 `du` 哪个目录，查错会得出「磁盘没被平台占用」的错误结论。并写明本平台最危险的磁盘链条：monitoring、logging、DeepFlow ClickHouse 的 PVC 全落在这个目录、与系统盘同盘，涨起来会挤占根分区触发驱逐，而根因在平台自身的可观测组件、不在业务；单节点环境风险最高。
 
-`kubercon-health-check.sh` 新增两节：「1c. 时间同步与证书有效期」和「6b. 节点磁盘、inode 与驱逐阈值」。后者会在 `evictionHard` 缺失磁盘/inode 项时明确报高危；`configz` 读不到时输出「无法确认，不要假设有保护」，不静默跳过。
+`kubestack-container-health-check.sh` 新增两节：「1c. 时间同步与证书有效期」和「6b. 节点磁盘、inode 与驱逐阈值」。后者会在 `evictionHard` 缺失磁盘/inode 项时明确报高危；`configz` 读不到时输出「无法确认，不要假设有保护」，不静默跳过。
 
 **1.3.0** — 审核排障章节，在 v22.5.0 实测环境（192.168.20.44）逐条验证命令可用性。
 
@@ -169,11 +169,11 @@ KUBERCON_SYSTEM_NS=kubesphere-system ./kubercon-health-check.sh
 7. **资源卡 `Terminating` 的 finalizer 处理。** 多租户平台高频问题，并明确「先修控制器、不要直接摘 finalizer」的纪律。
 8. **DNS 与 Service 连通性排查顺序。** 先看 endpoints 是否为空，再看 CoreDNS，最后才怀疑 NetworkPolicy。
 
-`kubercon-health-check.sh` 相应新增「3b. 准入 Webhook」一节：按后端服务归组列出所有 `Fail` 策略 Webhook、标出无就绪端点的后端，并用 `--dry-run=server` 实测准入链是否通畅。凭据无 `default` 创建权限时会明确说明「无法判定」，不会误报成异常。
+`kubestack-container-health-check.sh` 相应新增「3b. 准入 Webhook」一节：按后端服务归组列出所有 `Fail` 策略 Webhook、标出无就绪端点的后端，并用 `--dry-run=server` 实测准入链是否通畅。凭据无 `default` 创建权限时会明确说明「无法判定」，不会误报成异常。
 
 **1.2.0** — 补齐备份与 etcd 运维能力，在 v22.5.0 实测环境（192.168.20.44）验证。
 
-新增 `SKILL.md`「备份与 etcd 运维」章节、`REFERENCE.md` 第 18 节，以及 `kubercon-backup-check.sh` 脚本。
+新增 `SKILL.md`「备份与 etcd 运维」章节、`REFERENCE.md` 第 18 节，以及 `kubestack-container-backup-check.sh` 脚本。
 
 核对代码后发现运维手册第 11 章有四处与实现不符，均以代码和实测为准写入技能：
 
@@ -196,7 +196,7 @@ KUBERCON_SYSTEM_NS=kubesphere-system ./kubercon-health-check.sh
 
 修正已失效的事实：试用 License 自动创建机制已移除（`trial.go` 删除 + 新增 RSA 验签，无正式授权则写操作全部被拒）；DeepFlow 由现场单独部署改为安装器默认部署。
 
-新增：DeepFlow 运维章节、存储章节、kapis-only group 说明（`license.` / `branding.`）、v22.6.0 版本特征判定、流式请求审计行为说明，以及 `kubercon-deepflow-check.sh` 脚本。
+新增：DeepFlow 运维章节、存储章节、kapis-only group 说明（`license.` / `branding.`）、v22.6.0 版本特征判定、流式请求审计行为说明，以及 `kubestack-container-deepflow-check.sh` 脚本。
 
 实跑后又修正三处（仅凭读代码会写错）：
 

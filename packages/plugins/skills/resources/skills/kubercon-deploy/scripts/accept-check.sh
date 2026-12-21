@@ -95,7 +95,7 @@ server_host() {
 }
 
 echo "=============================================================="
-echo "  KuberCon 安装验收（只读）"
+echo "  KubeStack 容器云安装验收（只读）"
 echo "=============================================================="
 if [[ "$MODE" == "local" ]]; then
   echo "模式: 本机 kubeconfig（KC_ACCEPT_LOCAL=1）"

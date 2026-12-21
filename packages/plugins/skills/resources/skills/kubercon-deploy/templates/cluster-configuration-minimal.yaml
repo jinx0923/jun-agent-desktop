@@ -1,6 +1,6 @@
 # 已有 Kubernetes 上安装平台 —— 轻量样例（模式 C，人工确认后 apply）
 # 使用前必须改：registry、tag、storageClass、adminPassword
-# 必须先 apply 同包 templates/kubercon-installer-v22.6.0.yaml，等 Deployment Available，
+# 必须先 apply 同包 templates/container-cloud-installer-v22.6.0.yaml，等 Deployment Available，
 # 再 apply 本文件；仅 apply CC 不会创建 installer。
 # 禁止把其他环境的旧 cc 整份原样 apply
 # 禁止假设本仓库路径在客户机器上存在；把改好的文件拷到有 kubeconfig 的机器再 apply

@@ -1,7 +1,7 @@
 #!/bin/bash
-# kubercon-pod-debug.sh
+# kubestack-container-pod-debug.sh
 # 钧智容器云 Pod 排障信息收集（只读）
-# 用法: ./kubercon-pod-debug.sh <Pod名> [项目名]
+# 用法: ./kubestack-container-pod-debug.sh <Pod名> [项目名]
 #
 # 相比通用 kubectl 排障，额外输出：项目所属企业空间、项目配额占用
 # （钧智多租户下 Pending 的首要根因是项目配额打满，而非节点资源不足）。

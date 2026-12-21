@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate and render the KuberCon v1.6 multi-node inventory contract."""
+"""Validate and render the KubeStack v1.6 multi-node inventory contract."""
 from __future__ import annotations
 
 import argparse
