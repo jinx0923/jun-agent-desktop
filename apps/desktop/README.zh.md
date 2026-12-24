@@ -77,6 +77,8 @@ pnpm check:desktop-dsh-alignment
 
 未提供 `.enterprise.json` 时仍可发布 Desktop。提供了该文件时，后台运行记录、产物和校验文件都必须通过检查。联合发布收集的是后台候选 ZIP，纯内网用的 Docker 离线包由 Enterprise 的 **Offline field bundle** 单独构建。
 
+GitHub 上的两个 macOS 打包任务默认使用 `macos-26`（Apple Silicon）和 `macos-26-intel`（Intel）。如果 `main` 或 `desktop-v*` 发布标签反复在分配 Runner 时取消，可以在 **Settings → Secrets and variables → Actions → Variables** 为对应架构设置 `DESKTOP_MACOS_ARM64_RUNNER` 或 `DESKTOP_MACOS_X64_RUNNER`，值为仓库可用的同架构 GitHub 托管 Runner 标签。有专用 Mac 时，可按下节配置 CNB 构建节点。待发布提交的两个 DMG 都须通过打包校验。
+
 ## CNB 构建与下载
 
 在 CNB 根组织的「组织设置 → 构建节点」注册 Windows x64 和 macOS Runner。Runner 服务账号的 `PATH` 需要包含 Git、Node.js `>=24.9.0` 和 pnpm `11.28.5`。构建机需要能下载 Electron、官方 DSH 归档以及工作区依赖。用下表的标签把任务分配给对应机器。
