@@ -124,8 +124,8 @@ if expected_nodes == 1:
         if roles.get(role) != names:
             bad(f"单节点 roleGroups.{role} 必须且只能是 {names}")
 
-if scalar("namespaceOverride") != "kubercon":
-    bad("namespaceOverride 必须是 kubercon")
+if scalar("namespaceOverride") != "kubestack":
+    bad("namespaceOverride 必须是 kubestack")
 if os.environ["EXPECTED_REGISTRY"] and scalar("privateRegistry") != os.environ["EXPECTED_REGISTRY"]:
     bad(f"privateRegistry 必须是 {os.environ['EXPECTED_REGISTRY']}")
 if not re.search(r"^\s*insecureRegistries:\s*\[\]\s*(?:#.*)?$", text, re.M):
@@ -200,7 +200,7 @@ if os.environ["USE_INVENTORY"] == "1":
         bad("privateRegistry 与 inventory 不一致")
 
 if os.environ["PROFILE"] == "kk-artifact-then-cc":
-    if not any(Path(name).is_file() for name in ("kubestack-installer.yaml", "kubercon-installer.yaml")):
+    if not any(Path(name).is_file() for name in ("kubestack-installer.yaml", "kubestack-installer.yaml")):
         bad("缺少平台安装清单: kubestack-installer.yaml")
     required_files = ["cluster-configuration.yaml"]
     if os.environ["USE_INVENTORY"] != "1":

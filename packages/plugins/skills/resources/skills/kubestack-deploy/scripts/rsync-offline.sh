@@ -82,7 +82,7 @@ transfer_light() {
   for match in \
     "$MEDIA_DIR"/kk "$MEDIA_DIR"/kk-linux-amd64 "$MEDIA_DIR"/kk_amd64 "$MEDIA_DIR"/kk_arm64 \
     "$MEDIA_DIR"/kc "$MEDIA_DIR"/kc_amd64 "$MEDIA_DIR"/kc_arm64 \
-    "$MEDIA_DIR"/kubestack-installer.yaml "$MEDIA_DIR"/kubercon-installer.yaml \
+    "$MEDIA_DIR"/kubestack-installer.yaml "$MEDIA_DIR"/kubestack-installer.yaml \
     "$MEDIA_DIR"/cluster-configuration.yaml \
     "$MEDIA_DIR"/local-path-storage.yaml \
     "$MEDIA_DIR"/*.sha256sum "$MEDIA_DIR"/*.sha256

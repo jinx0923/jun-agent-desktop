@@ -129,7 +129,7 @@ KC_MEDIA_DIR=/path/to/media ./scripts/detect-installer-local.sh
 
 运维用的 `kc`（kubectl 插件）**没有** `init os` / `create cluster`。离线包里的 `./kc` 才可能是安装器；有的现场二进制叫 `kk`。同名或同子命令仍不代表兼容。
 
-**下载中心文件名 `kk-linux-amd64` ≠ 一定带 `--with-kubercon`。** V22.6.0 实测只有 `--with-kubesphere`，同目录有平台安装清单和 `cluster-configuration.yaml` 时走 `kk-artifact-then-cc`。
+**下载中心文件名 `kk-linux-amd64` ≠ 一定带 `--with-kubestack`。** V22.6.0 实测只有 `--with-kubesphere`，同目录有平台安装清单和 `cluster-configuration.yaml` 时走 `kk-artifact-then-cc`。
 
 ```bash
 # ① 本机先探（不传 11G）
@@ -147,7 +147,7 @@ export KC_REGISTRY_STRATEGY=local   # 或 external
 | --- | --- |
 | `kk*` 或 `kc*` | 安装器二进制 |
 | `*-offline-*.tar.gz` 及配套校验文件（`.sha256` 或 `.sha256sum`） | 离线大包，使用实际下载的文件名 |
-| `kubestack-installer.yaml`（兼容原介质 `kubercon-installer.yaml`） + `cluster-configuration.yaml` | 无 `--with-kubercon` 时必需（PROFILE=`kk-artifact-then-cc`）。两份同在时优先用新文件名 |
+| `kubestack-installer.yaml`（兼容原介质 `kubestack-installer.yaml`） + `cluster-configuration.yaml` | 无 `--with-kubestack` 时必需（PROFILE=`kk-artifact-then-cc`）。两份同在时优先用新文件名 |
 | `local-path-storage.yaml` | 单节点首过保证必需（裸集群默认无 SC） |
 
 **禁止**直接套用下载中心 `config-sample.yaml` 里的他人 IP / Harbor 密码；模式 A 必须用 `prepare-single-node-config.sh` 生成，模式 B 才以 `create config` 为底稿人工核对。
@@ -156,8 +156,8 @@ export KC_REGISTRY_STRATEGY=local   # 或 external
 
 | PROFILE | 含义 | create cluster |
 | --- | --- | --- |
-| `native-kubestack` | 交付 fork 带 `--with-kubercon` | 带 `--with-kubercon` |
-| `kk-artifact-then-cc` | V22.6 下载中心真实路径：kk 只有 KubeKey 能力，同目录有 installer+cc | **不**传 `--with-kubercon` / `--with-kubesphere`；装完 K8s 后跑 `scripts/apply-platform-after-k8s.sh` |
+| `native-kubestack` | 交付 fork 带 `--with-kubestack` | 带 `--with-kubestack` |
+| `kk-artifact-then-cc` | V22.6 下载中心真实路径：kk 只有 KubeKey 能力，同目录有 installer+cc | **不**传 `--with-kubestack` / `--with-kubesphere`；装完 K8s 后跑 `scripts/apply-platform-after-k8s.sh` |
 
 任一 PROFILE 都**禁止**用 `--with-kubesphere` 冒充钧智平台。`KC_AUTONOMOUS=1` 时允许跳过口头确认编号（仅用于用户明确要求全自动验收的场合）。
 
@@ -319,17 +319,17 @@ export KC_EXPECT_APISERVER_HOST=<已确认的 API 主机/VIP/域名>
 export KC_EXPECT_NODES=<已有集群节点数>
 # API 使用 127.0.0.1/localhost 时还必须设置：
 # export KC_EXPECT_CLUSTER_UID=<用户已确认的 kube-system UID>
-export KC_PLATFORM_REGISTRY_HOST=<docker.changqingyun.cn 或客户 Harbor 主机>
+export KC_PLATFORM_REGISTRY_HOST=<docker.junstack.cn 或客户 Harbor 主机>
 export KC_PLATFORM_REGISTRY_PORT=<443 或现场端口>
 # 没有默认 SC、但已选择有效 SC 时：
 # export KC_EXPECT_STORAGE_CLASS=<必须写入 cc 的名称>
 ./scripts/existing-k8s-preflight.sh
 ```
 
-- 已有 `kubercon-system` / `kubesphere-system` → 禁止重复硬装
+- 已有 `kubestack-system` / `kubesphere-system` → 禁止重复硬装
 - 无默认 StorageClass → 先规划存储
 - 核对本集群 API server 地址，避免装到别的集群
-- 镜像是否可达（`docker.changqingyun.cn` 或客户 Harbor）；离线须先导入并改 registry 字段
+- 镜像是否可达（`docker.junstack.cn` 或客户 Harbor）；离线须先导入并改 registry 字段
 - v22.06 若要开 DeepFlow，确认能配出约 200Gi 的 ClickHouse PVC；POC 不够就在 cc 里显式 `deepflow.enabled: false`
 
 交付物均在 standalone 技能包内：
@@ -355,7 +355,7 @@ export KC_PLATFORM_REGISTRY_PORT=<443 或现场端口>
 
 # 用户回复「确认 D8I」后才能执行
 ./scripts/ssh-run.sh --node1 -- \
-  'kubectl apply -f /opt/kubestack/container-cloud-installer-v22.6.0.yaml && kubectl -n kubercon-system rollout status deploy/kubercon-installer --timeout=10m'
+  'kubectl apply -f /opt/kubestack/container-cloud-installer-v22.6.0.yaml && kubectl -n kubestack-system rollout status deploy/kubestack-installer --timeout=10m'
 
 # 修改并预览 CC；用户回复「确认 D8C」后才能执行
 ./scripts/ssh-run.sh --node1 -- \
@@ -367,8 +367,8 @@ export KC_PLATFORM_REGISTRY_PORT=<443 或现场端口>
 跟踪（apply 之后，只读）：
 
 ```bash
-kubectl -n kubercon-system get deploy,pod
-kubectl -n kubercon-system logs -l app=kubercon-installer --tail=100
+kubectl -n kubestack-system get deploy,pod
+kubectl -n kubestack-system logs -l app=kubestack-installer --tail=100
 ```
 
 已有集群**不要**再跑 `create cluster`。
@@ -384,7 +384,7 @@ kubectl -n kubercon-system logs -l app=kubercon-installer --tail=100
 
 1. 约定节点全部 `Ready`
 2. 无持续的 `ImagePullBackOff` / `CrashLoopBackOff`
-3. `kubercon-system` 中 `kubercon-apiserver`、`kubercon-controller-manager`、`kubercon-ui`、`kubercon-installer` 就绪（**不要猜成 ks-***）
+3. `kubestack-system` 中 `kubestack-apiserver`、`kubestack-controller-manager`、`kubestack-ui`、`kubestack-installer` 就绪（**不要猜成 ks-***）
 4. 浏览器可打开 `http://<入口IP>:30880`，默认账号以离线包说明为准，首次登录后改密
 5. 上传已签名 License 后，才能稳定做创建企业空间等写操作
 
@@ -392,7 +392,7 @@ kubectl -n kubercon-system logs -l app=kubercon-installer --tail=100
 
 ### 7.1 License 上传
 
-平台装完是**未授权**状态，创建企业空间这类写操作会被拦。License 存放在 Secret `kubercon-system/kubercon-license`（类型 `kubercloud.com/license`，键 `license` / `license.file` / `license.history`），**没有 License CRD**。
+平台装完是**未授权**状态，创建企业空间这类写操作会被拦。License 存放在 Secret `kubestack-system/kubestack-license`（类型 `kubercloud.com/license`，键 `license` / `license.file` / `license.history`），**没有 License CRD**。
 
 **首选让用户在控制台页面上传**（平台设置 → 许可证）。原因有两个：签名校验、`license.history` 的追加逻辑都在 apiserver 里，手工改 Secret 容易写出一个格式对但验签不过的值，排查起来比重新上传贵得多。
 
@@ -401,17 +401,17 @@ Agent 在这一步只做三件事：
 ```bash
 # 1. 看当前有没有 License（只读）
 ./scripts/ssh-run.sh --node1 -- \
-  'kubectl -n kubercon-system get secret kubercon-license -o jsonpath="{.type}{\"\n\"}" 2>/dev/null || echo "无 license secret"'
+  'kubectl -n kubestack-system get secret kubestack-license -o jsonpath="{.type}{\"\n\"}" 2>/dev/null || echo "无 license secret"'
 
 # 2. 用户在打开控制台的本机浏览器选择本机 .lic 上传。
 #    不需要先 scp 到 node1；不要 cat 文件内容或贴进聊天记录。
 
 # 3. 上传后复验（只读，只看三个 key 是否齐全、不解码）
 ./scripts/ssh-run.sh --node1 -- \
-  'for jp in "{.data.license}" "{.data.license\\.file}" "{.data.license\\.history}"; do test -n "$(kubectl -n kubercon-system get secret kubercon-license -o jsonpath="$jp")" || exit 1; done; echo "license 三个 key 齐全"'
+  'for jp in "{.data.license}" "{.data.license\\.file}" "{.data.license\\.history}"; do test -n "$(kubectl -n kubestack-system get secret kubestack-license -o jsonpath="$jp")" || exit 1; done; echo "license 三个 key 齐全"'
 ```
 
-**禁止** Agent 自己 `kubectl create secret` / `patch` 去塞 License，也禁止把 `kubercon-private`（存密钥材料）的内容打印出来。用户明确要求绕过控制台手工写入时，先说明验签和历史记录风险，并按 `确认 D10` 处理。
+**禁止** Agent 自己 `kubectl create secret` / `patch` 去塞 License，也禁止把 `kubestack-private`（存密钥材料）的内容打印出来。用户明确要求绕过控制台手工写入时，先说明验签和历史记录风险，并按 `确认 D10` 处理。
 
 ## 8. 失败处理原则
 
@@ -429,7 +429,7 @@ Agent 在这一步只做三件事：
 - 禁止把客户密码、License 私钥贴进可外传日志
 - 禁止未确认就重装、删集群、或对半装集群再跑 `create cluster`
 - 禁止在 node2/node3 重复执行安装
-- 禁止把 `etcd.type` 写成 `kubercon`
+- 禁止把 `etcd.type` 写成 `kubestack`
 - 禁止用本机随便一份 kubeconfig 做验收
 
 ## 10. 配套文件

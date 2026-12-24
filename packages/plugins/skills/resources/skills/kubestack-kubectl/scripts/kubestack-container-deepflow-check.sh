@@ -9,7 +9,7 @@
 
 set -uo pipefail
 
-SYS_NS="${KUBESTACK_SYSTEM_NS:-${KUBERCON_SYSTEM_NS:-kubercon-system}}"
+SYS_NS="${KUBESTACK_SYSTEM_NS:-${KUBESTACK_SYSTEM_NS:-kubestack-system}}"
 DF_NS="${DEEPFLOW_NS:-deepflow}"
 OTEL_NS="${OTEL_NS:-open-telemetry}"
 
@@ -33,8 +33,8 @@ if ! kubectl cluster-info >/dev/null 2>&1; then
 fi
 
 section "0. 是否启用（ClusterConfiguration 开关）"
-if kubectl -n "$SYS_NS" get cc kubercon-installer >/dev/null 2>&1; then
-  DF_ENABLED=$(kubectl -n "$SYS_NS" get cc kubercon-installer \
+if kubectl -n "$SYS_NS" get cc kubestack-installer >/dev/null 2>&1; then
+  DF_ENABLED=$(kubectl -n "$SYS_NS" get cc kubestack-installer \
     -o jsonpath='{.spec.deepflow.enabled}' 2>/dev/null)
   if [ -z "$DF_ENABLED" ]; then
     echo "cc 中无 spec.deepflow 字段。"
@@ -45,15 +45,15 @@ if kubectl -n "$SYS_NS" get cc kubercon-installer >/dev/null 2>&1; then
       echo "→ 已显式关闭。下面各命名空间若为空属预期，不是故障。"
   fi
   echo -n "storageClass:  "
-  SC=$(kubectl -n "$SYS_NS" get cc kubercon-installer \
+  SC=$(kubectl -n "$SYS_NS" get cc kubestack-installer \
     -o jsonpath='{.spec.deepflow.storageClass}' 2>/dev/null)
   echo "${SC:-（空，用集群默认 SC）}"
   echo -n "retentionDays: "
-  kubectl -n "$SYS_NS" get cc kubercon-installer \
+  kubectl -n "$SYS_NS" get cc kubestack-installer \
     -o jsonpath='{.spec.deepflow.retentionDays}' 2>/dev/null
   echo
 else
-  echo "未找到 ClusterConfiguration/kubercon-installer（非安装器部署或权限不足）"
+  echo "未找到 ClusterConfiguration/kubestack-installer（非安装器部署或权限不足）"
 fi
 
 section "1. OTel 接入层（$OTEL_NS）"

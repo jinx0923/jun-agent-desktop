@@ -43,7 +43,7 @@ fi
 
 LOCAL_REGISTRY="${LOCAL_REGISTRY:-${KC_LOCAL_REGISTRY:-docker.kubestack.local}}"
 ADMIN_PASSWORD="${KC_ADMIN_PASSWORD:-KuberC0n#2025}"
-KUBESTACK_TAG="${KC_KUBESTACK_TAG:-${KC_KUBERCON_TAG:-v22.6.0}}"
+KUBESTACK_TAG="${KC_KUBESTACK_TAG:-${KC_KUBESTACK_TAG:-v22.6.0}}"
 [[ "$REMOTE_DIR" =~ ^/[A-Za-z0-9._/-]+$ ]] || die "KC_REMOTE_DIR 含不安全字符"
 [[ "$LOCAL_REGISTRY" =~ ^[A-Za-z0-9.-]+(:[0-9]+)?$ ]] || die "KC_LOCAL_REGISTRY 格式错误"
 [[ "$KUBESTACK_TAG" =~ ^[A-Za-z0-9._-]+$ ]] || die "KC_KUBESTACK_TAG 格式错误"
@@ -78,16 +78,16 @@ kubectl get ns
 
 # 所有镜像改写必须早于任何 kubectl apply。
 installer_manifest=kubestack-installer.yaml
-[[ -f "$installer_manifest" ]] || installer_manifest=kubercon-installer.yaml
+[[ -f "$installer_manifest" ]] || installer_manifest=kubestack-installer.yaml
 [[ -f "$installer_manifest" ]] || { echo "缺少平台安装清单: kubestack-installer.yaml"; exit 1; }
 [ -f cluster-configuration.yaml ] || { echo "缺少 cluster-configuration.yaml"; exit 1; }
 for f in "$installer_manifest" local-path-storage.yaml "$storage_manifest"; do
-  if [[ -f "$f" ]] && grep -q 'docker\.changqingyun\.cn' "$f"; then
-    sed -i "s#docker\.changqingyun\.cn#${local_registry}#g" "$f"
+  if [[ -f "$f" ]] && grep -q 'docker\.junstack\.cn' "$f"; then
+    sed -i "s#docker\.junstack\.cn#${local_registry}#g" "$f"
     echo "rewrote $f image registry -> ${local_registry}"
   fi
 done
-if grep -R 'image: *docker\.changqingyun\.cn' "$installer_manifest" local-path-storage.yaml "$storage_manifest" 2>/dev/null; then
+if grep -R 'image: *docker\.junstack\.cn' "$installer_manifest" local-path-storage.yaml "$storage_manifest" 2>/dev/null; then
   echo "错误: apply 清单仍含公网镜像"
   exit 1
 fi
@@ -184,7 +184,7 @@ spec:
   - operator: Exists
   containers:
   - name: write
-    image: ${local_registry}/kubercon/alpine:3.14
+    image: ${local_registry}/kubestack/alpine:3.14
     imagePullPolicy: IfNotPresent
     command: [sh, -c, "echo storage-ok > /data/probe && sleep 600"]
     volumeMounts:
@@ -220,7 +220,7 @@ python3 .render-platform-config.py \
 
 echo "=== apply installer ==="
 kubectl apply -f "$installer_manifest"
-kubectl -n kubercon-system rollout status deploy/kubercon-installer --timeout=10m
+kubectl -n kubestack-system rollout status deploy/kubestack-installer --timeout=10m
 
 echo "=== apply ClusterConfiguration ==="
 kubectl apply -f cluster-configuration.runtime.yaml
@@ -229,29 +229,29 @@ echo "=== wait core deployments (up to 30m) ==="
 for i in $(seq 1 90); do
   ready=0
   total=0
-  for d in kubercon-apiserver kubercon-controller-manager kubercon-ui kubercon-installer; do
+  for d in kubestack-apiserver kubestack-controller-manager kubestack-ui kubestack-installer; do
     total=$((total+1))
-    if kubectl -n kubercon-system get deploy "$d" >/dev/null 2>&1; then
-      want=$(kubectl -n kubercon-system get deploy "$d" -o jsonpath='{.status.replicas}')
-      have=$(kubectl -n kubercon-system get deploy "$d" -o jsonpath='{.status.readyReplicas}')
+    if kubectl -n kubestack-system get deploy "$d" >/dev/null 2>&1; then
+      want=$(kubectl -n kubestack-system get deploy "$d" -o jsonpath='{.status.replicas}')
+      have=$(kubectl -n kubestack-system get deploy "$d" -o jsonpath='{.status.readyReplicas}')
       want=${want:-0}; have=${have:-0}
       if [ "$have" = "$want" ] && [ "$want" != "0" ]; then ready=$((ready+1)); fi
     fi
   done
   echo "round $i: core ready $ready / need apiserver+cm+ui+installer"
-  if kubectl -n kubercon-system get deploy kubercon-apiserver kubercon-controller-manager kubercon-ui kubercon-installer >/dev/null 2>&1; then
+  if kubectl -n kubestack-system get deploy kubestack-apiserver kubestack-controller-manager kubestack-ui kubestack-installer >/dev/null 2>&1; then
     ok=1
-    for d in kubercon-apiserver kubercon-controller-manager kubercon-ui; do
-      want=$(kubectl -n kubercon-system get deploy "$d" -o jsonpath='{.status.replicas}')
-      have=$(kubectl -n kubercon-system get deploy "$d" -o jsonpath='{.status.readyReplicas}')
+    for d in kubestack-apiserver kubestack-controller-manager kubestack-ui; do
+      want=$(kubectl -n kubestack-system get deploy "$d" -o jsonpath='{.status.replicas}')
+      have=$(kubectl -n kubestack-system get deploy "$d" -o jsonpath='{.status.readyReplicas}')
       want=${want:-0}; have=${have:-0}
       [ "$have" = "$want" ] && [ "$want" != "0" ] || ok=0
     done
     if [ "$ok" = 1 ]; then
       echo "PLATFORM_CORE_READY"
-      kubectl -n kubercon-system get deploy,pods
+      kubectl -n kubestack-system get deploy,pods
       node_ip=$(kubectl get nodes -o jsonpath='{.items[0].status.addresses[?(@.type=="InternalIP")].address}')
-      node_port=$(kubectl -n kubercon-system get svc kubercon-ui -o jsonpath='{.spec.ports[0].nodePort}')
+      node_port=$(kubectl -n kubestack-system get svc kubestack-ui -o jsonpath='{.spec.ports[0].nodePort}')
       [[ -n "$node_ip" && "$node_port" =~ ^[0-9]+$ ]] ||
         { echo "错误: 无法取得控制台 InternalIP/NodePort"; exit 1; }
       ui_headers=$(mktemp)
@@ -274,19 +274,19 @@ for i in $(seq 1 90); do
       # 1) accessTokenMaxAge=0s → UI expire cookie 被清空 → 浏览器「会话已超时」死循环
       # 2) ui-config 指向不存在的 redis → 会话异常
       # 3) admin uninitialized 注解 → 首登状态机卡死
-      # 4) OAuth client 名为 kubercloud（不是 kubercon）
+      # 4) OAuth client 名为 kubercloud（不是 kubestack）
       token_patch_out=$(python3 - <<'PY'
 import json, subprocess
 cm = json.loads(subprocess.check_output(
-    ["kubectl", "-n", "kubercon-system", "get", "cm", "kubercon-config", "-o", "json"]))
-text = cm["data"]["kubercon.yaml"]
+    ["kubectl", "-n", "kubestack-system", "get", "cm", "kubestack-config", "-o", "json"]))
+text = cm["data"]["kubestack.yaml"]
 orig = text
 text = text.replace("accessTokenMaxAge: 0s", "accessTokenMaxAge: 2h")
 text = text.replace("accessTokenInactivityTimeout: 0s", "accessTokenInactivityTimeout: 8h")
 if "accessTokenMaxAge:" not in text:
-    raise SystemExit("kubercon-config 缺少 accessTokenMaxAge")
+    raise SystemExit("kubestack-config 缺少 accessTokenMaxAge")
 if text != orig:
-    cm["data"]["kubercon.yaml"] = text
+    cm["data"]["kubestack.yaml"] = text
     open("/tmp/kubestack-config.fixed.json", "w").write(json.dumps(cm))
     subprocess.check_call(["kubectl", "apply", "-f", "/tmp/kubestack-config.fixed.json"])
     print("PATCHED_TOKEN_MAX_AGE")
@@ -297,9 +297,9 @@ PY
       echo "$token_patch_out"
       ui_patched=0
       redis_up=0
-      kubectl -n kubercon-system get svc redis >/dev/null 2>&1 && redis_up=1 || true
+      kubectl -n kubestack-system get svc redis >/dev/null 2>&1 && redis_up=1 || true
       if (( redis_up == 0 )); then
-        kubectl -n kubercon-system create configmap kubercon-ui-config \
+        kubectl -n kubestack-system create configmap kubestack-ui-config \
           --from-literal=local_config.yaml="$(cat <<'YAML'
 server:
   http:
@@ -315,11 +315,11 @@ server:
   apiServer:
     clientID: kubercloud
     clientSecret: kubercloud
-    url: http://kubercon-apiserver
-    wsUrl: ws://kubercon-apiserver
+    url: http://kubestack-apiserver
+    wsUrl: ws://kubestack-apiserver
 client:
   version:
-    kubercon: v22.6.0
+    kubestack: v22.6.0
     kubernetes: v1.28.15
   enableKubeConfig: true
 defaultClusterName: default
@@ -327,12 +327,12 @@ YAML
 )" -o yaml --dry-run=client | kubectl apply -f -
         echo "PATCHED_UI_CONFIG_NO_REDIS"
         ui_patched=1
-        kubectl -n kubercon-system rollout restart deploy/kubercon-ui
+        kubectl -n kubestack-system rollout restart deploy/kubestack-ui
       fi
       if kubectl get users.iam.kubercloud.com admin >/dev/null 2>&1; then
         kubectl annotate users.iam.kubercloud.com admin iam.kubercloud.com/uninitialized- --overwrite >/dev/null 2>&1 || true
       fi
-      api_ip=$(kubectl -n kubercon-system get svc kubercon-apiserver -o jsonpath='{.spec.clusterIP}')
+      api_ip=$(kubectl -n kubestack-system get svc kubestack-apiserver -o jsonpath='{.spec.clusterIP}')
       probe=$(curl -sS -o /tmp/kc-tok-probe.json -w '%{http_code}' -X POST "http://${api_ip}/oauth/token" \
         --data-urlencode 'grant_type=password' \
         --data-urlencode 'client_id=kubercloud' \
@@ -341,13 +341,13 @@ YAML
         --data-urlencode "password=${admin_password}" || true)
       if [[ "$token_patch_out" == *PATCHED_TOKEN_MAX_AGE* || "$probe" != "200" ]] ||
          ! grep -q '"expires_in"' /tmp/kc-tok-probe.json 2>/dev/null; then
-        echo "NOTE: 重启 kubercon-apiserver 以加载 accessTokenMaxAge"
-        kubectl -n kubercon-system rollout restart deploy/kubercon-apiserver
-        kubectl -n kubercon-system rollout status deploy/kubercon-apiserver --timeout=5m
-        api_ip=$(kubectl -n kubercon-system get svc kubercon-apiserver -o jsonpath='{.spec.clusterIP}')
+        echo "NOTE: 重启 kubestack-apiserver 以加载 accessTokenMaxAge"
+        kubectl -n kubestack-system rollout restart deploy/kubestack-apiserver
+        kubectl -n kubestack-system rollout status deploy/kubestack-apiserver --timeout=5m
+        api_ip=$(kubectl -n kubestack-system get svc kubestack-apiserver -o jsonpath='{.spec.clusterIP}')
       fi
       if (( ui_patched == 1 )); then
-        kubectl -n kubercon-system rollout status deploy/kubercon-ui --timeout=5m || true
+        kubectl -n kubestack-system rollout status deploy/kubestack-ui --timeout=5m || true
       fi
 
       login_body=$(mktemp)
@@ -386,6 +386,6 @@ YAML
   sleep 20
 done
 echo "超时：核心组件未全部 Ready，保留现场供排查"
-kubectl -n kubercon-system get deploy,pods || true
+kubectl -n kubestack-system get deploy,pods || true
 exit 1
 EOS

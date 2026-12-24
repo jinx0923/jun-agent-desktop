@@ -220,12 +220,12 @@ else
 fi
 
 echo
-echo "--- kubercon-system 核心组件 ---"
-CORE_OUT=$(k -n kubercon-system get deploy -o wide); rc=$?
+echo "--- kubestack-system 核心组件 ---"
+CORE_OUT=$(k -n kubestack-system get deploy -o wide); rc=$?
 if (( rc != 0 )) || [[ -z "$CORE_OUT" ]]; then
-  echo "  失败: kubercon-system 下没有 Deployment，平台没装上"
+  echo "  失败: kubestack-system 下没有 Deployment，平台没装上"
   show_err
-  fail "kubercon-system 无工作负载"
+  fail "kubestack-system 无工作负载"
 else
   echo "$CORE_OUT" | sed 's/^/  /'
   # READY 列形如 1/1；desired 必须 >=1，ready 与 AVAILABLE 都必须等于 desired。
@@ -238,9 +238,9 @@ else
   if [[ -n "$UNREADY" ]]; then
     echo "  失败: 有组件副本未全部就绪"
     echo "$UNREADY"
-    fail "kubercon-system 有组件未就绪"
+    fail "kubestack-system 有组件未就绪"
   fi
-  for want in kubercon-apiserver kubercon-controller-manager kubercon-ui kubercon-installer; do
+  for want in kubestack-apiserver kubestack-controller-manager kubestack-ui kubestack-installer; do
     if ! echo "$CORE_OUT" | awk 'NR>1 {print $1}' | grep -qx "$want"; then
       echo "  失败: 缺少 $want"
       fail "缺少 $want"
@@ -250,7 +250,7 @@ fi
 
 echo
 echo "--- ClusterConfiguration ---"
-CC_OUT=$(k -n kubercon-system get cc kubercon-installer); rc=$?
+CC_OUT=$(k -n kubestack-system get cc kubestack-installer); rc=$?
 if (( rc != 0 )) || [[ -z "$CC_OUT" ]]; then
   echo "  失败: 找不到 cc（installer.kubercloud.com/v1alpha1），平台未安装或 CRD 未就绪"
   show_err
@@ -312,7 +312,7 @@ if [[ -n "$INVENTORY" && "$MODE" == remote ]]; then
       fi
     fi
     if ! ssh "${SSH_OPTS[@]}" "${SSH_USER}@${address}" \
-      "crictl --runtime-endpoint unix:///run/containerd/containerd.sock pull $(printf '%q' "$registry/kubercon/pause:3.9") >/dev/null"; then
+      "crictl --runtime-endpoint unix:///run/containerd/containerd.sock pull $(printf '%q' "$registry/kubestack/pause:3.9") >/dev/null"; then
       echo "  失败: $name 无法从 registry 拉取 pause"
       fail "$name registry pull 失败"
     fi
@@ -331,7 +331,7 @@ fi
 
 echo
 echo "--- 控制台入口 ---"
-SVC_OUT=$(k -n kubercon-system get svc kubercon-ui -o jsonpath='{.spec.ports[0].nodePort}' 2>/dev/null); rc=$?
+SVC_OUT=$(k -n kubestack-system get svc kubestack-ui -o jsonpath='{.spec.ports[0].nodePort}' 2>/dev/null); rc=$?
 if (( rc == 0 )) && [[ "$SVC_OUT" =~ ^[0-9]+$ ]] && (( SVC_OUT >= 1 && SVC_OUT <= 65535 )); then
   echo "  NodePort: $SVC_OUT"
   echo "  浏览器访问: http://${KC_NODE1:-<节点IP>}:${SVC_OUT}"
@@ -353,8 +353,8 @@ if [[ "$code" == "302" ]]; then
     { echo "  失败: 控制台 302 但未跳转 /login"; exit 1; }
 fi
 
-api_ip=$(kubectl -n kubercon-system get svc kubercon-apiserver -o jsonpath='{.spec.clusterIP}')
-password=$(kubectl -n kubercon-system get clusterconfiguration kubercon-installer \
+api_ip=$(kubectl -n kubestack-system get svc kubestack-apiserver -o jsonpath='{.spec.clusterIP}')
+password=$(kubectl -n kubestack-system get clusterconfiguration kubestack-installer \
   -o jsonpath='{.spec.authentication.adminPassword}')
 [[ -n "$password" ]] || { echo "  失败: 无法读取实际 adminPassword"; exit 1; }
 login_code=$(curl -sS -o "$body" --connect-timeout 5 --max-time 20 -w '%{http_code}' \
@@ -391,8 +391,8 @@ EOS
     fail "本机模式缺少控制台/login 验收"
   fi
 else
-  echo "  未取到 kubercon-ui 的 NodePort，默认约定为 30880"
-  fail "缺少 kubercon-ui NodePort"
+  echo "  未取到 kubestack-ui 的 NodePort，默认约定为 30880"
+  fail "缺少 kubestack-ui NodePort"
 fi
 echo "  License 上传仍属于外部授权步骤；本次已验证 admin 凭据"
 

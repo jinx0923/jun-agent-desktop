@@ -58,13 +58,13 @@ fi
 [[ "$OFFLINE" =~ ^[A-Za-z0-9._-]+\.tar\.gz$ ]] || die "KC_OFFLINE 只接受不含路径和空格的 .tar.gz 文件名"
 [[ "$REGISTRY_MODE" == "inline" || "$REGISTRY_MODE" == "separate" || "$REGISTRY_MODE" == "external" ]] ||
   die "KC_REGISTRY_MODE 只能是 inline、separate 或 external"
-[[ "$PROFILE" != native-kubercon ]] || PROFILE=native-kubestack
+[[ "$PROFILE" != native-kubestack ]] || PROFILE=native-kubestack
 [[ "$PROFILE" == "native-kubestack" || "$PROFILE" == "kk-artifact-then-cc" ]] ||
   die "KC_PROFILE 只能是 native-kubestack 或 kk-artifact-then-cc"
 
 ssh "${SSH_OPTS[@]}" "${SSH_USER}@${KC_NODE1}" 'bash -s' <<'EOS' || die "旧版部署状态检查未通过"
-if [[ -f /tmp/kubercon-create.status ]] ||
-   screen -ls 2>/dev/null | grep -qE '[.]kubercon-(install|init-os|registry)[[:space:]]'; then
+if [[ -f /tmp/kubestack-create.status ]] ||
+   screen -ls 2>/dev/null | grep -qE '[.]kubestack-(install|init-os|registry)[[:space:]]'; then
   echo "错误: 发现旧版部署记录或会话，请先使用原版本处理"
   exit 1
 fi
@@ -170,8 +170,8 @@ for flag in --filename --artifact --yes; do
     { echo "错误: 安装器缺少 $flag"; exit 1; }
 done
 if [[ "$profile" == "native-kubestack" ]]; then
-  echo "$help" | grep -Eq -- '(^|[[:space:],])--with-kubercon([=[:space:],]|$)' ||
-    { echo "错误: native-kubestack 缺 --with-kubercon"; exit 1; }
+  echo "$help" | grep -Eq -- '(^|[[:space:],])--with-kubestack([=[:space:],]|$)' ||
+    { echo "错误: native-kubestack 缺 --with-kubestack"; exit 1; }
 fi
 if [[ "$multinode" == 1 ]]; then
   delivery_profile=$(python3 -c 'import json;print(json.load(open("inventory.json"))["profile"])')
@@ -268,7 +268,7 @@ help=$("$installer" create cluster --help 2>&1) ||
 has_flag() { printf '%s\n' "$help" | grep -Eq -- "(^|[[:space:],])$1([=[:space:],]|$)"; }
 required_flags=(--filename --artifact --yes)
 if [[ "$profile" == "native-kubestack" ]]; then
-  required_flags+=(--with-kubercon)
+  required_flags+=(--with-kubestack)
 fi
 for flag in "${required_flags[@]}"; do
   has_flag "$flag" ||
@@ -340,7 +340,7 @@ registry_arg=()
   printf 'cd %q\n' "$dir"
   echo '{'
   if [[ "$profile" == "native-kubestack" ]]; then
-    printf '%q create cluster --filename config.yaml --with-kubercon ' "$installer"
+    printf '%q create cluster --filename config.yaml --with-kubestack ' "$installer"
   else
     # kk-artifact-then-cc: 只装 K8s(+registry 已由 D6R 或 inline 处理)，平台后续 apply CC
     printf '%q create cluster --filename config.yaml ' "$installer"

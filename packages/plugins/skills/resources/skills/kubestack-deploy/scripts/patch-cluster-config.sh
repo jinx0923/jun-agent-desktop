@@ -8,7 +8,7 @@ SSH_USER="${KC_SSH_USER:-root}"
 SSH_KEY="${KC_SSH_KEY:-$HOME/.ssh/id_rsa}"
 SSH_PORT="${KC_SSH_PORT:-22}"
 REMOTE_DIR="${KC_REMOTE_DIR:-/opt/kubestack}"
-NS_OVERRIDE="${KC_NAMESPACE_OVERRIDE:-kubercon}"
+NS_OVERRIDE="${KC_NAMESPACE_OVERRIDE:-kubestack}"
 PRIVATE_REGISTRY="${KC_LOCAL_REGISTRY:-docker.kubestack.local}"
 SSH_OPTS=(-o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=15 -p "$SSH_PORT")
 [[ "$SSH_KEY" == "~/"* ]] && SSH_KEY="$HOME/${SSH_KEY#\~/}"
@@ -45,9 +45,9 @@ if grep -q 'privateRegistry:' config.yaml; then
   sed -i "s/privateRegistry:.*/privateRegistry: \"${preg}\"/" config.yaml
 fi
 
-# 禁止 etcd.type=kubercon
-if grep -A5 -E 'etcd:[[:space:]]*$' config.yaml | grep -qE 'type:[[:space:]]*kubercon'; then
-  sed -i '/^  etcd:/,/^  [a-z]/ s/type:[[:space:]]*kubercon/type: kubekey/' config.yaml || true
+# 禁止 etcd.type=kubestack
+if grep -A5 -E 'etcd:[[:space:]]*$' config.yaml | grep -qE 'type:[[:space:]]*kubestack'; then
+  sed -i '/^  etcd:/,/^  [a-z]/ s/type:[[:space:]]*kubestack/type: kubekey/' config.yaml || true
 fi
 
 echo "=== patched fields ==="

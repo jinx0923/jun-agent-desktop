@@ -27,7 +27,7 @@
 | --- | --- |
 | `kk*` / `kc*` 安装器 | 是 |
 | `*-offline-*.tar.gz` 离线包及配套校验文件（`.sha256` 或 `.sha256sum`） | 是 |
-| `kubestack-installer.yaml`（兼容原介质 `kubercon-installer.yaml`） + `cluster-configuration.yaml` | 无 `--with-kubercon` 时是 |
+| `kubestack-installer.yaml`（兼容原介质 `kubestack-installer.yaml`） + `cluster-configuration.yaml` | 无 `--with-kubestack` 时是 |
 | `local-path-storage.yaml` | 单节点首过保证必需（裸集群默认无 SC） |
 
 **禁止**照抄下载中心 `config-sample.yaml` 的他人 IP / Harbor 密码。
@@ -150,8 +150,8 @@ systemctl enable chronyd --now 2>/dev/null || systemctl enable chrony --now 2>/d
 ```bash
 cd /opt/kubestack
 # PROFILE=native-kubestack:
-$INSTALLER create config --filename config.yaml --with-kubernetes v1.28.15 --with-kubercon
-# PROFILE=kk-artifact-then-cc（V22.6 下载中心真实路径，无 --with-kubercon）:
+$INSTALLER create config --filename config.yaml --with-kubernetes v1.28.15 --with-kubestack
+# PROFILE=kk-artifact-then-cc（V22.6 下载中心真实路径，无 --with-kubestack）:
 $INSTALLER create config --filename config.yaml --with-kubernetes v1.28.15
 # 必须显式 --filename；源码默认会写到二进制目录的 config-sample.yaml
 ```
@@ -161,9 +161,9 @@ $INSTALLER create config --filename config.yaml --with-kubernetes v1.28.15
 - 先 `detect-installer-local.sh` / `detect-installer.sh`，记录 `INSTALLER`、`PROFILE`、`REGISTRY_MODE`
 - **`PROFILE=native-kubestack` 或 `kk-artifact-then-cc` 均可继续**；禁止用 `--with-kubesphere` 冒充平台
 - D4 后必须通过：`KC_PROFILE=... ./scripts/validate-cluster-config.sh`
-- V22.6 separate 必改：`namespaceOverride: "kubercon"`、`insecureRegistries: []`、公网/内网分栏
+- V22.6 separate 必改：`namespaceOverride: "kubestack"`、`insecureRegistries: []`、公网/内网分栏
 - `apiVersion` / 角色字段名（`control-plane` vs `master`）**以生成结果为准**
-- **`etcd.type` 必须是 `kubekey`**。写成 `kubercon` 会跳过 etcd 安装
+- **`etcd.type` 必须是 `kubekey`**。写成 `kubestack` 会跳过 etcd 安装
 - 密码含特殊字符必须用双引号
 - 缩进空格、不用 Tab
 - 网段不与业务网、IPMI 冲突
@@ -179,7 +179,7 @@ $INSTALLER create config --filename config.yaml --with-kubernetes v1.28.15
 | registry | node1 | local profile 仅首个 CP；external-prod 无 registry role |
 | VIP / LB | address 空 | `local-haproxy` / `local-kube-vip` / `external-prod` |
 | etcd.type | `kubekey` | `kubekey` |
-| namespaceOverride | `kubercon` | `kubercon` |
+| namespaceOverride | `kubestack` | `kubestack` |
 | insecureRegistries | `[]` | `[]` |
 
 ## 5. 安装命令（仅安装节点）
@@ -188,7 +188,7 @@ $INSTALLER create config --filename config.yaml --with-kubernetes v1.28.15
 cd /opt/kubestack
 export INSTALLER=./kk     # detect-installer.sh 的探测结果
 export OFFLINE='<实际离线包名>.tar.gz'   # 填写远端实际文件名
-export KC_PROFILE=kk-artifact-then-cc   # V22.6 下载中心；有 --with-kubercon 则用 native-kubestack
+export KC_PROFILE=kk-artifact-then-cc   # V22.6 下载中心；有 --with-kubestack 则用 native-kubestack
 export KC_REGISTRY_MODE=separate        # V22.6 本机仓；勿抄旧文档的 inline
 sha256sum -c "${OFFLINE}.sha256sum"   # 或同名 .sha256sum 文件
 
@@ -230,7 +230,7 @@ kubectl cluster-info    # 先确认这就是目标集群
 kubectl get nodes
 kubectl version
 kubectl get sc
-kubectl get ns | grep -E 'kubercon|kubesphere' && echo '已有平台命名空间，停止并人工评估'
+kubectl get ns | grep -E 'kubestack|kubesphere' && echo '已有平台命名空间，停止并人工评估'
 ```
 
 先设置精确的 `KC_EXPECT_APISERVER_HOST`、`KC_EXPECT_NODES` 并运行 `scripts/existing-k8s-preflight.sh`。
@@ -262,8 +262,8 @@ v22.06 产品默认开 DeepFlow（ClickHouse 200Gi）；轻量样例显式为 `f
 export KUBECONFIG=/root/.kube/config
 kubectl get nodes -o wide
 kubectl get pods -A | grep -vE 'Running|Completed'
-kubectl -n kubercon-system get deploy,sts
-kubectl get cc -n kubercon-system
+kubectl -n kubestack-system get deploy,sts
+kubectl get cc -n kubestack-system
 kubectl get sc
 ```
 

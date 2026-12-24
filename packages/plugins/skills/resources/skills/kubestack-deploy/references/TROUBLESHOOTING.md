@@ -15,14 +15,14 @@
 | init registry | `tar: command not found` | D2 安装 `tar gzip`；`start-init-registry.sh` 现已启动前检查 |
 | create cluster | ExistETCDHealthCheck / etcd exists | D7 须删 etcd binary/env/certs/unit，不只清 `/var/lib/etcd` |
 | create cluster | CRI `Unimplemented` / mirrors+config_path | 只用 `config_path`+hosts.toml，删光 mirrors；靠 watchdog |
-| 平台 | ImagePull `docker.changqingyun.cn` | `apply-platform-after-k8s.sh` 改写为本地仓 |
+| 平台 | ImagePull `docker.junstack.cn` | `apply-platform-after-k8s.sh` 改写为本地仓 |
 | init os | 缺 RPM/DEB | 离线包与 OS 不匹配；`init os` 无 `--with-packages`，按制品说明补依赖或跳过 |
 | create cluster | 长时间无输出 | 先看 `/tmp/kubestack-create.status`，再看日志、CPU、磁盘；确认 screen 未断 |
 | etcd | connection refused / raft 异常 | 时间同步、磁盘、2379/2380；单节点数据损坏时需专项恢复，勿盲目重装 |
 | API | kubectl 连 localhost:8080 | apiserver 未起来或 kubeconfig 未导出 |
 | 镜像 | ImagePullBackOff | `--with-registry`、hosts 中 `docker.kubestack.local`、私有仓认证 |
 | 镜像 | `connection refused` 拉私有仓（:80） | separate registry 实际是 **HTTPS:443**；跑 `scripts/fix-registry-containerd.sh`，把 mirror 改为 `https://` 并挂 CA |
-| 镜像 / sandbox | pause 拉取失败 / `kubesphere/pause` 不存在 | 仓库命名空间是 `kubercon/`；`namespaceOverride: "kubercon"` + sandbox=`.../kubercon/pause:3.9` |
+| 镜像 / sandbox | pause 拉取失败 / `kubesphere/pause` 不存在 | 仓库命名空间是 `kubestack/`；`namespaceOverride: "kubestack"` + sandbox=`.../kubestack/pause:3.9` |
 | DNS | CoreDNS CrashLoop | 检查 `forward` 是否成环；可临时改为上游公共/内网 DNS |
 | 控制台 | 30880 不通 | `ss -lntp`、客户防火墙、用节点 IP 而非错误 VIP |
 | 授权 | 写操作 Forbidden / signature empty | 上传厂商已签名 License，禁止手改 lic |
@@ -61,7 +61,7 @@ cat /tmp/kubestack-create.status
 
 kubectl get nodes -o wide > /tmp/nodes.txt
 kubectl get pods -A > /tmp/pods.txt
-kubectl -n kubercon-system logs -l app=kubercon-installer --tail=500 > /tmp/installer.log
+kubectl -n kubestack-system logs -l app=kubestack-installer --tail=500 > /tmp/installer.log
 journalctl -u etcd -n 100 --no-pager > /tmp/etcd.log 2>/dev/null || true
 journalctl -u kubelet -n 100 --no-pager > /tmp/kubelet.log
 ```
@@ -74,10 +74,10 @@ journalctl -u kubelet -n 100 --no-pager > /tmp/kubelet.log
 - `apiVersion` 混用两套
 - 三节点漏改 `hosts` 或 registry 写了三台
 - 填了不存在的 VIP，或有 VIP 却留空 address
-- `etcd.type` 写成 `kubercon`（会跳过 etcd）；只接受 `kubekey` / `kubeadm` / `external`
+- `etcd.type` 写成 `kubestack`（会跳过 etcd）；只接受 `kubekey` / `kubeadm` / `external`
 - 已有 Harbor 仍加 `--with-registry` 冲突
 - 用运维用的 `kc`（没有 create cluster）去装集群
-- 只有上游 `--with-kubesphere`、没有交付 `--with-kubercon`，却继续猜参数
+- 只有上游 `--with-kubesphere`、没有交付 `--with-kubestack`，却继续猜参数
 - 本机 kubeconfig 指向另一个集群却当验收通过
 
 ## 4. 明确不要自动做的事
@@ -121,7 +121,7 @@ journalctl -u kubelet -n 100 --no-pager > /tmp/kubelet.log
 - etcd 有数据但集群不可用 → 收齐 `/tmp/*.log` + `journalctl -u etcd`。POC 且用户要求重装时走 `确认 D7`。
 - 客户明确要求重装 / Agent 获 `确认 D7` 或 `KC_AUTONOMOUS=1` → 按序执行：
   1. `scripts/recover-failed-create.sh`（清 etcd/kubernetes 半装，**不**删 registry 与离线包）
-  2. `scripts/fix-registry-containerd.sh`（HTTPS mirror + `kubercon/pause` + `namespaceOverride`）
+  2. `scripts/fix-registry-containerd.sh`（HTTPS mirror + `kubestack/pause` + `namespaceOverride`）
   3. `scripts/start-create-cluster.sh`（D6）
   4. 成功后再 `apply-platform-after-k8s.sh`（PROFILE=`kk-artifact-then-cc`）
 

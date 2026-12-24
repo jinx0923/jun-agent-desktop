@@ -51,7 +51,7 @@ cat > config.yaml <<EOF
 apiVersion: kubekey.kubesphere.io/v1alpha2
 kind: Cluster
 metadata:
-  name: kubercon
+  name: kubestack
 spec:
   hosts:
   - {name: ${node}, arch: amd64, address: ${internal}, internalAddress: ${internal}, user: root, privateKeyPath: "${key}"}
@@ -87,7 +87,7 @@ spec:
   registry:
     type: registry
     privateRegistry: "${registry}"
-    namespaceOverride: "kubercon"
+    namespaceOverride: "kubestack"
     registryMirrors: []
     insecureRegistries: []
     auths: {}

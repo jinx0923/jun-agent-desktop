@@ -122,7 +122,7 @@ for c in d['spec'].get('containers',[]):
 ips=d['spec'].get('imagePullSecrets') or []
 print('  拉取密钥:', [s.get('name') for s in ips] if ips else '无（依赖节点匿名拉取）')
 "
-echo "  提示: 离线环境镜像地址应指向客户 Harbor，而非 docker.changqingyun.cn"
+echo "  提示: 离线环境镜像地址应指向客户 Harbor，而非 docker.junstack.cn"
 
 section "6. Pod 事件"
 kubectl -n "$NAMESPACE" get events \

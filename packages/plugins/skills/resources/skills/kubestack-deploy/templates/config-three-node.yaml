@@ -1,6 +1,6 @@
 # 三节点售前样例 —— 使用前必须替换 IP、node1 上的私钥路径、版本
 # apiVersion / 角色字段名以现场 `./kc create config`（或 ./kk）生成为准
-# etcd.type 必须是 kubekey；写成 kubercon 会跳过 etcd 安装。
+# etcd.type 必须是 kubekey；写成 kubestack 会跳过 etcd 安装。
 # 无独立 VIP：保留 internalLoadbalancer: haproxy 且 address 为空。
 # 有独立 VIP：改 internalLoadbalancer: kube-vip，并把 address 写成 VIP。禁止空 VIP + kube-vip，也禁止填一个不存在的 IP。
 apiVersion: kubekey.kubesphere.io/v1alpha2
@@ -55,8 +55,8 @@ spec:
   registry:
     type: registry
     privateRegistry: "docker.kubestack.local"
-    # V22.6 离线包镜像在仓库命名空间 kubercon/
-    namespaceOverride: "kubercon"
+    # V22.6 离线包镜像在仓库命名空间 kubestack/
+    namespaceOverride: "kubestack"
     registryMirrors: []
     insecureRegistries: []
     auths: {}

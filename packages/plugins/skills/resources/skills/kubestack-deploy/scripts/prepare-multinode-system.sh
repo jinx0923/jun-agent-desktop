@@ -112,8 +112,8 @@ hostnamectl set-hostname "$name"
 # managed 块置顶；去掉 cloud-init 常见的 127.0.1.1 / fe80 hostname，避免抢解析
 tmp=$(mktemp)
 awk '
-  /^# BEGIN (KUBESTACK|KUBERCON) MANAGED$/ {skip=1; next}
-  /^# END (KUBESTACK|KUBERCON) MANAGED$/ {skip=0; next}
+  /^# BEGIN (KUBESTACK|KUBESTACK) MANAGED$/ {skip=1; next}
+  /^# END (KUBESTACK|KUBESTACK) MANAGED$/ {skip=0; next}
   !skip {print}
 ' /etc/hosts > "$tmp"
 grep -vE '^127\.0\.1\.1[[:space:]]|^fe80:' "$tmp" \

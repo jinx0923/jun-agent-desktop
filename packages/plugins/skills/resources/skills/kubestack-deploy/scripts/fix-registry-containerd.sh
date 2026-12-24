@@ -2,8 +2,8 @@
 # D6R 成功后、create cluster 前：修正 kk 写入的 containerd 镜像仓库配置。
 # 现场事实（V22.6.0 + separate registry）：
 #   1) 本地 registry 只监听 HTTPS:443，kk 常写成 http:// → pull 连 :80 被拒
-#   2) pause 在仓库命名空间 kubercon/，kk 常写成 kubesphere/pause
-#   3) config.yaml 的 namespaceOverride 应设为 kubercon
+#   2) pause 在仓库命名空间 kubestack/，kk 常写成 kubesphere/pause
+#   3) config.yaml 的 namespaceOverride 应设为 kubestack
 #   4) insecureRegistries 含私有仓时 kk 会写 http:// mirror；HTTPS-only registry 必须清空该项
 #   5) create 过程中 kk 会重写 containerd 并丢掉 config_path——D6 期间需配合 watchdog 反复打补丁
 # 本脚本幂等、不清理集群；可在 D6 前/中多次执行。
@@ -14,9 +14,9 @@ SSH_KEY="${KC_SSH_KEY:-$HOME/.ssh/id_rsa}"
 SSH_PORT="${KC_SSH_PORT:-22}"
 REMOTE_DIR="${KC_REMOTE_DIR:-/opt/kubestack}"
 REGISTRY_HOST="${KC_LOCAL_REGISTRY:-docker.kubestack.local}"
-PAUSE_IMAGE="${KC_PAUSE_IMAGE:-${REGISTRY_HOST}/kubercon/pause:3.9}"
+PAUSE_IMAGE="${KC_PAUSE_IMAGE:-${REGISTRY_HOST}/kubestack/pause:3.9}"
 CA_PEM="${KC_REGISTRY_CA:-/etc/ssl/registry/ssl/ca.pem}"
-NS_OVERRIDE="${KC_NAMESPACE_OVERRIDE:-kubercon}"
+NS_OVERRIDE="${KC_NAMESPACE_OVERRIDE:-kubestack}"
 INVENTORY="${KC_INVENTORY_FILE:-}"
 SKIP_CONFIG_PATCH="${KC_SKIP_CONFIG_PATCH:-0}"
 SSH_OPTS=(-o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=15 -p "$SSH_PORT")
@@ -33,7 +33,7 @@ if [[ -n "$INVENTORY" ]]; then
   "$SCRIPT_DIR/inventory.py" --inventory "$INVENTORY" validate
   REGISTRY_HOST=$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["cluster"]["privateRegistry"])' "$INVENTORY")
   CA_PEM=$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["cluster"]["registryCAPath"])' "$INVENTORY")
-  PAUSE_IMAGE="${KC_PAUSE_IMAGE:-${REGISTRY_HOST}/kubercon/pause:3.9}"
+  PAUSE_IMAGE="${KC_PAUSE_IMAGE:-${REGISTRY_HOST}/kubestack/pause:3.9}"
   failed=0
   while IFS=$'\t' read -r name address _ user port _; do
     echo "=== fix containerd node=$name address=$address ==="

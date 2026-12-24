@@ -83,7 +83,7 @@ if [ -z "$WORKSPACE" ]; then
   while IFS= read -r ns; do
     [ -z "$ns" ] && continue
     case "$ns" in
-      kube-*|kubercon-*|kubesphere-*|openpitrix-*|default|deepflow|open-telemetry|istio-system) continue ;;
+      kube-*|kubestack-*|kubesphere-*|openpitrix-*|default|deepflow|open-telemetry|istio-system) continue ;;
     esac
     if [ -z "$(ns_workspace "$ns")" ]; then
       echo "  $ns"

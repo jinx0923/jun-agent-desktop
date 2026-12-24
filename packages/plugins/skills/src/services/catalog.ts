@@ -128,7 +128,7 @@ export class SkillCatalogStore {
       'kubestack-kubectl': 'KubeStack 容器云运维',
       'libtv-skill': 'LibTV 生图生视频',
       'expense-invoices': '报销材料与打印清单',
-      'changqingyun-product-intro': '钧智产品介绍',
+      'junstack-product-intro': '钧智产品介绍',
     };
     for (const [name, title] of Object.entries(builtinTitles)) {
       if (installed.has(name) && (!rows.get(name)?.title || rows.get(name)?.title === name)) rows.set(name, { ...rows.get(name), title });

@@ -52,8 +52,8 @@ fi
 # 2) hosts：managed 块置顶；去掉 127.0.1.1 / fe80 对本机 hostname 的抢占
 tmp=$(mktemp)
 awk '
-  /^# BEGIN (KUBESTACK|KUBERCON) MANAGED$/ {skip=1; next}
-  /^# END (KUBESTACK|KUBERCON) MANAGED$/ {skip=0; next}
+  /^# BEGIN (KUBESTACK|KUBESTACK) MANAGED$/ {skip=1; next}
+  /^# END (KUBESTACK|KUBESTACK) MANAGED$/ {skip=0; next}
   !skip {print}
 ' /etc/hosts > "$tmp"
 grep -vE '^127\.0\.1\.1[[:space:]]|^fe80:' "$tmp" \

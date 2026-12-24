@@ -114,8 +114,8 @@ fi
 echo "镜像仓库: node1 可连接 ${REGISTRY_HOST}:${REGISTRY_PORT}"
 echo "注意: 多节点已有集群还须由用户确认其它节点具有同等 DNS/网络/证书信任。"
 
-if k get ns kubercon-system >/dev/null 2>&1; then
-  echo "错误: 已存在 kubercon-system；可能是已装或半装平台，禁止覆盖"
+if k get ns kubestack-system >/dev/null 2>&1; then
+  echo "错误: 已存在 kubestack-system；可能是已装或半装平台，禁止覆盖"
   exit 1
 fi
 if k get ns kubesphere-system >/dev/null 2>&1; then

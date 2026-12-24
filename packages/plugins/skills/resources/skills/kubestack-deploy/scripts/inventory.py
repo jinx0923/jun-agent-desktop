@@ -41,7 +41,7 @@ def require_string(obj: dict[str, Any], key: str, where: str) -> str:
 
 
 def validate(data: dict[str, Any]) -> dict[str, Any]:
-    if data.get("apiVersion") not in (INVENTORY_API_VERSION, "kubercon.io/v1alpha1"):
+    if data.get("apiVersion") not in (INVENTORY_API_VERSION, "kubestack.io/v1alpha1"):
         raise InventoryError(f"apiVersion 必须是 {INVENTORY_API_VERSION}")
     profile = require_string(data, "profile", "inventory")
     if profile not in PROFILES:
@@ -205,7 +205,7 @@ def validate(data: dict[str, Any]) -> dict[str, Any]:
         "apiAddress": api_address,
         "privateRegistry": private_registry,
         "registryCAPath": registry_ca,
-        "namespaceOverride": "kubercon",
+        "namespaceOverride": "kubestack",
     }
     if profile == "external-prod":
         normalized_cluster["storageClass"] = cluster["storageClass"].strip()
@@ -246,7 +246,7 @@ def render_config(data: dict[str, Any]) -> str:
         "apiVersion: kubekey.kubesphere.io/v1alpha2",
         "kind: Cluster",
         "metadata:",
-        "  name: kubercon",
+        "  name: kubestack",
         "spec:",
         "  hosts:",
     ]
@@ -313,7 +313,7 @@ def render_config(data: dict[str, Any]) -> str:
     lines.extend(
         [
             f"    privateRegistry: {json.dumps(cluster['privateRegistry'])}",
-            '    namespaceOverride: "kubercon"',
+            '    namespaceOverride: "kubestack"',
             "    registryMirrors: []",
             "    insecureRegistries: []",
             "    auths: {}",

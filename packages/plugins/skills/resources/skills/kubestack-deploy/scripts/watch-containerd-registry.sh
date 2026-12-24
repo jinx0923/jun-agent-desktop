@@ -8,7 +8,7 @@ SSH_USER="${KC_SSH_USER:-root}"
 SSH_KEY="${KC_SSH_KEY:-$HOME/.ssh/id_rsa}"
 SSH_PORT="${KC_SSH_PORT:-22}"
 REGISTRY_HOST="${KC_LOCAL_REGISTRY:-docker.kubestack.local}"
-PAUSE_IMAGE="${KC_PAUSE_IMAGE:-${REGISTRY_HOST}/kubercon/pause:3.9}"
+PAUSE_IMAGE="${KC_PAUSE_IMAGE:-${REGISTRY_HOST}/kubestack/pause:3.9}"
 CA_PEM="${KC_REGISTRY_CA:-/etc/ssl/registry/ssl/ca.pem}"
 INTERVAL="${KC_WATCH_INTERVAL:-5}"
 INVENTORY="${KC_INVENTORY_FILE:-}"
@@ -27,7 +27,7 @@ if [[ -n "$INVENTORY" ]]; then
   "$SCRIPT_DIR/inventory.py" --inventory "$INVENTORY" validate
   REGISTRY_HOST=$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["cluster"]["privateRegistry"])' "$INVENTORY")
   CA_PEM=$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["cluster"]["registryCAPath"])' "$INVENTORY")
-  PAUSE_IMAGE="${KC_PAUSE_IMAGE:-${REGISTRY_HOST}/kubercon/pause:3.9}"
+  PAUSE_IMAGE="${KC_PAUSE_IMAGE:-${REGISTRY_HOST}/kubestack/pause:3.9}"
   KC_INVENTORY_FILE="$INVENTORY" KC_SSH_KEY="$SSH_KEY" \
     "$SCRIPT_DIR/stop-containerd-watch.sh" >/dev/null ||
     die "无法清理多节点 stale watchdog"

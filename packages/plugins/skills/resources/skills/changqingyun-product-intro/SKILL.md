@@ -1,5 +1,5 @@
 ---
-name: changqingyun-product-intro
+name: junstack-product-intro
 description: >-
   在客户现场介绍钧智三款产品：JunStack AI 专有云、KubeStack 容器云、钧智工作台。
   按听众和时长组织电梯稿、单产品讲解、组合边界与禁说清单。用户提到产品介绍、售前、客户现场、方案讲解或这三款产品怎么选时使用。

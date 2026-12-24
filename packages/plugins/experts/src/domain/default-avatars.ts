@@ -5,12 +5,12 @@ import type { ExpertDefinition } from 'workdsh-contracts';
 
 /** File names under resources/avatars/, keyed by default expert id. */
 const DEFAULT_AVATAR_FILES = {
-  'changqingyun-container-advisor': 'kubestack-container.png',
+  'junstack-container-advisor': 'kubestack-container.png',
   'requirement-analysis-advisor': 'requirement.png',
   'document-review-advisor': 'document.png',
   'work-retrospective-advisor': 'retrospective.png',
   'expense-reimbursement-advisor': 'expense.png',
-  'changqingyun-product-advisor': 'product-intro.png',
+  'junstack-product-advisor': 'product-intro.png',
 } as const;
 
 const avatarsRoot = join(dirname(fileURLToPath(import.meta.url)), '../../resources/avatars');

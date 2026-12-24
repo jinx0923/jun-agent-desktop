@@ -1,5 +1,5 @@
 # 模式 C 使用：容器云安装器 CRD、命名空间、RBAC 与 Deployment。
-# 来源快照：kubercon-installer/deploy/kubercon-installer.yaml（v22.6.0）。
+# 来源快照：kubestack-installer/deploy/kubestack-installer.yaml（v22.6.0）。
 # apply 前必须核对镜像 tag、registry 与现场制品一致，并取得「确认 D8I」。
 # ClusterRole 权限很高；禁止用于非目标集群，禁止跳过 existing-k8s-preflight.sh。
 ---
@@ -33,18 +33,18 @@ spec:
 apiVersion: v1
 kind: Namespace
 metadata:
-  name: kubercon-system
+  name: kubestack-system
 ---
 apiVersion: v1
 kind: ServiceAccount
 metadata:
-  name: kubercon-installer
-  namespace: kubercon-system
+  name: kubestack-installer
+  namespace: kubestack-system
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRole
 metadata:
-  name: kubercon-installer
+  name: kubestack-installer
 rules:
 - apiGroups:
   - ""
@@ -90,37 +90,37 @@ rules:
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRoleBinding
 metadata:
-  name: kubercon-installer
+  name: kubestack-installer
 subjects:
 - kind: ServiceAccount
-  name: kubercon-installer
-  namespace: kubercon-system
+  name: kubestack-installer
+  namespace: kubestack-system
 roleRef:
   kind: ClusterRole
-  name: kubercon-installer
+  name: kubestack-installer
   apiGroup: rbac.authorization.k8s.io
 ---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: kubercon-installer
-  namespace: kubercon-system
+  name: kubestack-installer
+  namespace: kubestack-system
   labels:
-    app: kubercon-installer
+    app: kubestack-installer
 spec:
   replicas: 1
   selector:
     matchLabels:
-      app: kubercon-installer
+      app: kubestack-installer
   template:
     metadata:
       labels:
-        app: kubercon-installer
+        app: kubestack-installer
     spec:
-      serviceAccountName: kubercon-installer
+      serviceAccountName: kubestack-installer
       containers:
       - name: installer
-        image: docker.changqingyun.cn/kubercon/kubercon-installer:v22.6.0
+        image: docker.junstack.cn/kubestack/kubestack-installer:v22.6.0
         imagePullPolicy: Always
         resources:
           limits:

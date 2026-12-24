@@ -6,12 +6,12 @@
 #   ./kubestack-container-component.sh <组件名>      查看单个组件详情、事件与错误日志
 #   ./kubestack-container-component.sh --scan       扫描所有组件近 10 分钟的错误日志
 #
-# 组件名一律从集群探测。钧智历史版本中 ks-* 与 kubercon-* 命名可能并存，
+# 组件名一律从集群探测。钧智历史版本中 ks-* 与 kubestack-* 命名可能并存，
 # 本脚本不做任何前缀假设。
 
 set -uo pipefail
 
-SYS_NS="${KUBESTACK_SYSTEM_NS:-${KUBERCON_SYSTEM_NS:-kubercon-system}}"
+SYS_NS="${KUBESTACK_SYSTEM_NS:-${KUBESTACK_SYSTEM_NS:-kubestack-system}}"
 ARG="${1:-}"
 
 section() {
@@ -34,7 +34,7 @@ fi
 if ! kubectl get ns "$SYS_NS" >/dev/null 2>&1; then
   echo "错误: 命名空间 $SYS_NS 不存在。"
   echo "疑似平台命名空间："
-  kubectl get ns -o name 2>/dev/null | sed 's|namespace/||' | grep -iE 'kubercon|kubesphere' || echo "  （无）"
+  kubectl get ns -o name 2>/dev/null | sed 's|namespace/||' | grep -iE 'kubestack|kubesphere' || echo "  （无）"
   echo "用 KUBESTACK_SYSTEM_NS=<实际名> 重新运行。"
   exit 1
 fi
@@ -115,7 +115,7 @@ COMP="$ARG"
 if ! kubectl -n "$SYS_NS" get deploy "$COMP" >/dev/null 2>&1; then
   echo "错误: 在 $SYS_NS 中找不到组件 $COMP"
   echo
-  echo "实际存在的组件（注意 ks-* 与 kubercon-* 可能并存）："
+  echo "实际存在的组件（注意 ks-* 与 kubestack-* 可能并存）："
   list_components | sed 's/^/  /'
   exit 1
 fi

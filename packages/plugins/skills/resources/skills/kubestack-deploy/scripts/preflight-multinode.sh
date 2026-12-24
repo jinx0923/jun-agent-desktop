@@ -198,7 +198,7 @@ EOS
       [[ "$code" == 200 || "$code" == 401 ]] ||
         { echo "BAD $name 无法通过 TLS 访问 registry (code=${code:-000})"; FAIL=1; }
       if [[ "$PHASE" == post-registry && "$PROFILE" != external-prod ]]; then
-        for image in "$registry/kubercon/pause:3.9" "$registry/kubercon/alpine:3.14"; do
+        for image in "$registry/kubestack/pause:3.9" "$registry/kubestack/alpine:3.14"; do
           remote "$address" "crictl --runtime-endpoint unix:///run/containerd/containerd.sock pull $(printf '%q' "$image") >/dev/null" ||
             { echo "BAD $name 无法通过 CRI 拉取 $image"; FAIL=1; }
         done

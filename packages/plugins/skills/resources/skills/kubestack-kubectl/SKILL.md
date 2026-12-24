@@ -1,6 +1,6 @@
 ---
 name: kubestack-kubectl
-description: 通过 kubectl 与 kc 运维 KubeStack 容器云平台（基于 KubeSphere 商业发行版）。查询平台组件、启停可插拔组件、排查 Pod 与流水线故障、盘点多租户资源（企业空间/项目/DevOps 项目）、核对监控日志栈、处理 License 授权与验签失败、排查 DeepFlow 链路追踪、核对 etcd 备份与容灾能力。当用户提到 KubeStack 容器云、kubercon-system、kc 命令、企业空间、ClusterConfiguration、授权文件、链路追踪、etcd 备份，或在钧智集群上做容器云运维时使用。Operate the KubeStack container cloud platform via kubectl and kc.
+description: 通过 kubectl 与 kc 运维 KubeStack 容器云平台（基于 KubeSphere 商业发行版）。查询平台组件、启停可插拔组件、排查 Pod 与流水线故障、盘点多租户资源（企业空间/项目/DevOps 项目）、核对监控日志栈、处理 License 授权与验签失败、排查 DeepFlow 链路追踪、核对 etcd 备份与容灾能力。当用户提到 KubeStack 容器云、kubestack-system、kc 命令、企业空间、ClusterConfiguration、授权文件、链路追踪、etcd 备份，或在钧智集群上做容器云运维时使用。Operate the KubeStack container cloud platform via kubectl and kc.
 license: 内部使用
 metadata:
   author: 钧智交付与运维
@@ -15,10 +15,10 @@ metadata:
 
 ## 三条硬性纪律（先读，违反会误判或误操作）
 
-**1. 组件名是** `kubercon-`***，不是上游的** `ks-`***。** 上游 KubeSphere 的 `ks-apiserver` / `ks-console` / `ks-controller-manager` 在钧智里分别叫 `kubercon-apiserver` / `kubercon-ui` / `kubercon-controller-manager`（注意 console 改名为 ui，不是简单换前缀）。部分内部文档仍沿用 `ks-`* 写法，那是上游习惯名，照抄会查不到资源。仍然建议先取真实清单再操作：
+**1. 组件名是** `kubestack-`***，不是上游的** `ks-`***。** 上游 KubeSphere 的 `ks-apiserver` / `ks-console` / `ks-controller-manager` 在钧智里分别叫 `kubestack-apiserver` / `kubestack-ui` / `kubestack-controller-manager`（注意 console 改名为 ui，不是简单换前缀）。部分内部文档仍沿用 `ks-`* 写法，那是上游习惯名，照抄会查不到资源。仍然建议先取真实清单再操作：
 
 ```bash
-kubectl -n kubercon-system get deploy -o name
+kubectl -n kubestack-system get deploy -o name
 # 或（kc 可用时）
 kc component list
 ```
@@ -33,41 +33,41 @@ kc component list
 
 ```bash
 # 1. 是否存在钧智命名空间与安装器
-kubectl get ns | grep -E 'kubercon|kubesphere'
-kubectl -n kubercon-system get deploy kubercon-installer
+kubectl get ns | grep -E 'kubestack|kubesphere'
+kubectl -n kubestack-system get deploy kubestack-installer
 
 # 2. 平台版本（ClusterConfiguration 的 label 与 tag 字段）
-kubectl -n kubercon-system get cc kubercon-installer \
+kubectl -n kubestack-system get cc kubestack-installer \
   -o jsonpath='{.metadata.labels.version}{"\n"}'
-kubectl -n kubercon-system get cc kubercon-installer \
-  -o jsonpath='{.spec.kubercon_tag}{"\n"}'
+kubectl -n kubestack-system get cc kubestack-installer \
+  -o jsonpath='{.spec.kubestack_tag}{"\n"}'
 
 # 3. Kubernetes 版本与节点
 kubectl version --short 2>/dev/null || kubectl version
 kubectl get nodes -o wide
 
 # 4. 平台配置（含 jwtSecret 等，注意脱敏）
-kubectl -n kubercon-system get cm kubercon-config -o yaml
+kubectl -n kubestack-system get cm kubestack-config -o yaml
 ```
 
 `cc` 是 `clusterconfigurations.installer.kubercloud.com` 的内置简称。若 `kubectl get cc` 报 `NotFound`，说明该集群不是钧智安装器部署的。
 
-**版本要读两个字段，且它们可能不一致。** 实测环境里 `metadata.labels.version` 是 `v22.4.0`，而 `spec.kubercon_tag` 是 `v22.5.0`——前者是安装时写入的标记，后者是当前实际拉取的镜像 tag。判断跑的是哪个版本**以** `kubercon_tag` **和 Pod 实际镜像为准**：
+**版本要读两个字段，且它们可能不一致。** 实测环境里 `metadata.labels.version` 是 `v22.4.0`，而 `spec.kubestack_tag` 是 `v22.5.0`——前者是安装时写入的标记，后者是当前实际拉取的镜像 tag。判断跑的是哪个版本**以** `kubestack_tag` **和 Pod 实际镜像为准**：
 
 ```bash
-kubectl -n kubercon-system get deploy -o jsonpath='{range .items[*]}{.metadata.name}{"\t"}{.spec.template.spec.containers[0].image}{"\n"}{end}'
+kubectl -n kubestack-system get deploy -o jsonpath='{range .items[*]}{.metadata.name}{"\t"}{.spec.template.spec.containers[0].image}{"\n"}{end}'
 ```
 
-镜像 tag 为 `dev` 是常见情况（测试环境或滚动补丁），此时版本只能靠 `kubercon_tag` 与交付记录确认。
+镜像 tag 为 `dev` 是常见情况（测试环境或滚动补丁），此时版本只能靠 `kubestack_tag` 与交付记录确认。
 
 **判断是否 v22.6.0 及以后**，看这几个特征比看版本号可靠（现场版本号经常对不上）：
 
 ```bash
 # 1. cc 里有没有 deepflow 开关（v22.6.0 新增）
-kubectl -n kubercon-system get cc kubercon-installer -o jsonpath='{.spec.deepflow.enabled}{"\n"}'
+kubectl -n kubestack-system get cc kubestack-installer -o jsonpath='{.spec.deepflow.enabled}{"\n"}'
 
-# 2. 第三方镜像仓库前缀（v22.6.0 从 .../mirror/ 改为 .../kubercon/）
-kubectl -n kubercon-system get cc kubercon-installer -o jsonpath='{.spec.hub_registry}{"\n"}'
+# 2. 第三方镜像仓库前缀（v22.6.0 从 .../mirror/ 改为 .../kubestack/）
+kubectl -n kubestack-system get cc kubestack-installer -o jsonpath='{.spec.hub_registry}{"\n"}'
 
 # 3. 本地存储供给者用的是哪套实现（v22.6.0 安装器改用 openebs）
 kubectl get sc local-path -o jsonpath='{.provisioner}{"\n"}'
@@ -79,17 +79,17 @@ kubectl get sc local-path -o jsonpath='{.provisioner}{"\n"}'
 
 ## 命名空间地图
 
-钧智把上游的 `kubesphere-*` 系列命名空间改成了 `kubercon-*`：
+钧智把上游的 `kubesphere-*` 系列命名空间改成了 `kubestack-*`：
 
 
 | 命名空间                            | 关键工作负载                                                                                                                                                                 | 说明                                                                                                     |
 | ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| `kubercon-system`               | `kubercon-apiserver`、`kubercon-controller-manager`、`kubercon-ui`、`kubercon-installer`、`redis`、`minio`、`openldap`(STS)、`deepflow-trace-bff`                             | 平台控制面与安装器。BFF 是链路追踪查询层，现场部署与 v22.6.0 安装器部署都会有                                                          |
-| `kubercon-monitoring-system`    | `prometheus-k8s`(STS)、`alertmanager-main`(STS)、`thanos-ruler-*`(STS)、`prometheus-operator`、`kube-state-metrics`、`notification-manager-deployment`、`node-exporter`(DS)  | 监控告警与通知。**Grafana 不一定装在这里**                                                                            |
-| `kubercon-logging-system`       | `opensearch-cluster-master`(STS)、`opensearch-cluster-data`(STS)、`fluent-operator`、`kube-auditing-operator`、`kube-auditing-webhook-deploy`、`logsidecar-injector-deploy` | 日志、事件、审计。新版是 OpenSearch，不是 ES                                                                          |
-| `kubercon-devops-system`        | `kubercon-jenkins`、`devops-apiserver`、`devops-controller`、`s2ioperator`(STS)                                                                                           | DevOps。**未启用 devops 时该命名空间可能只有业务/demo 负载**                                                             |
-| `kubercon-controls-system`      | `default-http-backend`、`kubectl-admin`、网关类负载                                                                                                                           | 平台控制类负载。Ingress Controller 是否在此依部署方式而定                                                                 |
-| `kubercon-monitoring-federated` | 联邦监控相关                                                                                                                                                                 | 安装器固定创建                                                                                                |
+| `kubestack-system`               | `kubestack-apiserver`、`kubestack-controller-manager`、`kubestack-ui`、`kubestack-installer`、`redis`、`minio`、`openldap`(STS)、`deepflow-trace-bff`                             | 平台控制面与安装器。BFF 是链路追踪查询层，现场部署与 v22.6.0 安装器部署都会有                                                          |
+| `kubestack-monitoring-system`    | `prometheus-k8s`(STS)、`alertmanager-main`(STS)、`thanos-ruler-*`(STS)、`prometheus-operator`、`kube-state-metrics`、`notification-manager-deployment`、`node-exporter`(DS)  | 监控告警与通知。**Grafana 不一定装在这里**                                                                            |
+| `kubestack-logging-system`       | `opensearch-cluster-master`(STS)、`opensearch-cluster-data`(STS)、`fluent-operator`、`kube-auditing-operator`、`kube-auditing-webhook-deploy`、`logsidecar-injector-deploy` | 日志、事件、审计。新版是 OpenSearch，不是 ES                                                                          |
+| `kubestack-devops-system`        | `kubestack-jenkins`、`devops-apiserver`、`devops-controller`、`s2ioperator`(STS)                                                                                           | DevOps。**未启用 devops 时该命名空间可能只有业务/demo 负载**                                                             |
+| `kubestack-controls-system`      | `default-http-backend`、`kubectl-admin`、网关类负载                                                                                                                           | 平台控制类负载。Ingress Controller 是否在此依部署方式而定                                                                 |
+| `kubestack-monitoring-federated` | 联邦监控相关                                                                                                                                                                 | 安装器固定创建                                                                                                |
 | `kube-federation-system`        | `kubefed-controller-manager`、`kubefed-admission-webhook`                                                                                                               | 多集群（`clusterRole=host` 时）                                                                              |
 | `istio-system`                  | Istio 组件                                                                                                                                                               | 启用 servicemesh 后                                                                                       |
 | `gatekeeper-system`             | Gatekeeper                                                                                                                                                             | 启用 gatekeeper 后                                                                                        |
@@ -99,7 +99,7 @@ kubectl get sc local-path -o jsonpath='{.provisioner}{"\n"}'
 | `openebs`                       | `openebs-localpv-provisioner`                                                                                                                                          | 本地路径存储供给者（v22.6.0 安装器方案）。旧版本与现场部署常见的是 `kube-system` 里的 `local-path-provisioner`，两者提供同名 SC `local-path` |
 
 
-不要照抄本表，用 `kubectl get ns` 核实。实测发现的差异：`openpitrix-system` 与 `kubercon-alerting-system` **可能不存在**（即使 `openpitrix.store.enabled=true`、`alerting.enabled=true`），前者应用商店组件位置随版本变化，后者只在部分任务流程中出现。
+不要照抄本表，用 `kubectl get ns` 核实。实测发现的差异：`openpitrix-system` 与 `kubestack-alerting-system` **可能不存在**（即使 `openpitrix.store.enabled=true`、`alerting.enabled=true`），前者应用商店组件位置随版本变化，后者只在部分任务流程中出现。
 
 ## 平台专有 CRD
 
@@ -133,13 +133,13 @@ kubectl get sc local-path -o jsonpath='{.provisioner}{"\n"}'
 
 平台共有 17 个 `*.kubercloud.com` group，完整清单用 `kubectl api-resources | grep kubercloud.com` 取。
 
-**有些 group 只有 HTTP 接口，没有 CRD，**`kubectl` **查不到。** 它们由 `kubercon-apiserver` 以 kapis 形式提供，用 `kubectl get` 一定报 `NotFound`，别据此判断功能没装：
+**有些 group 只有 HTTP 接口，没有 CRD，**`kubectl` **查不到。** 它们由 `kubestack-apiserver` 以 kapis 形式提供，用 `kubectl get` 一定报 `NotFound`，别据此判断功能没装：
 
 
 | Group                              | 用途                                 | 怎么查                                         |
 | ---------------------------------- | ---------------------------------- | ------------------------------------------- |
-| `license.kubercloud.com/v1alpha1`  | 授权状态、上传、生成申请文件                     | 见下方 License 章节，或看 `kubercon-license` Secret |
-| `branding.kubercloud.com/v1alpha1` | 平台品牌定制（Logo、favicon、名称），v22.6.0 新增 | 控制台设置页，或 `kubercon-apiserver` 接口            |
+| `license.kubercloud.com/v1alpha1`  | 授权状态、上传、生成申请文件                     | 见下方 License 章节，或看 `kubestack-license` Secret |
+| `branding.kubercloud.com/v1alpha1` | 平台品牌定制（Logo、favicon、名称），v22.6.0 新增 | 控制台设置页，或 `kubestack-apiserver` 接口            |
 
 
 另有一处仓库内不一致值得知道：`ks/kubectl-plugin/install/installer/cluster-configuration.yaml` 里写的是 `installer.kubercloud.io`（`.io` 结尾），而正式 CRD 与集群实际都是 `installer.kubercloud.com`。以 `.com` 为准。
@@ -169,13 +169,13 @@ kubectl -n <项目名> get resourcequota,limitrange
 
 ## 组件启停：改 ClusterConfiguration
 
-可插拔组件不是用 `kubectl scale` 开关的，而是改 `ClusterConfiguration` 的 `spec.<组件>.enabled`，由 `kubercon-installer` 调谐生效。
+可插拔组件不是用 `kubectl scale` 开关的，而是改 `ClusterConfiguration` 的 `spec.<组件>.enabled`，由 `kubestack-installer` 调谐生效。
 
-**installer hook 是周期性全量调谐，不是只在变更时触发**（约 80 分钟一轮，每轮 idempotent 重放完整安装 playbook）。这意味着：cc 的任何一次变更都会启动一轮完整安装流程；且**绝不能 `kubectl apply` 一份旧格式的 cc 文件**——`spec.kubercon_tag` 决定全平台组件镜像版本，apply 旧 cc（升级前的备份、旧仓库模板、其他环境的定制文件）等于把整平台按旧版本重装（2026-09-09 有环境因 apply 旧备份导致整平台回退的实证）。版本变更与组件开关一律用 patch 单字段实现；需要对照旧文件时先 `kubectl diff -f <旧文件>` 逐条确认差异，不要直接 apply。
+**installer hook 是周期性全量调谐，不是只在变更时触发**（约 80 分钟一轮，每轮 idempotent 重放完整安装 playbook）。这意味着：cc 的任何一次变更都会启动一轮完整安装流程；且**绝不能 `kubectl apply` 一份旧格式的 cc 文件**——`spec.kubestack_tag` 决定全平台组件镜像版本，apply 旧 cc（升级前的备份、旧仓库模板、其他环境的定制文件）等于把整平台按旧版本重装（2026-09-09 有环境因 apply 旧备份导致整平台回退的实证）。版本变更与组件开关一律用 patch 单字段实现；需要对照旧文件时先 `kubectl diff -f <旧文件>` 逐条确认差异，不要直接 apply。
 
 ```bash
 # 查看当前所有组件开关
-kubectl -n kubercon-system get cc kubercon-installer -o yaml | grep -A1 -E '^  [a-z_]+:$' | grep -B1 enabled
+kubectl -n kubestack-system get cc kubestack-installer -o yaml | grep -A1 -E '^  [a-z_]+:$' | grep -B1 enabled
 
 # 可用开关：alerting / auditing / devops / events / logging / metrics_server /
 #           monitoring / openpitrix.store / servicemesh / network.networkpolicy /
@@ -186,15 +186,15 @@ kubectl -n kubercon-system get cc kubercon-installer -o yaml | grep -A1 -E '^  [
 
 ```bash
 # 先演练
-kubectl -n kubercon-system patch cc kubercon-installer --type=merge \
+kubectl -n kubestack-system patch cc kubestack-installer --type=merge \
   -p '{"spec":{"auditing":{"enabled":true}}}' --dry-run=server
 
 # 确认后执行
-kubectl -n kubercon-system patch cc kubercon-installer --type=merge \
+kubectl -n kubestack-system patch cc kubestack-installer --type=merge \
   -p '{"spec":{"auditing":{"enabled":true}}}'
 
 # 跟踪调谐进度（安装器 Job 日志）
-kubectl -n kubercon-system logs -l app=kubercon-installer -f --tail=100
+kubectl -n kubestack-system logs -l app=kubestack-installer -f --tail=100
 ```
 
 开启重组件（devops、logging、monitoring、deepflow）会拉起大量 Pod 并申请 PVC，**先确认 StorageClass 与节点余量**。这属于变更窗口内的操作。其中 `deepflow` 的 ClickHouse 默认申请 200Gi，单节点或小规格环境开启前务必先看磁盘。
@@ -243,11 +243,11 @@ kc tool                           # 安装 kk、ke 等家族工具
 kc install kind|kk|installer|k3d  # 装平台（测试用；installer 是装到已有集群）
 ```
 
-`kc com` 接受**简称**并自动映射到真实工作负载，省去记全名：`apiserver` → `kubercon-apiserver`、`controller`/`controller-manager` → `kubercon-controller-manager`、`console` → `kubercon-ui`、`installer` → `kubercon-installer`、`jenkins` → `kubercon-jenkins`（在 `kubercon-devops-system`）。
+`kc com` 接受**简称**并自动映射到真实工作负载，省去记全名：`apiserver` → `kubestack-apiserver`、`controller`/`controller-manager` → `kubestack-controller-manager`、`console` → `kubestack-ui`、`installer` → `kubestack-installer`、`jenkins` → `kubestack-jenkins`（在 `kubestack-devops-system`）。
 
-`kc com enable` 支持的组件：`devops`、`alerting`、`auditing`、`events`、`logging`、`metrics_server`、`networkpolicy`、`notification`、`openpitrix`、`servicemesh`。它实际就是 patch `kubercon-system/kubercon-installer` 这个 `cc`。
+`kc com enable` 支持的组件：`devops`、`alerting`、`auditing`、`events`、`logging`、`metrics_server`、`networkpolicy`、`notification`、`openpitrix`、`servicemesh`。它实际就是 patch `kubestack-system/kubestack-installer` 这个 `cc`。
 
-还有一批内置 kubectl 快捷别名，如 `kc pod`（等价于 `-n kubercon-system get pod -w`）、`kc api-log`、`kc console-log`、`kc install-log`、`kc j-log`、`kc devops-enable`。
+还有一批内置 kubectl 快捷别名，如 `kc pod`（等价于 `-n kubestack-system get pod -w`）、`kc api-log`、`kc console-log`、`kc install-log`、`kc j-log`、`kc devops-enable`。
 
 `kc com watch` 的镜像热更新**不会写回 ClusterConfiguration**，下次安装器调谐会被覆盖。验证通过后必须把镜像版本同步写回 `cc` 对应组件的 image 字段。
 
@@ -293,21 +293,21 @@ for c in json.load(sys.stdin)['items']:
 
 | Webhook | 后端服务 | 挂掉后什么写不了 |
 | --- | --- | --- |
-| `users.iam.kubercloud.com`、`cluster.kubercloud.com`、`network.kubercloud.com` | `kubercon-system/kubercon-controller-manager` | **用户、集群、网络策略全部无法创建或更新**——平台核心功能瘫痪 |
-| `validating-webhook-configuration`、`mutating-webhook-configuration` | `kubercon-devops-system/webhook-server-service` | DevOps 项目与流水线相关资源 |
-| `kubercon-events-admission-validate` / `-mutate` | `kubercon-logging-system/kubercon-events-admission` | 事件规则 |
-| `logsidecar-injector-admission-mutate` | `kubercon-logging-system/logsidecar-injector-admission` | **仅**带 `logging.kubercloud.com/logsidecar-injection=enabled` 标签的命名空间内**建 Pod**（有 `namespaceSelector` 兜底，未开启日志侧车的项目不受影响） |
+| `users.iam.kubercloud.com`、`cluster.kubercloud.com`、`network.kubercloud.com` | `kubestack-system/kubestack-controller-manager` | **用户、集群、网络策略全部无法创建或更新**——平台核心功能瘫痪 |
+| `validating-webhook-configuration`、`mutating-webhook-configuration` | `kubestack-devops-system/webhook-server-service` | DevOps 项目与流水线相关资源 |
+| `kubestack-events-admission-validate` / `-mutate` | `kubestack-logging-system/kubestack-events-admission` | 事件规则 |
+| `logsidecar-injector-admission-mutate` | `kubestack-logging-system/logsidecar-injector-admission` | **仅**带 `logging.kubercloud.com/logsidecar-injection=enabled` 标签的命名空间内**建 Pod**（有 `namespaceSelector` 兜底，未开启日志侧车的项目不受影响） |
 | `rulegroups.alerting.kubercloud.com` | 告警组件 | 告警规则 |
 | `gatekeeper-*`、`istio-*`、`cert-manager-webhook`、`jaeger-operator-*`、`notification-manager-*` | 各自组件 | 对应功能域 |
 
-**注意 `kubercon-controller-manager` 是三个核心 Webhook 的共同后端**，它单点故障的影响远超「控制器不干活」——会直接让平台写操作报 Forbidden。之前现场遇到的 `users.iam.kubercloud.com is forbidden: license signature verification failed` 就是这条链路：请求到了 Webhook，Webhook 里的 License 校验拒绝了它。
+**注意 `kubestack-controller-manager` 是三个核心 Webhook 的共同后端**，它单点故障的影响远超「控制器不干活」——会直接让平台写操作报 Forbidden。之前现场遇到的 `users.iam.kubercloud.com is forbidden: license signature verification failed` 就是这条链路：请求到了 Webhook，Webhook 里的 License 校验拒绝了它。
 
 定位后端是否健康：
 
 ```bash
-kubectl -n kubercon-system get deploy,pod -l app=kubercon-controller-manager
-kubectl -n kubercon-system get endpoints kubercon-controller-manager
-kubectl -n kubercon-system logs deploy/kubercon-controller-manager --tail=100
+kubectl -n kubestack-system get deploy,pod -l app=kubestack-controller-manager
+kubectl -n kubestack-system get endpoints kubestack-controller-manager
+kubectl -n kubestack-system logs deploy/kubestack-controller-manager --tail=100
 ```
 
 **判断「写操作是否真的被阻塞」用 server 端演练，不要靠间接信号推断：**
@@ -323,16 +323,16 @@ kubectl -n default create configmap wh-probe --from-literal=k=v --dry-run=server
 按「前端 → API 网关 → K8s API → Ingress」顺序定位：
 
 ```bash
-kubectl -n kubercon-system get pod -l app=kubercon-ui          # 前端（上游 ks-console）
-kubectl -n kubercon-system get pod -l app=kubercon-apiserver   # API 网关
-kubectl -n kubercon-system logs deploy/kubercon-apiserver --tail=100
+kubectl -n kubestack-system get pod -l app=kubestack-ui          # 前端（上游 ks-console）
+kubectl -n kubestack-system get pod -l app=kubestack-apiserver   # API 网关
+kubectl -n kubestack-system logs deploy/kubestack-apiserver --tail=100
 curl -k https://<VIP>:6443/livez?verbose
 
 # Ingress Controller 位置依部署方式而定，先定位再看日志
 kubectl get pod -A | grep -i ingress
 ```
 
-实测的 selector 是 `app=kubercon-apiserver,tier=backend` 与 `app=kubercon-ui,tier=frontend`，只用 `app=` 部分即可匹配。查不到就退回 `kubectl -n kubercon-system get pod` 全量看。
+实测的 selector 是 `app=kubestack-apiserver,tier=backend` 与 `app=kubestack-ui,tier=frontend`，只用 `app=` 部分即可匹配。查不到就退回 `kubectl -n kubestack-system get pod` 全量看。
 
 ### 工作负载一直 Pending
 
@@ -369,33 +369,33 @@ journalctl -u kube-controller-manager -n 200
 **Jenkins 的名字有三种，且是 Deployment 不是 StatefulSet，必须先探测。** 不要硬编码：
 
 ```bash
-kubectl -n kubercon-devops-system get deploy,sts     # 第一步永远是这个
+kubectl -n kubestack-devops-system get deploy,sts     # 第一步永远是这个
 ```
 
 代码库里三种命名并存，对应不同部署路径：
 
 | 名称 | 出处 | 类型 |
 | --- | --- | --- |
-| `devops-jenkins` | `devops/kubercon-devops`、`kubesphere/kubercon-upgrade` 模块 | Deployment（**v22.5.0 实测集群即此**，同命名空间还有 `devops-apiserver`、`devops-controller`、`s2ioperator`） |
-| `kubercon-jenkins` | `kubercon-installer/roles/kubercon-devops`、`kc` 内置快捷方式 | Deployment |
+| `devops-jenkins` | `devops/kubestack-devops`、`kubesphere/kubestack-upgrade` 模块 | Deployment（**v22.5.0 实测集群即此**，同命名空间还有 `devops-apiserver`、`devops-controller`、`s2ioperator`） |
+| `kubestack-jenkins` | `kubestack-installer/roles/kubestack-devops`、`kc` 内置快捷方式 | Deployment |
 | `ks-jenkins` | 上游 KubeSphere 遗留 | Deployment |
 
 探测到实际名字后再取日志（把 `<jenkins>` 换成实际名）：
 
 ```bash
-kubectl -n kubercon-devops-system describe deploy <jenkins>
-kubectl -n kubercon-devops-system logs deploy/<jenkins> --tail=200
+kubectl -n kubestack-devops-system describe deploy <jenkins>
+kubectl -n kubestack-devops-system logs deploy/<jenkins> --tail=200
 kubectl get pod -A -l jenkins/label --field-selector=status.phase=Pending -o wide
 ```
 
 Jenkins ≥ 2.480 必须跑在 JDK 21 上，日志里 `java -version` 不对就是环境问题。
 
-**`kc` 的 Jenkins 快捷方式硬编码了名字，不一定能用。** `ks/default.go` 里 `j-on` / `j-off` / `j-log` 三条都写死 `deploy/kubercon-jenkins`：
+**`kc` 的 Jenkins 快捷方式硬编码了名字，不一定能用。** `ks/default.go` 里 `j-on` / `j-off` / `j-log` 三条都写死 `deploy/kubestack-jenkins`：
 
 ```
-j-on   →  -n kubercon-devops-system scale deploy/kubercon-jenkins --replicas=1
-j-off  →  -n kubercon-devops-system scale deploy/kubercon-jenkins --replicas=0
-j-log  →  -n kubercon-devops-system logs deploy/kubercon-jenkins --tail=50 -f
+j-on   →  -n kubestack-devops-system scale deploy/kubestack-jenkins --replicas=1
+j-off  →  -n kubestack-devops-system scale deploy/kubestack-jenkins --replicas=0
+j-log  →  -n kubestack-devops-system logs deploy/kubestack-jenkins --tail=50 -f
 ```
 
 在 Jenkins 实际叫 `devops-jenkins` 的集群上这三条会报 NotFound（v22.5.0 实测环境就是这种情况）。报错不代表 Jenkins 没装，退回上面探测出的真实名字用 `kubectl` 操作即可。
@@ -404,21 +404,21 @@ j-log  →  -n kubercon-devops-system logs deploy/kubercon-jenkins --tail=50 -f
 
 ```bash
 # 监控
-kubectl -n kubercon-monitoring-system get sts prometheus-k8s
-kubectl -n kubercon-monitoring-system describe pod prometheus-k8s-0 | grep -A5 Events
-kubectl -n kubercon-monitoring-system logs prometheus-k8s-0 -c prometheus --tail=100 | grep -i corrupt
+kubectl -n kubestack-monitoring-system get sts prometheus-k8s
+kubectl -n kubestack-monitoring-system describe pod prometheus-k8s-0 | grep -A5 Events
+kubectl -n kubestack-monitoring-system logs prometheus-k8s-0 -c prometheus --tail=100 | grep -i corrupt
 
 # 日志（新版后端是 OpenSearch，不是 Elasticsearch）
-kubectl -n kubercon-logging-system get pod
-kubectl -n kubercon-logging-system get sts opensearch-cluster-master opensearch-cluster-data
-kubectl -n kubercon-logging-system logs sts/opensearch-cluster-master --tail=100
-kubectl -n kubercon-logging-system get deploy fluent-operator
+kubectl -n kubestack-logging-system get pod
+kubectl -n kubestack-logging-system get sts opensearch-cluster-master opensearch-cluster-data
+kubectl -n kubestack-logging-system logs sts/opensearch-cluster-master --tail=100
+kubectl -n kubestack-logging-system get deploy fluent-operator
 ```
 
 日志后端在 `cc` 里由 `spec.common.opensearch.enabled` 与 `spec.common.es.enabled` 决定，较新版本默认 OpenSearch。索引名格式为 `kc-<前缀>-logging`。查之前先确认用的是哪个后端：
 
 ```bash
-kubectl -n kubercon-system get cc kubercon-installer \
+kubectl -n kubestack-system get cc kubestack-installer \
   -o jsonpath='{.spec.common.opensearch.enabled}{" / "}{.spec.common.es.enabled}{"\n"}'
 ```
 
@@ -431,7 +431,7 @@ kubectl -n kubercon-system get cc kubercon-installer \
 
 | 状态                           | 排查方向                                                                              |
 | ---------------------------- | --------------------------------------------------------------------------------- |
-| `ImagePullBackOff`           | 镜像地址、`imagePullSecrets`、私有仓库（钧智默认 `docker.changqingyun.cn`，离线环境应替换为客户 Harbor）连通性 |
+| `ImagePullBackOff`           | 镜像地址、`imagePullSecrets`、私有仓库（钧智默认 `docker.junstack.cn`，离线环境应替换为客户 Harbor）连通性 |
 | `CrashLoopBackOff`           | `kubectl logs --previous` 看崩溃前输出；**同时必须查 `lastState.terminated.reason` 区分 OOMKilled 与应用自身退出**，两者处置完全不同 |
 | `Pending`                    | 项目配额、节点选择器、污点容忍、PVC 是否绑定                                                          |
 | `CreateContainerConfigError` | 引用的 ConfigMap / Secret 不存在                                                        |
@@ -473,7 +473,7 @@ kubectl get ns <项目名> -o jsonpath='{.spec.finalizers}{"\n"}{.status.conditi
 kubectl get <资源类型> <名称> -n <项目> -o jsonpath='{.metadata.finalizers}{"\n"}'
 ```
 
-**先修控制器，不要直接摘 finalizer。** 平台 finalizer 多由 `kubercon-controller-manager` 处理，它不健康时删除请求会一直挂着——恢复控制器后往往会自动清理完成。强行 patch 掉 finalizer 会留下孤儿资源（企业空间已删但项目、RoleBinding、配额残留），后续重建同名对象时冲突，属高危操作，需变更单。
+**先修控制器，不要直接摘 finalizer。** 平台 finalizer 多由 `kubestack-controller-manager` 处理，它不健康时删除请求会一直挂着——恢复控制器后往往会自动清理完成。强行 patch 掉 finalizer 会留下孤儿资源（企业空间已删但项目、RoleBinding、配额残留），后续重建同名对象时冲突，属高危操作，需变更单。
 
 **DNS 与 Service 连通性。** 应用报「连不上某服务」时按这个顺序排，不要一上来就怀疑 NetworkPolicy：
 
@@ -632,18 +632,18 @@ v22.6.0 把 DeepFlow 收进了安装器，`cc` 里 `spec.deepflow.enabled` **默
 | ----------------- | ----------------------------------------------------------------------------------- | --------------------------------- |
 | `deepflow`        | `deepflow-server`、`deepflow-app`、`deepflow-agent`(DS)、ClickHouse(STS)、MySQL、Grafana | 采集与存储，helm umbrella chart 一次装出来   |
 | `open-telemetry`  | `otel-agent`(DS)                                                                    | OTel 接入，收 4317/4318 后转发给 DeepFlow |
-| `kubercon-system` | `deepflow-trace-bff`                                                                | 平台侧查询聚合层，控制台链路追踪页面走它              |
+| `kubestack-system` | `deepflow-trace-bff`                                                                | 平台侧查询聚合层，控制台链路追踪页面走它              |
 
 
 ```bash
 # 是否启用
-kubectl -n kubercon-system get cc kubercon-installer \
+kubectl -n kubestack-system get cc kubestack-installer \
   -o jsonpath='{.spec.deepflow.enabled}{"\n"}'
 
 # 三处一起看
 kubectl -n deepflow get pod -o wide
 kubectl -n open-telemetry get ds,pod
-kubectl -n kubercon-system get deploy deepflow-trace-bff
+kubectl -n kubestack-system get deploy deepflow-trace-bff
 
 # ClickHouse 是最容易出问题的一环（默认 200Gi）
 kubectl -n deepflow get pvc
@@ -663,7 +663,7 @@ kubectl -n deepflow logs sts/deepflow-clickhouse --tail=100
 单节点 POC 若资源紧张，关掉它比硬扛更稳妥（属于变更操作，需确认）：
 
 ```bash
-kubectl -n kubercon-system patch cc kubercon-installer --type=merge \
+kubectl -n kubestack-system patch cc kubestack-installer --type=merge \
   -p '{"spec":{"deepflow":{"enabled":false}}}' --dry-run=server
 ```
 
@@ -859,11 +859,11 @@ kubectl get --raw='/readyz?verbose' | grep -i etcd
 ### etcd 监控默认关闭，但规则是齐的
 
 ```bash
-kubectl -n kubercon-system get cc kubercon-installer -o jsonpath='{.spec.etcd}{"\n"}'
+kubectl -n kubestack-system get cc kubestack-installer -o jsonpath='{.spec.etcd}{"\n"}'
 # {"endpointIps":"localhost","monitoring":false,"port":2379,"tlsEnable":true}
 ```
 
-`monitoring: false` 是默认值。**平台其实自带了一整套标准 etcd 告警规则**（`kubercon-installer/roles/kubercon-monitor/files/prometheus/etcd/`，对齐上游 etcd-mixin，共 11 条）：
+`monitoring: false` 是默认值。**平台其实自带了一整套标准 etcd 告警规则**（`kubestack-installer/roles/kubestack-monitor/files/prometheus/etcd/`，对齐上游 etcd-mixin，共 11 条）：
 
 `etcdMembersDown`、`etcdInsufficientMembers`、`etcdNoLeader`、`etcdHighNumberOfLeaderChanges`、`etcdHighNumberOfFailedProposals`、`etcdHighNumberOfFailedGRPCRequests`、`etcdGRPCRequestsSlow`、`etcdHighCommitDurations`、`etcdHighFsyncDurations`、`etcdMemberCommunicationSlow`、`etcdExcessiveDatabaseGrowth`
 
@@ -873,7 +873,7 @@ kubectl -n kubercon-system get cc kubercon-installer -o jsonpath='{.spec.etcd}{"
 
 ### 应用级备份不在平台内
 
-安装器和后端代码里**没有 Velero，也没有任何应用级备份组件**——`kubercon-installer/roles/` 下无相关角色，`kc` 也没有 backup 子命令。运维手册第 11.2 章提到的 Velero 属于需要自行安装的外部方案，不要以为装完平台就有了。客户问「平台自带备份吗」，准确回答是：**etcd 有自动定时备份（控制面元数据），应用数据和 PV 需要另配方案。**
+安装器和后端代码里**没有 Velero，也没有任何应用级备份组件**——`kubestack-installer/roles/` 下无相关角色，`kc` 也没有 backup 子命令。运维手册第 11.2 章提到的 Velero 属于需要自行安装的外部方案，不要以为装完平台就有了。客户问「平台自带备份吗」，准确回答是：**etcd 有自动定时备份（控制面元数据），应用数据和 PV 需要另配方案。**
 
 ## License
 
@@ -886,39 +886,39 @@ kubectl -n kubercon-system get cc kubercon-installer -o jsonpath='{.spec.etcd}{"
 
 | Secret             | 内容                                                                                | 谁生成                            |
 | ------------------ | --------------------------------------------------------------------------------- | ------------------------------ |
-| `kubercon-private` | `private.pem`（客户端 RSA-2048 私钥）、`public.pem`（客户端公钥）、`server_public.json`（服务端公钥元数据） | 安装器自动生成（`openssl genrsa 2048`） |
-| `kubercon-license` | `license`（解析缓存）、`license.file`（原始授权文件，真相源）、`license.history`（历史记录）                | 上传授权后由平台写入                     |
+| `kubestack-private` | `private.pem`（客户端 RSA-2048 私钥）、`public.pem`（客户端公钥）、`server_public.json`（服务端公钥元数据） | 安装器自动生成（`openssl genrsa 2048`） |
+| `kubestack-license` | `license`（解析缓存）、`license.file`（原始授权文件，真相源）、`license.history`（历史记录）                | 上传授权后由平台写入                     |
 
 
 ```bash
 # 密钥材料：确认存在即可，不要打印内容
-kubectl -n kubercon-system get secret kubercon-private
+kubectl -n kubestack-system get secret kubestack-private
 
 # 授权 Secret：type 为 kubercloud.com/license
-kubectl -n kubercon-system get secret kubercon-license \
+kubectl -n kubestack-system get secret kubestack-license \
   -o jsonpath='{.type}{"\n"}'
 
 # 看有哪些 key（不解码内容）
-kubectl -n kubercon-system get secret kubercon-license -o json 2>/dev/null | \
+kubectl -n kubestack-system get secret kubestack-license -o json 2>/dev/null | \
   python3 -c "import json,sys; print(list(json.load(sys.stdin).get('data',{}).keys()))"
 
 # 解析缓存内容（可读，用于确认到期时间与授权范围）
-kubectl -n kubercon-system get secret kubercon-license \
+kubectl -n kubestack-system get secret kubestack-license \
   -o jsonpath='{.data.license}' | base64 -d
 ```
 
-**绝对不要删除或重建** `kubercon-private`**。** 授权文件是用这把私钥解密的，密钥一换，已签发的 License 全部失效，只能找厂商重签。安装器的 `roles/kubercon-core/license` 也是这个逻辑——检测到 Secret 已存在就跳过，不覆盖。
+**绝对不要删除或重建** `kubestack-private`**。** 授权文件是用这把私钥解密的，密钥一换，已签发的 License 全部失效，只能找厂商重签。安装器的 `roles/kubestack-core/license` 也是这个逻辑——检测到 Secret 已存在就跳过，不覆盖。
 
 ### 授权申请流程（顺序不能颠倒）
 
 签发依赖集群自己生成的公钥，所以**必须先把平台装起来，才能申请授权**，不能提前拿一份通用 `.lic` 带到现场。
 
-1. 平台安装完成，安装器生成 `kubercon-private`
+1. 平台安装完成，安装器生成 `kubestack-private`
 2. 调 `GET /license/request` 生成申请文件（内含 `pubKey`，取自 `public.pem`）
 3. 把申请文件交厂商签发，拿回 `.lic`
 4. 控制台授权页面上传，或调 `POST /license`
 
-授权接口都在 `license.kubercloud.com/v1alpha1`（kapis HTTP，经 `kubercon-apiserver`，**不是 CRD**）：`GET /license` 查状态、`POST /license` 上传、`DELETE /license` 删除、`GET /license/request` 生成申请文件。生效状态不在任何 CR 的 status 里，只能通过这个接口查。
+授权接口都在 `license.kubercloud.com/v1alpha1`（kapis HTTP，经 `kubestack-apiserver`，**不是 CRD**）：`GET /license` 查状态、`POST /license` 上传、`DELETE /license` 删除、`GET /license/request` 生成申请文件。生效状态不在任何 CR 的 status 里，只能通过这个接口查。
 
 ### 验签失败排障
 
@@ -929,9 +929,9 @@ users.iam.kubercloud.com is forbidden: state: invalid, reason: authorization fil
 license signature verification failed: signature is empty (forged or unsigned license rejected)
 ```
 
-`signature is empty` 说明拿到的授权文件签名字段为空——通常是用了未签发的模板文件，或手工改过内容导致签名失效。处理方式只有一条：换厂商正式签发的 `.lic`。**不要试图手工编辑授权文件**，改任何一个字节都会验签失败。校验逻辑在 `kubercon-backend/pkg/models/license/license.go`，配套过滤器是 `pkg/apiserver/filters/license.go`。
+`signature is empty` 说明拿到的授权文件签名字段为空——通常是用了未签发的模板文件，或手工改过内容导致签名失效。处理方式只有一条：换厂商正式签发的 `.lic`。**不要试图手工编辑授权文件**，改任何一个字节都会验签失败。校验逻辑在 `kubestack-backend/pkg/models/license/license.go`，配套过滤器是 `pkg/apiserver/filters/license.go`。
 
-`kubercon-config` ConfigMap 含 `jwtSecret`，`kubercon-private` 含私钥，排障时只看必要字段，不要整份复制到工单或聊天里。
+`kubestack-config` ConfigMap 含 `jwtSecret`，`kubestack-private` 含私钥，排障时只看必要字段，不要整份复制到工单或聊天里。
 
 ## 输出格式与安全用法
 
@@ -948,7 +948,7 @@ license signature verification failed: signature is empty (forged or unsigned li
 
 ```bash
 kubectl -n <项目> delete pod <pod名> --dry-run=client
-kubectl -n kubercon-system rollout restart deploy/<组件> --dry-run=server
+kubectl -n kubestack-system rollout restart deploy/<组件> --dry-run=server
 ```
 
 
@@ -971,7 +971,7 @@ kubectl -n kubercon-system rollout restart deploy/<组件> --dry-run=server
 ## 参考
 
 - [references/REFERENCE.md](references/REFERENCE.md) — 钧智 kubectl 命令全参考
-- 平台内部文档：`docs/kubercon-ops-manual.md`（运维手册）、`docs/kubercon-user-manual.md`（用户手册）
+- 平台内部文档：`docs/kubestack-ops-manual.md`（运维手册）、`docs/kubestack-user-manual.md`（用户手册）
 - [kubectl 官方文档](https://kubernetes.io/docs/reference/kubectl/)
 
 ---

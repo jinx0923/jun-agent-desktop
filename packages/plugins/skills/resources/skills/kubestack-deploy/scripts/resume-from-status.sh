@@ -57,7 +57,7 @@ registry=$(remote_cat /tmp/kubestack-registry.status)
 create=$(remote_cat /tmp/kubestack-create.status)
 if [[ -z "$init_os$registry$create" ]] &&
    ssh "${SSH_OPTS[@]}" "${SSH_USER}@${KC_NODE1}" \
-     'test -f /tmp/kubercon-init-os.status || test -f /tmp/kubercon-registry.status || test -f /tmp/kubercon-create.status'; then
+     'test -f /tmp/kubestack-init-os.status || test -f /tmp/kubestack-registry.status || test -f /tmp/kubestack-create.status'; then
   echo "错误: 发现旧版部署记录，请使用原版本续跑"
   exit 1
 fi

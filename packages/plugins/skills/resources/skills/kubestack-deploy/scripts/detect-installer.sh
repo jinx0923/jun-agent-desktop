@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # 只读：探测安装器及 容器云安装所需的真实参数能力。
 # 支持两种 PROFILE：
-#   native-kubestack     — create cluster/config 带 --with-kubercon（理想交付 fork）
+#   native-kubestack     — create cluster/config 带 --with-kubestack（理想交付 fork）
 #   kk-artifact-then-cc — KubeKey 仅装 K8s+registry，平台靠 apply installer+CC
 #                         （V22.6.0 下载中心真实介质）
 # 禁止把 --with-kubesphere 当成钧智平台安装入口。
@@ -65,7 +65,7 @@ if [ ! -e ./kk ] && [ -x ./kk_amd64 ]; then
 fi
 
 has_platform_manifests=no
-if [[ -f cluster-configuration.yaml && ( -f kubestack-installer.yaml || -f kubercon-installer.yaml ) ]]; then
+if [[ -f cluster-configuration.yaml && ( -f kubestack-installer.yaml || -f kubestack-installer.yaml ) ]]; then
   has_platform_manifests=yes
 fi
 
@@ -100,8 +100,8 @@ for b in ./kc ./kk ./kc_amd64 ./kc_arm64 ./kk_amd64 ./kk_arm64 ./kk-linux-amd64;
   [ "$init_rc" -eq 0 ] && has_flag "$init_help" --filename && has_init_filename=yes
   [ "$config_rc" -eq 0 ] && has_flag "$config_help" --filename && has_config=yes
   has_flag "$cluster_help" --filename && has_cluster_filename=yes
-  has_flag "$cluster_help" --with-kubercon && has_kubestack_cluster=yes
-  [ "$config_rc" -eq 0 ] && has_flag "$config_help" --with-kubercon && has_kubestack_config=yes
+  has_flag "$cluster_help" --with-kubestack && has_kubestack_cluster=yes
+  [ "$config_rc" -eq 0 ] && has_flag "$config_help" --with-kubestack && has_kubestack_config=yes
   has_flag "$cluster_help" --with-kubesphere && has_kubesphere=yes
   has_flag "$cluster_help" --artifact && has_artifact=yes
   has_flag "$cluster_help" --yes && has_yes=yes
@@ -136,7 +136,7 @@ for b in ./kc ./kk ./kc_amd64 ./kc_arm64 ./kk_amd64 ./kk_arm64 ./kk-linux-amd64;
     exit 0
   }
 
-  # PROFILE 1: 原生 --with-kubercon
+  # PROFILE 1: 原生 --with-kubestack
   if [ "$has_init_os" = yes ] &&
      [ "$has_config" = yes ] &&
      [ "$has_cluster_filename" = yes ] &&
@@ -176,7 +176,7 @@ if [[ -z "$INSTALLER" || "$PROFILE" == "unsupported" || -z "$PROFILE" ]]; then
   echo
   echo "错误: 没有找到可用的安装 PROFILE。"
   echo "      支持:"
-  echo "        native-kubestack     — 需 --with-kubercon"
+  echo "        native-kubestack     — 需 --with-kubestack"
   echo "        kk-artifact-then-cc — 需 artifact + 同目录的平台安装清单和 cluster-configuration.yaml"
   echo "      禁止用 --with-kubesphere 冒充钧智平台安装。"
   exit 1

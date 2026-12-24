@@ -117,6 +117,6 @@ KC_PREFLIGHT_PHASE=full ./scripts/preflight-ssh.sh
 
 本包已内置 v22.6.0 的 installer manifest 与轻量 CC。现场版本、默认密码、apiVersion 以**离线包与实际安装器探测结果**为准。
 
-- 有 `--with-kubercon` → `native-kubestack`
-- 无 `--with-kubercon` 但有 installer+cc → `kk-artifact-then-cc`（**不要**用 `--with-kubesphere` 冒充）
+- 有 `--with-kubestack` → `native-kubestack`
+- 无 `--with-kubestack` 但有 installer+cc → `kk-artifact-then-cc`（**不要**用 `--with-kubesphere` 冒充）
 - 两者皆无 → **停止**，向研发要正确介质

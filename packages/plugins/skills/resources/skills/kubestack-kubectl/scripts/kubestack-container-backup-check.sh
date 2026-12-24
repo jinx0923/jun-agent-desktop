@@ -10,7 +10,7 @@
 
 set -uo pipefail
 
-SYS_NS="${KUBESTACK_SYSTEM_NS:-${KUBERCON_SYSTEM_NS:-kubercon-system}}"
+SYS_NS="${KUBESTACK_SYSTEM_NS:-${KUBESTACK_SYSTEM_NS:-kubestack-system}}"
 
 section() {
   echo
@@ -89,14 +89,14 @@ else
 fi
 
 section "3. 平台侧 etcd 监控开关"
-if kubectl -n "$SYS_NS" get cc kubercon-installer >/dev/null 2>&1; then
-  ETCD_CFG=$(kubectl -n "$SYS_NS" get cc kubercon-installer \
+if kubectl -n "$SYS_NS" get cc kubestack-installer >/dev/null 2>&1; then
+  ETCD_CFG=$(kubectl -n "$SYS_NS" get cc kubestack-installer \
     -o jsonpath='{.spec.etcd}' 2>/dev/null)
   if [ -z "$ETCD_CFG" ]; then
     echo "cc 中无 spec.etcd 字段。"
   else
     echo "$ETCD_CFG"
-    MON=$(kubectl -n "$SYS_NS" get cc kubercon-installer \
+    MON=$(kubectl -n "$SYS_NS" get cc kubestack-installer \
       -o jsonpath='{.spec.etcd.monitoring}' 2>/dev/null)
     echo
     if [ "$MON" = "true" ]; then
@@ -118,7 +118,7 @@ if kubectl -n "$SYS_NS" get cc kubercon-installer >/dev/null 2>&1; then
     fi
   fi
 else
-  echo "未找到 cc kubercon-installer，无法判断监控开关。"
+  echo "未找到 cc kubestack-installer，无法判断监控开关。"
 fi
 
 section "4. 应用级备份组件"

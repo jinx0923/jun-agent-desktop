@@ -78,7 +78,7 @@ cd scripts
 # 2. 看控制面组件（不硬编码组件名）
 ./kubestack-container-component.sh
 ./kubestack-container-component.sh --scan            # 扫近 10 分钟错误日志
-./kubestack-container-component.sh kubercon-apiserver   # 单组件详情
+./kubestack-container-component.sh kubestack-apiserver   # 单组件详情
 
 # 3. 租户盘点
 ./kubestack-container-tenant-inspect.sh
@@ -94,7 +94,7 @@ cd scripts
 ./kubestack-container-backup-check.sh
 ```
 
-命名空间不是默认的 `kubercon-system` 时，用环境变量覆盖：
+命名空间不是默认的 `kubestack-system` 时，用环境变量覆盖：
 
 ```bash
 KUBESTACK_SYSTEM_NS=kubesphere-system ./kubestack-container-health-check.sh
@@ -109,22 +109,22 @@ KUBESTACK_SYSTEM_NS=kubesphere-system ./kubestack-container-health-check.sh
 
 | 事实                                                               | 来源                                                                                                                                |
 | ---------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| API group `installer.kubercloud.com/v1alpha1`、`cc` 简称            | `kubercon-installer/deploy/kubercon-installer.yaml`                                                                               |
-| ClusterConfiguration 完整字段与组件开关                                   | `kubercon-installer/deploy/cluster-configuration.yaml`                                                                            |
+| API group `installer.kubercloud.com/v1alpha1`、`cc` 简称            | `kubestack-installer/deploy/kubestack-installer.yaml`                                                                               |
+| ClusterConfiguration 完整字段与组件开关                                   | `kubestack-installer/deploy/cluster-configuration.yaml`                                                                            |
 | `tenant`/`iam`/`devops`/`network`/`quota`/`cluster` group 与 kind | `api/*/v1alpha*/register.go`、`*_types.go`                                                                                         |
-| 命名空间与工作负载名                                                       | `kubercon-installer/roles/`、`docs/kubercon-ops-manual.md` 第 1 章                                                                   |
+| 命名空间与工作负载名                                                       | `kubestack-installer/roles/`、`docs/kubestack-ops-manual.md` 第 1 章                                                                   |
 | `kc` 命令树                                                         | `ks/README-zh.md`                                                                                                                 |
-| 排障场景与红线                                                          | `docs/kubercon-ops-manual.md` 第 14、15 章、附录 A/B/C                                                                                  |
-| DeepFlow 与 OTel 接入                                               | `docs/钧智容器云-链路追踪接入OTel-部署手册.md`、`kubercon-installer/roles/kubercon-deepflow/`（v22.6.0）                                           |
-| License 验签、申请流程与密钥结构                                             | `kubercon-backend/pkg/models/license/`、`pkg/kapis/license/v1alpha1/register.go`、`kubercon-installer/roles/kubercon-core/license/` |
-| 默认 StorageClass `local-path`                                     | `kubercon-installer/deploy/local-path-storage.yaml`                                                                               |
+| 排障场景与红线                                                          | `docs/kubestack-ops-manual.md` 第 14、15 章、附录 A/B/C                                                                                  |
+| DeepFlow 与 OTel 接入                                               | `docs/钧智容器云-链路追踪接入OTel-部署手册.md`、`kubestack-installer/roles/kubestack-deepflow/`（v22.6.0）                                           |
+| License 验签、申请流程与密钥结构                                             | `kubestack-backend/pkg/models/license/`、`pkg/kapis/license/v1alpha1/register.go`、`kubestack-installer/roles/kubestack-core/license/` |
+| 默认 StorageClass `local-path`                                     | `kubestack-installer/deploy/local-path-storage.yaml`                                                                               |
 | 支持的 K8s 版本                                                       | `kc-installer/version/components.json`                                                                                            |
 | etcd 备份脚本、systemd 单元与轮转逻辑                                        | `kc-installer/cmd/kk/pkg/etcd/templates/{backup_script.go,backup_service.go}`、`cmd/kk/pkg/etcd/module.go`                         |
 | etcd 备份默认值（目录/周期/保留份数）                                           | `kc-installer/cmd/kk/apis/kubekey/v1alpha2/default.go`                                                                            |
 | etcd 证书路径与 systemd 部署形态                                          | `kc-installer/cmd/kk/pkg/etcd/`，v22.5.0 实测确认 `kube-system` 下无 etcd Pod                                                            |
 
 
-平台版本口径在不同材料间存在差异（运维手册基线为 v3.4.1 + K8s ≤1.26.11，v22.06 产品线配套 K8s 1.28.15，v22.6.0 安装器清单已到 1.30.3）。技能里统一要求**以现场** `kubectl version` **和** `cc` **的** `kubercon_tag` **为准**，不用文档数字反推现场。
+平台版本口径在不同材料间存在差异（运维手册基线为 v3.4.1 + K8s ≤1.26.11，v22.06 产品线配套 K8s 1.28.15，v22.6.0 安装器清单已到 1.30.3）。技能里统一要求**以现场** `kubectl version` **和** `cc` **的** `kubestack_tag` **为准**，不用文档数字反推现场。
 
 ## 维护
 
@@ -137,7 +137,7 @@ KUBESTACK_SYSTEM_NS=kubesphere-system ./kubestack-container-health-check.sh
 5. License 机制（v22.6.0 就动过一次：移除试用授权、新增 RSA 验签）
 6. etcd 备份默认值（`default.go` 里的备份周期与保留份数直接决定能对客户承诺的 RPO）
 
-复核方法：升级代码后在各模块 `git diff`，重点看 `kubercon-installer/deploy/cluster-configuration.yaml`（组件开关与默认值）、`kubercon-backend/pkg/models/license/`（授权逻辑）、`kc-installer/version/components.json`（版本矩阵）。
+复核方法：升级代码后在各模块 `git diff`，重点看 `kubestack-installer/deploy/cluster-configuration.yaml`（组件开关与默认值）、`kubestack-backend/pkg/models/license/`（授权逻辑）、`kc-installer/version/components.json`（版本矩阵）。
 
 ## 变更记录
 
@@ -158,12 +158,12 @@ KUBESTACK_SYSTEM_NS=kubesphere-system ./kubestack-container-health-check.sh
 修掉三条在实测集群上必然失败的命令：
 
 1. **`kubectl -n kube-system logs deploy/kube-scheduler` 不存在。** 控制面与 etcd 一样是 systemd 二进制，既非 Deployment 也非静态 Pod，`kube-system` 下只有 `coredns`、`calico-kube-controllers`、`metrics-server`、`local-path-provisioner`。控制面日志改用 `journalctl -u kube-scheduler`。
-2. **Jenkins 写成了 StatefulSet，实际是 Deployment，且有三种命名。** 代码库里 `devops-jenkins`（12 个文件）、`kubercon-jenkins`（18 个）、`ks-jenkins`（9 个）并存，实测集群跑的是 `deploy/devops-jenkins`。改为强制先探测再操作。
-3. **`kc j-log` / `j-on` / `j-off` 不一定能用。** `ks/default.go` 里三条都硬编码 `deploy/kubercon-jenkins`，在 Jenkins 叫 `devops-jenkins` 的集群上直接 NotFound。原文当作可靠捷径推荐，已加警示。
+2. **Jenkins 写成了 StatefulSet，实际是 Deployment，且有三种命名。** 代码库里 `devops-jenkins`（12 个文件）、`kubestack-jenkins`（18 个）、`ks-jenkins`（9 个）并存，实测集群跑的是 `deploy/devops-jenkins`。改为强制先探测再操作。
+3. **`kc j-log` / `j-on` / `j-off` 不一定能用。** `ks/default.go` 里三条都硬编码 `deploy/kubestack-jenkins`，在 Jenkins 叫 `devops-jenkins` 的集群上直接 NotFound。原文当作可靠捷径推荐，已加警示。
 
 新增行业标准要求但原先完全缺失的内容：
 
-4. **准入 Webhook 排障（最大缺口）。** 实测集群有 23 个 Webhook 配置对象、38 条条目，其中 **26 条为 `failurePolicy: Fail`**（后端不可达即拒绝写操作，另 12 条为 `Ignore` 可忽略）。`users.iam.` / `cluster.` / `network.kubercloud.com` 三条共用 `kubercon-controller-manager` 作后端——它一挂，用户、集群、网络策略写操作全部 Forbidden。这是本平台「突然什么都创建不了」的头号成因，也解释了之前现场那个 `license signature verification failed` 报错的链路。新增爆炸半径对照表，并规定用 `--dry-run=server` 实测准入链，而非拼 jsonpath 反推（后者容易因路径写错得到空值、误判成后端全挂）。
+4. **准入 Webhook 排障（最大缺口）。** 实测集群有 23 个 Webhook 配置对象、38 条条目，其中 **26 条为 `failurePolicy: Fail`**（后端不可达即拒绝写操作，另 12 条为 `Ignore` 可忽略）。`users.iam.` / `cluster.` / `network.kubercloud.com` 三条共用 `kubestack-controller-manager` 作后端——它一挂，用户、集群、网络策略写操作全部 Forbidden。这是本平台「突然什么都创建不了」的头号成因，也解释了之前现场那个 `license signature verification failed` 报错的链路。新增爆炸半径对照表，并规定用 `--dry-run=server` 实测准入链，而非拼 jsonpath 反推（后者容易因路径写错得到空值、误判成后端全挂）。
 5. **OOMKilled 与应用退出的区分。** 原文只说 `logs --previous`，未要求查 `lastState.terminated.reason`，而两者处置完全不同。
 6. **临时容器（`kubectl debug`）。** 平台组件多为精简镜像，`exec` 会报 `executable file not found`。实测 server v1.28.15 临时容器已 GA、可用。
 7. **资源卡 `Terminating` 的 finalizer 处理。** 多租户平台高频问题，并明确「先修控制器、不要直接摘 finalizer」的纪律。
@@ -202,7 +202,7 @@ KUBESTACK_SYSTEM_NS=kubesphere-system ./kubestack-container-health-check.sh
 
 1. `local-path` **不是** v22.6.0 新增的 SC，v22.5.0 就有，且 provisioner 是 `rancher.io/local-path`（Pod 在 `kube-system`）。v22.6.0 换成 OpenEBS LocalPV（Pod 在 `openebs`），**SC 同名但实现不同**，升级时可能两套并存争抢。
 2. `deepflow-trace-bff` **不是** v22.6.0 独有，v22.5.0 现场部署环境已在运行。
-3. 镜像仓库是两个独立配置：平台镜像走 `kubercon_registry`（路径本就是 `/kubercon/`），第三方镜像走 `hub_registry`（v22.6.0 才从 `/mirror/` 改为 `/kubercon/`）。原表述把两者混为一谈。
+3. 镜像仓库是两个独立配置：平台镜像走 `kubestack_registry`（路径本就是 `/kubestack/`），第三方镜像走 `hub_registry`（v22.6.0 才从 `/mirror/` 改为 `/kubestack/`）。原表述把两者混为一谈。
 
 **1.0.0** — 首版，基于 v22.5.0 前后的代码与实测环境（192.168.20.44）。
 

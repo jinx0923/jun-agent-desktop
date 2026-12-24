@@ -1,7 +1,7 @@
 # 单节点样例 —— 使用前必须替换 IP、node1 上的私钥路径、版本
 # apiVersion 以现场 `./kc create config`（或 ./kk）生成为准；本文件仅作结构参考
 # etcd.type 必须是 kubekey（安装器源码只认 kubekey|kubeadm|external）。
-# 写成 kubercon 会跳过 etcd 安装，控制面起不来。若 create config 生成了别的值，停下来问人。
+# 写成 kubestack 会跳过 etcd 安装，控制面起不来。若 create config 生成了别的值，停下来问人。
 apiVersion: kubekey.kubesphere.io/v1alpha2
 kind: Cluster
 metadata:
@@ -41,8 +41,8 @@ spec:
   registry:
     type: registry
     privateRegistry: "docker.kubestack.local"
-    # V22.6 离线包镜像在仓库命名空间 kubercon/（pause 等）；留空时 kk 常误用 kubesphere/
-    namespaceOverride: "kubercon"
+    # V22.6 离线包镜像在仓库命名空间 kubestack/（pause 等）；留空时 kk 常误用 kubesphere/
+    namespaceOverride: "kubestack"
     registryMirrors: []
     insecureRegistries: []
     auths: {}

@@ -24,7 +24,7 @@ ssh "${opts[@]}" "$user@$address" \
   "bash -s -- $(printf '%q ' "$REMOTE_DIR" "$INSTALLER" "$OFFLINE")" <<'EOS'
 set -euo pipefail
 dir="$1"; installer="$2"; offline="$3"
-if screen -ls 2>/dev/null | grep -qE '[.]kubercon-(init-os|registry|install)[[:space:]]'; then
+if screen -ls 2>/dev/null | grep -qE '[.]kubestack-(init-os|registry|install)[[:space:]]'; then
   echo "错误: 发现旧版部署会话，请先使用原版本处理"
   exit 1
 fi

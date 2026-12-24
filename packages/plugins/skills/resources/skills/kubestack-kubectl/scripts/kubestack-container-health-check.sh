@@ -4,11 +4,11 @@
 # 用法: ./kubestack-container-health-check.sh
 #
 # 覆盖：平台身份与版本、节点、控制面组件、异常 Pod、事件、存储、组件开关。
-# 组件名与命名空间一律探测取得，不硬编码 ks-* / kubercon-*。
+# 组件名与命名空间一律探测取得，不硬编码 ks-* / kubestack-*。
 
 set -uo pipefail
 
-SYS_NS="${KUBESTACK_SYSTEM_NS:-${KUBERCON_SYSTEM_NS:-kubercon-system}}"
+SYS_NS="${KUBESTACK_SYSTEM_NS:-${KUBESTACK_SYSTEM_NS:-kubestack-system}}"
 
 section() {
   echo
@@ -33,22 +33,22 @@ section "0. 平台身份与版本"
 if ! kubectl get ns "$SYS_NS" >/dev/null 2>&1; then
   echo "警告: 未找到命名空间 ${SYS_NS}，该集群可能不是钧智部署。"
   echo "实际存在的疑似平台命名空间："
-  kubectl get ns -o name 2>/dev/null | grep -iE 'kubercon|kubesphere' || echo "  （无）"
+  kubectl get ns -o name 2>/dev/null | grep -iE 'kubestack|kubesphere' || echo "  （无）"
   echo "如命名空间不同，请用 KUBESTACK_SYSTEM_NS=<实际名> 重新运行。"
 else
   echo "平台命名空间: $SYS_NS"
-  if kubectl -n "$SYS_NS" get cc kubercon-installer >/dev/null 2>&1; then
+  if kubectl -n "$SYS_NS" get cc kubestack-installer >/dev/null 2>&1; then
     echo -n "平台版本(label): "
-    kubectl -n "$SYS_NS" get cc kubercon-installer -o jsonpath='{.metadata.labels.version}' 2>/dev/null
+    kubectl -n "$SYS_NS" get cc kubestack-installer -o jsonpath='{.metadata.labels.version}' 2>/dev/null
     echo
     echo -n "镜像 tag:        "
-    kubectl -n "$SYS_NS" get cc kubercon-installer -o jsonpath='{.spec.kubercon_tag}' 2>/dev/null
+    kubectl -n "$SYS_NS" get cc kubestack-installer -o jsonpath='{.spec.kubestack_tag}' 2>/dev/null
     echo
     echo -n "镜像仓库:        "
-    kubectl -n "$SYS_NS" get cc kubercon-installer -o jsonpath='{.spec.kubercon_registry}' 2>/dev/null
+    kubectl -n "$SYS_NS" get cc kubestack-installer -o jsonpath='{.spec.kubestack_registry}' 2>/dev/null
     echo
   else
-    echo "未找到 ClusterConfiguration/kubercon-installer（非安装器部署或权限不足）"
+    echo "未找到 ClusterConfiguration/kubestack-installer（非安装器部署或权限不足）"
   fi
 fi
 
@@ -158,7 +158,7 @@ fi
 
 section "2. 平台命名空间"
 kubectl get ns -o name 2>/dev/null | sed 's|namespace/||' | \
-  grep -iE 'kubercon|kubesphere|openpitrix|deepflow|open-telemetry|istio' || echo "未发现平台相关命名空间"
+  grep -iE 'kubestack|kubesphere|openpitrix|deepflow|open-telemetry|istio' || echo "未发现平台相关命名空间"
 
 section "3. 控制面组件（探测真实名称）"
 if kubectl get ns "$SYS_NS" >/dev/null 2>&1; then
@@ -394,8 +394,8 @@ cat <<'EOF'
 EOF
 
 section "7. 可插拔组件开关"
-if kubectl -n "$SYS_NS" get cc kubercon-installer >/dev/null 2>&1; then
-  kubectl -n "$SYS_NS" get cc kubercon-installer -o json 2>/dev/null | python3 -c "
+if kubectl -n "$SYS_NS" get cc kubestack-installer >/dev/null 2>&1; then
+  kubectl -n "$SYS_NS" get cc kubestack-installer -o json 2>/dev/null | python3 -c "
 import json,sys
 d=json.load(sys.stdin)
 spec=d.get('spec',{})

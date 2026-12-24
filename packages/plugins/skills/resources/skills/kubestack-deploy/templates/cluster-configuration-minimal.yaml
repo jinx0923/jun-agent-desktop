@@ -11,8 +11,8 @@
 apiVersion: installer.kubercloud.com/v1alpha1
 kind: ClusterConfiguration
 metadata:
-  name: kubercon-installer
-  namespace: kubercon-system
+  name: kubestack-installer
+  namespace: kubestack-system
   labels:
     version: v22.6.0
 spec:
@@ -22,10 +22,10 @@ spec:
     adminPassword: "REPLACE_ADMIN_PASSWORD"
     jwtSecret: ""
   local_registry: ""
-  kubercon_registry: "docker.changqingyun.cn/"
-  hub_registry: "docker.changqingyun.cn/kubercon/"
+  kubestack_registry: "docker.junstack.cn/"
+  hub_registry: "docker.junstack.cn/kubestack/"
   pull_policy: IfNotPresent
-  kubercon_tag: "v22.6.0"
+  kubestack_tag: "v22.6.0"
   etcd:
     monitoring: false
     endpointIps: localhost

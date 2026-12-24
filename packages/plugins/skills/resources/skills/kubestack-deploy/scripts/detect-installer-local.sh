@@ -31,7 +31,7 @@ if [[ ! -e ./kk && -x ./kk-linux-amd64 ]]; then
 fi
 
 has_platform_manifests=no
-if [[ -f cluster-configuration.yaml && ( -f kubestack-installer.yaml || -f kubercon-installer.yaml ) ]]; then
+if [[ -f cluster-configuration.yaml && ( -f kubestack-installer.yaml || -f kubestack-installer.yaml ) ]]; then
   has_platform_manifests=yes
 fi
 
@@ -56,8 +56,8 @@ for b in ./kc ./kk ./kc_amd64 ./kc_arm64 ./kk_amd64 ./kk_arm64 ./kk-linux-amd64;
   has_flag "$init_help" --filename && has_init_filename=yes
   has_flag "$config_help" --filename && has_config=yes
   has_flag "$cluster_help" --filename && has_cluster_filename=yes
-  has_flag "$cluster_help" --with-kubercon && has_kubestack_cluster=yes
-  has_flag "$config_help" --with-kubercon && has_kubestack_config=yes
+  has_flag "$cluster_help" --with-kubestack && has_kubestack_cluster=yes
+  has_flag "$config_help" --with-kubestack && has_kubestack_config=yes
   has_flag "$cluster_help" --artifact && has_artifact=yes
   has_flag "$cluster_help" --yes && has_yes=yes
 
@@ -98,7 +98,7 @@ for b in ./kc ./kk ./kc_amd64 ./kc_arm64 ./kk_amd64 ./kk_arm64 ./kk-linux-amd64;
     echo
     echo "结论: PROFILE=kk-artifact-then-cc（V22.6 下载中心真实路径）。"
     echo "      可以开始传离线大包；装完 K8s 后走 apply-platform-after-k8s.sh。"
-    echo "      下载中心文件名 kk-linux-amd64 ≠ 一定带 --with-kubercon（本 PROFILE 正常）。"
+    echo "      下载中心文件名 kk-linux-amd64 ≠ 一定带 --with-kubestack（本 PROFILE 正常）。"
     exit 0
   fi
 
@@ -110,6 +110,6 @@ echo "错误: 本机介质无法匹配可用 PROFILE。"
 echo "      最小清单（模式 A）:"
 echo "        1) kk* 或 kc* 安装器"
 echo "        2) *-offline-*.tar.gz（配套 .sha256 或 .sha256sum）"
-echo "        3) 若无 --with-kubercon：还必须有平台安装清单 + cluster-configuration.yaml"
+echo "        3) 若无 --with-kubestack：还必须有平台安装清单 + cluster-configuration.yaml"
 echo "      禁止用 --with-kubesphere 冒充钧智平台。"
 exit 1
