@@ -226,16 +226,18 @@ jobs:
   desktop-macos:
     needs: changes
     if: needs.changes.outputs.desktop == 'true'
-    runs-on: ${{ matrix.runner }}
+    runs-on: ${{ (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/desktop-v')) && vars[matrix.runner_override] || matrix.runner }}
     timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
         include:
           - arch: x64
-            runner: macos-15-intel
+            runner: macos-26-intel
+            runner_override: DESKTOP_MACOS_X64_RUNNER
           - arch: arm64
-            runner: macos-15
+            runner: macos-26
+            runner_override: DESKTOP_MACOS_ARM64_RUNNER
     steps:
       - uses: actions/checkout@v6
         with:
