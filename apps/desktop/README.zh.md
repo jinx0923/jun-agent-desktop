@@ -60,6 +60,23 @@ pnpm check:desktop-dsh-alignment
 
 官方 Desktop 归档单独提供 Node、pnpm、Python、Office 资源和预编译命令工具，每个目标记录实际归档版本、URL、大小和 SHA-512。上游尚未发布 Intel `rc.2` 归档，因此 Intel 工具明确使用官方 `0.2.1-rc.1` 归档并保留原始运行时元数据。这不会降级 DSH npm 包，也不启用自动回退；Intel 发行仍须通过实际安装包 x64 Resources 的验证。
 
+## GitHub 联合发布
+
+两个仓库平时可以独立推送到 GitHub 的 `main`。需要在同一个 Release 提供桌面端和企业后台时，按以下顺序发布。
+
+1. 在 `jinx0923/jun-agent-enterprise` 的 `main` 上完成一次 **Admin CI**。后台有新改动时先合入后台代码，也可以在 Actions 手动重跑 `main`。确认运行成功且有 `junstack-admin-candidate`，记录运行页面 `/actions/runs/` 后的数字和该次运行的完整提交 SHA。该产物保留 7 天。
+2. 首次联合发布，在 `jinx0923/jun-agent-desktop` 的仓库 **Settings → Secrets and variables → Actions** 添加 `ENTERPRISE_ARTIFACTS_TOKEN`。该凭据需要对 Enterprise 仓库的 **Actions** 有读取权限。
+3. 给准备发布的 Desktop 标签添加对应的发布说明和后台选择文件。以 `desktop-v3.6.0` 为例，在 `.github/release-notes/desktop-v3.6.0.md` 写发布说明，并创建 `.github/release-notes/desktop-v3.6.0.enterprise.json`。以下两项替换为步骤 1 记录的值，`runId` 保持 JSON 字符串。
+
+   ```json
+   { "runId": "123456789", "sourceCommit": "0123456789abcdef0123456789abcdef01234567" }
+   ```
+
+4. 将这些文件和发布版本变更合入 GitHub 的 `main`。从 `main` 可达的发布提交创建 `desktop-v<版本>` 标签并推送到 GitHub。标签版本应与 `apps/desktop/package.json` 一致。
+5. Desktop CI 成功后，到 Desktop 仓库的 **Releases** 下载各平台安装包、企业连接插件和 `junstack-admin-candidate.zip`。发布附件还包含后台来源记录和校验文件。管理员在服务器上部署后台，员工在各自电脑安装 Desktop。
+
+未提供 `.enterprise.json` 时仍可发布 Desktop。提供了该文件时，后台运行记录、产物和校验文件都必须通过检查。联合发布收集的是后台候选 ZIP，纯内网用的 Docker 离线包由 Enterprise 的 **Offline field bundle** 单独构建。
+
 ## CNB 构建与下载
 
 在 CNB 根组织的「组织设置 → 构建节点」注册 Windows x64 和 macOS Runner。Runner 服务账号的 `PATH` 需要包含 Git、Node.js `>=24.9.0` 和 pnpm `11.28.5`。构建机需要能下载 Electron、官方 DSH 归档以及工作区依赖。用下表的标签把任务分配给对应机器。
