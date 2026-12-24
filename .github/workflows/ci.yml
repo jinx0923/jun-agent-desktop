@@ -103,7 +103,7 @@ jobs:
       - if: needs.changes.outputs.product == 'true'
         run: pnpm check
 
-  # Shared kaiwu packages: build, types, unit tests and the browser-dependent
+  # Shared junstack packages: build, types, unit tests and the browser-dependent
   # suites. The packages are members of the single root workspace, so nothing
   # here needs a shell to reach them.
   packages-check:
@@ -365,6 +365,54 @@ jobs:
             cp "$file" "release-assets/${artifact}--${name}"
           done < <(find staging -type f -print0)
           cp enterprise-assets/* release-assets/
+      - name: Add Enterprise backend candidate if selected
+        env:
+          GH_TOKEN: ${{ secrets.ENTERPRISE_ARTIFACTS_TOKEN }}
+          TAG: ${{ github.ref_name }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          selection=".github/release-notes/${TAG}.enterprise.json"
+          if [[ ! -f "$selection" ]]; then
+            echo "No Enterprise backend selected for this release."
+            exit 0
+          fi
+          if [[ -z "$GH_TOKEN" ]]; then
+            echo '::error::Set ENTERPRISE_ARTIFACTS_TOKEN with Actions read access to jinx0923/jun-agent-enterprise.'
+            exit 1
+          fi
+          read -r run_id source_commit < <(node --input-type=module - "$selection" <<'JS'
+          import { readFileSync } from 'node:fs';
+          const { runId, sourceCommit } = JSON.parse(readFileSync(process.argv[2], 'utf8'));
+          if (typeof runId !== 'string' || !/^[1-9][0-9]*$/.test(runId) ||
+              typeof sourceCommit !== 'string' || !/^[a-f0-9]{40}$/.test(sourceCommit)) {
+            throw new Error('Expected a numeric runId string and a full lowercase sourceCommit SHA');
+          }
+          console.log(runId, sourceCommit);
+          JS
+          )
+          repo=jinx0923/jun-agent-enterprise
+          gh api "repos/$repo/actions/runs/$run_id" |
+            node --input-type=module -e 'import { readFileSync } from "node:fs";
+              const run = JSON.parse(readFileSync(0, "utf8"));
+              if (run.head_sha !== process.argv[1] || run.head_repository?.full_name !== process.argv[2] ||
+                  run.path !== ".github/workflows/ci.yml" || run.head_branch !== "main" ||
+                  run.status !== "completed" || run.conclusion !== "success") {
+                throw new Error("Select a successful Enterprise Admin CI run on main at the specified commit");
+              }' "$source_commit" "$repo"
+          gh run download "$run_id" --repo "$repo" --name junstack-admin-candidate --dir enterprise-backend
+          archive=junstack-admin-candidate.zip
+          (
+            cd enterprise-backend
+            checksum=$(sha256sum --binary -- "$archive")
+            printf '%s  %s\n' "${checksum%% *}" "$archive" | cmp - "$archive.sha256"
+          )
+          cp "enterprise-backend/$archive" "enterprise-backend/$archive.sha256" release-assets/
+          cp "$selection" release-assets/enterprise-backend-source.json
+      - name: Write release checksums
+        shell: bash
+        run: |
+          set -euo pipefail
           (cd release-assets && sha256sum -- * > SHA256SUMS)
       - name: Publish GitHub prerelease
         env:

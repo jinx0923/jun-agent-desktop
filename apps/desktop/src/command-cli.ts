@@ -1,10 +1,10 @@
 /** The installed command delegates to the official CLI in the selected account space. */
 import { readFileSync, existsSync } from 'node:fs'
-import { homedir } from 'node:os'
 import { dirname, join, isAbsolute } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { spawn } from 'node:child_process'
 import { enterpriseEnvironment } from './local-runtime.ts'
+import { desktopUserDataDirectory } from './desktop-user-data.ts'
 
 export interface CommandSpace { mode: 'personal' | 'enterprise'; home: string; root?: string; label: string }
 export function selectCommandSpace(context: { personalHome: string; active?: CommandSpace }, request?: string): CommandSpace {
@@ -16,7 +16,7 @@ export function selectCommandSpace(context: { personalHome: string; active?: Com
   return space
 }
 async function main(): Promise<void> {
-  const userData = process.env.WORKDSH_DESKTOP_USER_DATA ?? (process.platform === 'win32' ? join(process.env.APPDATA ?? '', 'kaiwu') : join(homedir(), 'Library/Application Support/kaiwu'))
+  const userData = desktopUserDataDirectory()
   const context = JSON.parse(readFileSync(join(userData, 'command-context.json'), 'utf8')) as { personalHome: string; active?: CommandSpace }
   const args = process.argv.slice(2), spaceOption = args.findIndex(value => value.startsWith('--workdsh-space='))
   const request = spaceOption < 0 ? undefined : args.splice(spaceOption, 1)[0]!.slice('--workdsh-space='.length)
@@ -26,12 +26,12 @@ async function main(): Promise<void> {
   if (space.mode === 'enterprise' && (!existsSync(join(space.home, 'enterprise-auth.json')) || !existsSync(patch))) throw new Error('企业账号已退出，请重新登录 Desktop')
   if (!existsSync(launcher)) throw new Error('请先在 Desktop 打开此工作区，完成官方 Profile 初始化')
   const runtime = dirname(dirname(dirname(fileURLToPath(import.meta.url)))), primary = join(runtime, 'primary-runtime')
-  const basePatch = join(runtime, 'profiles/kaiwu/cordis.patch.yml')
+  const basePatch = join(runtime, 'profiles/junstack/cordis.patch.yml')
   const patches = [...(existsSync(basePatch) ? ['--patch', basePatch] : []), ...(space.mode === 'enterprise' ? ['--patch', patch] : [])]
   const env = space.mode === 'enterprise' ? enterpriseEnvironment(space.root!, process.execPath, process.env) : { ...process.env }
   Object.assign(env, { DSH_HOME: space.home, DSH_AGENTS_HOME: space.mode === 'enterprise' ? join(space.root!, 'agents') : join(space.home, 'agents'), DSH_BUNDLED_PRIMARY_RUNTIME: primary, ELECTRON_RUN_AS_NODE: undefined })
   process.stderr.write(`钧智：${space.label}\n`)
-  const child = spawn(process.execPath, [launcher, '--profile', 'kaiwu', ...patches, ...args], { cwd: space.home, env, stdio: 'inherit' })
+  const child = spawn(process.execPath, [launcher, '--profile', 'junstack', ...patches, ...args], { cwd: space.home, env, stdio: 'inherit' })
   child.once('error', error => { process.stderr.write(error.message + '\n'); process.exitCode = 1 })
   child.once('exit', code => { process.exitCode = code ?? 1 })
 }

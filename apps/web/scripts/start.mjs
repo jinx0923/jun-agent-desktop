@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Start one praxis Web instance.
+ * Start one JunStack Web instance.
  *
  * An instance is one organization: this process terminates HTTP and WebSocket,
  * authenticates the member, decides what that member may ask for, and forwards
@@ -35,7 +35,7 @@ import { emptyCredentials, writeCredentials } from 'workdsh-instance'
 
 const repositoryRoot = resolve(import.meta.dirname, '../../..')
 
-const usage = `praxis Web — one organization, one Host process per member
+const usage = `JunStack Web — one organization, one Host process per member
 
   node apps/web/scripts/start.mjs [options]
 
@@ -172,7 +172,7 @@ frontDoor.listen(options.port, options.bind, () => {
   const owner = ownerOf(roster)
   const pending = roster.members.filter(member => isPending(member))
   const lines = [
-    `praxis Web instance "${roster.id}"`,
+    `JunStack Web instance "${roster.id}"`,
     `  instance  ${layout.root}`,
     `  profile   ${sharedProfile} (one composition, every member)`,
     `  models    ${layout.modelsFile}`,

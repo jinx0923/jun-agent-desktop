@@ -35,7 +35,7 @@ function fixture(version = '2.0.0'): {
   writeFileSync(join(runtime, 'runtime.json'), JSON.stringify({ desktopVersion: DSH_VERSION, platform: 'win32', arch: 'x64', python: '3.12.14', node: '24.21.0' }))
   writeFileSync(join(runtime, 'dependencies', 'python', 'python.exe'), portableExecutable())
   writeFileSync(join(runtime, 'dependencies', 'node', 'bin', 'node.exe'), portableExecutable())
-  const profileModules = join(unpacked, 'resources', 'workdsh-runtime', 'profiles', 'kaiwu', 'node_modules')
+  const profileModules = join(unpacked, 'resources', 'workdsh-runtime', 'profiles', 'junstack', 'node_modules')
   const profileYaml = join(profileModules, 'js-yaml')
   const profileCosmokit = join(profileModules, '@deepseek-ai', 'cosmokit')
   const profileResolveExports = join(profileModules, 'resolve.exports')
@@ -105,7 +105,7 @@ describe('Windows installer artifact verification', () => {
 
   it('rejects a Profile without root js-yaml for Windows package resolution', () => {
     const value = fixture()
-    rmSync(join(value.root, 'dist', 'win-unpacked', 'resources', 'workdsh-runtime', 'profiles', 'kaiwu', 'node_modules', 'js-yaml'), { recursive: true, force: true })
+    rmSync(join(value.root, 'dist', 'win-unpacked', 'resources', 'workdsh-runtime', 'profiles', 'junstack', 'node_modules', 'js-yaml'), { recursive: true, force: true })
 
     expect(() => verifyWindowsInstaller({ desktopRoot: value.root, version: '2.0.0' }))
       .toThrow('missing root js-yaml@4.3.2')
@@ -113,7 +113,7 @@ describe('Windows installer artifact verification', () => {
 
   it('rejects a Profile without root @deepseek-ai/cosmokit for Windows package resolution', () => {
     const value = fixture()
-    rmSync(join(value.root, 'dist', 'win-unpacked', 'resources', 'workdsh-runtime', 'profiles', 'kaiwu', 'node_modules', '@deepseek-ai', 'cosmokit'), { recursive: true, force: true })
+    rmSync(join(value.root, 'dist', 'win-unpacked', 'resources', 'workdsh-runtime', 'profiles', 'junstack', 'node_modules', '@deepseek-ai', 'cosmokit'), { recursive: true, force: true })
 
     expect(() => verifyWindowsInstaller({ desktopRoot: value.root, version: '2.0.0' }))
       .toThrow('missing root @deepseek-ai/cosmokit@1.8.6')
@@ -121,7 +121,7 @@ describe('Windows installer artifact verification', () => {
 
   it('rejects a Profile without root resolve.exports for Windows package resolution', () => {
     const value = fixture()
-    rmSync(join(value.root, 'dist', 'win-unpacked', 'resources', 'workdsh-runtime', 'profiles', 'kaiwu', 'node_modules', 'resolve.exports'), { recursive: true, force: true })
+    rmSync(join(value.root, 'dist', 'win-unpacked', 'resources', 'workdsh-runtime', 'profiles', 'junstack', 'node_modules', 'resolve.exports'), { recursive: true, force: true })
 
     expect(() => verifyWindowsInstaller({ desktopRoot: value.root, version: '2.0.0' }))
       .toThrow('missing root resolve.exports@2.0.4')
@@ -129,7 +129,7 @@ describe('Windows installer artifact verification', () => {
 
   it('rejects a Profile without root commander for Windows package resolution', () => {
     const value = fixture()
-    rmSync(join(value.root, 'dist', 'win-unpacked', 'resources', 'workdsh-runtime', 'profiles', 'kaiwu', 'node_modules', 'commander'), { recursive: true, force: true })
+    rmSync(join(value.root, 'dist', 'win-unpacked', 'resources', 'workdsh-runtime', 'profiles', 'junstack', 'node_modules', 'commander'), { recursive: true, force: true })
 
     expect(() => verifyWindowsInstaller({ desktopRoot: value.root, version: '2.0.0' }))
       .toThrow('missing root commander@15.0.0')
@@ -137,7 +137,7 @@ describe('Windows installer artifact verification', () => {
 
   it('rejects a Profile without root @deepseek-ai/dsh-cmdline for Windows package resolution', () => {
     const value = fixture()
-    rmSync(join(value.root, 'dist', 'win-unpacked', 'resources', 'workdsh-runtime', 'profiles', 'kaiwu', 'node_modules', '@deepseek-ai', 'dsh-cmdline'), { recursive: true, force: true })
+    rmSync(join(value.root, 'dist', 'win-unpacked', 'resources', 'workdsh-runtime', 'profiles', 'junstack', 'node_modules', '@deepseek-ai', 'dsh-cmdline'), { recursive: true, force: true })
 
     expect(() => verifyWindowsInstaller({ desktopRoot: value.root, version: '2.0.0' }))
       .toThrow(`missing root @deepseek-ai/dsh-cmdline@${DSH_VERSION}`)

@@ -107,7 +107,7 @@ try {
   await returnedPersonal.getByRole('button',{name:'卸载',exact:true}).click();
   await returnedPersonal.getByText('workdsh-enterprise-connection',{exact:false}).first().waitFor({state:'hidden',timeout:60000});
   report.checks.uninstalledThroughOfficialUi=true;
-  const personalManifest=JSON.parse(readFileSync(join(env.WORKDSH_DESKTOP_USER_DATA,'dsh-home/profiles/kaiwu/package.json'),'utf8'));
+  const personalManifest=JSON.parse(readFileSync(join(env.WORKDSH_DESKTOP_USER_DATA,'dsh-home/profiles/junstack/package.json'),'utf8'));
   report.checks.enterpriseDependencyRemoved=!personalManifest.dependencies?.['workdsh-enterprise-connection'];
   await returnedPersonal.getByRole('button',{name:'添加插件',exact:true}).click();
   await returnedPersonal.getByPlaceholder('例如 dsh-plugin-whale-pet').fill(archive);
@@ -117,7 +117,7 @@ try {
   await returnedPersonal.getByText('插件安装中…',{exact:true}).waitFor({state:'hidden',timeout:180000});
   report.checks.reinstalledThroughOfficialUi=true;
  }else{
-  const bundledConnection=join(app,'Contents/Resources/workdsh-runtime/profiles/kaiwu/node_modules/workdsh-enterprise-connection/package.json')
+  const bundledConnection=join(app,'Contents/Resources/workdsh-runtime/profiles/junstack/node_modules/workdsh-enterprise-connection/package.json')
   report.checks.bundledEnterpriseConnectionPresent=existsSync(bundledConnection)
   if(!report.checks.bundledEnterpriseConnectionPresent) throw new Error('Packaged Profile is missing workdsh-enterprise-connection')
  }

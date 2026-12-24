@@ -1,5 +1,5 @@
-export const librarySelectionChangedEvent = 'kaiwu:library-selection-changed';
-export const libraryPickerRequestedEvent = 'kaiwu:library-picker-requested';
+export const librarySelectionChangedEvent = 'junstack:library-selection-changed';
+export const libraryPickerRequestedEvent = 'junstack:library-picker-requested';
 
 export function notifyLibrarySelectionChanged(sessionId: string): void {
   window.dispatchEvent(new CustomEvent(librarySelectionChangedEvent, { detail: { sessionId } }));

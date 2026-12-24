@@ -30,16 +30,16 @@ const workspace = () => mkdtempSync(join(tmpdir(), 'workdsh-instance-'))
 test('a materialized profile carries the three contract files', () => {
   const root = workspace()
   try {
-    const directory = profileDirectoryOf(root, 'kaiwu')
+    const directory = profileDirectoryOf(root, 'junstack')
     const { written } = materializeProfile(directory, {
-      name: 'dsh-profile-kaiwu',
+      name: 'dsh-profile-junstack',
       bundles: ['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-web-app'],
       patch: '- insert:\n    - id: demo\n',
     })
     assert.deepEqual(written.sort(), ['cordis.patch.yml', 'cordis.yml', 'package.json'])
     assert.equal(readFileSync(join(directory, 'cordis.yml'), 'utf8'), '[]\n')
     const manifest = readProfileManifest(directory)
-    assert.equal(manifest.name, 'dsh-profile-kaiwu')
+    assert.equal(manifest.name, 'dsh-profile-junstack')
     assert.equal(manifest.private, true)
     assert.deepEqual(manifest.dsh.profile.bundles, ['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-web-app'])
     assert.equal(readFileSync(join(directory, 'cordis.patch.yml'), 'utf8'), '- insert:\n    - id: demo\n')
@@ -239,7 +239,7 @@ test('a missing input is a stable revision, not a crash', () => {
 test('a product default is seeded into a pristine patch chain and keeps its comments', () => {
   const root = workspace()
   try {
-    const directory = profileDirectoryOf(root, 'kaiwu')
+    const directory = profileDirectoryOf(root, 'junstack')
     materializeProfile(directory, { name: 'p', bundles: ['a'], patch: '# the layer this module created\n[]\n' })
     const rows = '- id: mnemon\n  config:\n    writeEnabled: true\n- id: mnemon-source-skills\n  disabled: true\n'
     assert.equal(seedProfileDefaults(directory, rows), true)
@@ -257,7 +257,7 @@ test('a product default is seeded into a pristine patch chain and keeps its comm
 test('a seed appends to a layer somebody else wrote, and removes nothing', () => {
   const root = workspace()
   try {
-    const directory = profileDirectoryOf(root, 'kaiwu')
+    const directory = profileDirectoryOf(root, 'junstack')
     const written = '- id: dsh-context\n  config:\n    defaultPlacement: tab\n'
     materializeProfile(directory, { name: 'p', bundles: ['a'], patch: written })
     assert.equal(seedProfileDefaults(directory, '- id: mnemon\n  config: {}\n'), true)
@@ -272,7 +272,7 @@ test('a seed appends to a layer somebody else wrote, and removes nothing', () =>
 test('a default whose ids are already present is left alone', () => {
   const root = workspace()
   try {
-    const directory = profileDirectoryOf(root, 'kaiwu')
+    const directory = profileDirectoryOf(root, 'junstack')
     materializeProfile(directory, { name: 'p', bundles: ['a'], patch: '- id: mnemon\n  config:\n    writeEnabled: false\n' })
     const before = readFileSync(join(directory, 'cordis.patch.yml'), 'utf8')
     assert.equal(seedProfileDefaults(directory, '- id: mnemon\n  config:\n    writeEnabled: true\n'), false)

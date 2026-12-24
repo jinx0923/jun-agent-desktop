@@ -8,7 +8,7 @@ import * as yaml from 'js-yaml'
 const HOST = '127.0.0.1'
 const STATE_FILE = '.workdsh-loopback.json'
 const PATCH_FILE = '.workdsh-loopback.patch.yml'
-/** Official DSH Desktop historically binds here; kaiwu must not share it. */
+/** Official DSH Desktop historically binds here; junstack must not share it. */
 const LEGACY_OFFICIAL_PORT = 3080
 // The carrier's lightweight declaration exposes load/dump only; retain a
 // bundled module import for the schema API instead of an external require.
@@ -74,8 +74,8 @@ export async function prepareRuntimePort(home: string, userPatchFiles: string[],
   await mkdir(home, { recursive: true, mode: 0o700 })
   const state = join(home, STATE_FILE)
   let port = await savedPort(state)
-  // Early kaiwu Homes reused official DSH's 3080 and collide when both apps run.
-  // One-time migrate those records onto the kaiwu preferred port (default 15200).
+  // Early junstack Homes reused official DSH's 3080 and collide when both apps run.
+  // One-time migrate those records onto the junstack preferred port (default 15200).
   if (port === LEGACY_OFFICIAL_PORT && preferredPort !== LEGACY_OFFICIAL_PORT) {
     const migrated = await availablePort(preferredPort) ?? await availablePort(0)
     if (migrated === undefined) throw new Error('无法为工作区分配本机端口，请稍后重试。')

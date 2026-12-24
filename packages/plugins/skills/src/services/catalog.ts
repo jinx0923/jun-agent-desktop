@@ -124,11 +124,11 @@ export class SkillCatalogStore {
       'workdsh-excel-design': 'Excel 表格设计',
       'workdsh-web-design': '网页设计与制作',
       'workdsh-pdf-design': 'PDF 文档设计',
-      'kubercon-deploy': '钧智容器云装机',
-      'kubercon-kubectl': '钧智容器云运维',
+      'kubestack-deploy': 'KubeStack 容器云装机',
+      'kubestack-kubectl': 'KubeStack 容器云运维',
       'libtv-skill': 'LibTV 生图生视频',
       'expense-invoices': '报销材料与打印清单',
-      'changqingyun-product-intro': '钧智产品介绍',
+      'junstack-product-intro': '钧智产品介绍',
     };
     for (const [name, title] of Object.entries(builtinTitles)) {
       if (installed.has(name) && (!rows.get(name)?.title || rows.get(name)?.title === name)) rows.set(name, { ...rows.get(name), title });

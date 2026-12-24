@@ -12,7 +12,7 @@ import { pnpmEntryPoint } from '../../../scripts/pnpm-entry.mjs'
 import { CATALOG_PACKAGES, catalogDependencies, catalogDependencySpec, ENTERPRISE_PACKAGES, PACKAGE_DIRECTORIES, PERSONAL_DEFAULT_EXTRA_BUNDLES, PRODUCT_PACKAGES, RELEASE_PACKAGES } from './workdsh-package-boundary.mjs'
 
 test('release bootstrap installs dependencies before loading package validators', () => {
-  const directory = mkdtempSync(join(tmpdir(), 'kaiwu clean release '))
+  const directory = mkdtempSync(join(tmpdir(), 'junstack clean release '))
   const root = fileURLToPath(new URL('../../..', import.meta.url))
   try {
     for (const relative of [
@@ -79,7 +79,7 @@ test('release bootstrap drives a machine-provided pnpm when the workspace is not
   )
 })
 
-test('accepts a kaiwu release aligned with the pinned DSH runtime', () => {
+test('accepts a junstack release aligned with the pinned DSH runtime', () => {
   assert.doesNotThrow(() => verifyProfileRelease({
     harness: DSH_VERSION,
     runtimeOverrides: { '@deepseek-ai/dsh': DSH_VERSION, 'other-package': '1.0.0' },
@@ -96,7 +96,7 @@ test('rejects a release that carries no product-owned official-version pins', ()
   assert.doesNotThrow(() => verifyRuntimeOverrides({ '@deepseek-ai/dsh': DSH_VERSION }, DSH_VERSION, ['@deepseek-ai/cosmokit', '@deepseek-ai/libreoffice-kit-win32-x64']))
 })
 
-test('rejects an older kaiwu release instead of relabeling its compatibility', () => {
+test('rejects an older junstack release instead of relabeling its compatibility', () => {
   assert.throws(() => verifyProfileRelease({ harness: 'obsolete-dsh-version' }, DSH_VERSION), /targets DSH/)
   assert.throws(() => verifyProfileRelease({
     harness: DSH_VERSION,
@@ -104,7 +104,7 @@ test('rejects an older kaiwu release instead of relabeling its compatibility', (
   }, DSH_VERSION), /overrides @deepseek-ai\/dsh-agent/)
 })
 
-test('rejects a kaiwu package built against another DSH version', () => {
+test('rejects a junstack package built against another DSH version', () => {
   assert.doesNotThrow(() => verifyPackageDshReferences({
     name: 'workdsh-plugin-experts',
     peerDependencies: { '@deepseek-ai/dsh-agent': DSH_VERSION },

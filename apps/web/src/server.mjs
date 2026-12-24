@@ -1,5 +1,5 @@
 /**
- * The praxis Web front door: identity, authorization and routing.
+ * The JunStack Web front door handles identity, authorization and routing.
  *
  * Every request is one of four things:
  *

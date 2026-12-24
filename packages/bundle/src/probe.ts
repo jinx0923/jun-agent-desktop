@@ -13,12 +13,12 @@ export const inject = ['connection', 'tools', 'agents', 'attachments', 'systemPr
 export function apply(ctx: Context): void {
   registerBrowserView(ctx);
   ctx.effect(() => ctx.systemPrompt.section({
-    name: 'kaiwu:browser-in-sidebar',
+    name: 'junstack:browser-in-sidebar',
     order: ctx.systemPrompt.getSectionOrder('TOOL_REPORT'),
     text: 'For website browsing and page interaction in 钧智, use the available Playwright MCP browser tools. They keep the live Agent Session page visible and operable in the right sidebar. Use native computer control for other desktop apps, or when the user explicitly asks to operate an existing external browser. Do not launch a separate visible system browser for an ordinary website task.',
   }), 'workdsh.browser-view.prompt');
   ctx.effect(() => {
-    process.stdout.write('[kaiwu:probe] activated\n');
-    return () => process.stdout.write('[kaiwu:probe] disposed\n');
+    process.stdout.write('[junstack:probe] activated\n');
+    return () => process.stdout.write('[junstack:probe] disposed\n');
   });
 }

@@ -1,6 +1,6 @@
-# praxis Web
+# JunStack Web
 
-One praxis Web deployment **is** one organization. Inside it, every member is a
+Each JunStack Web deployment serves one organization. Inside it, every member is a
 separate operating-system process with their own `DSH_HOME`, so sessions, files,
 attachments, credentials and logs never meet.
 

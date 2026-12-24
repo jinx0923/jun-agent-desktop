@@ -8,11 +8,11 @@ import { fileURLToPath } from 'node:url'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const runtime = join(root, 'build', 'workdsh-runtime')
-const profile = join(runtime, 'profiles', 'kaiwu')
+const profile = join(runtime, 'profiles', 'junstack')
 const primary = join(runtime, 'primary-runtime')
 const node = join(primary, 'dependencies', 'node', 'bin', process.platform === 'win32' ? 'node.exe' : 'node')
 for (const path of [join(root, 'lib', 'workdsh-main.js'), profile, node, primary]) {
-  if (!existsSync(path)) throw new Error(`kaiwu development runtime is missing: ${path}. Run pnpm dev first.`)
+  if (!existsSync(path)) throw new Error(`junstack development runtime is missing: ${path}. Run pnpm dev first.`)
 }
 
 const require = createRequire(import.meta.url)

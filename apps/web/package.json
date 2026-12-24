@@ -3,7 +3,7 @@
   "version": "0.2.0",
   "private": true,
   "type": "module",
-  "description": "praxis Web instance: one organization, one Host process per member.",
+  "description": "JunStack Web serves one organization with one Host process per member.",
   "main": "./src/server.mjs",
   "exports": {
     ".": "./src/server.mjs",

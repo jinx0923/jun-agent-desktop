@@ -57,9 +57,9 @@ it('gives independent Homes different available ports while both official origin
 })
 
 it('leaves explicit profile/Home/launcher webserver configuration and expressions untouched', async () => {
-  for (const filename of ['profiles/kaiwu/cordis.yml', 'profiles/kaiwu/cordis.patch.yml', 'cordis.yml', 'cordis.patch.yml', 'explicit.patch.yml']) {
+  for (const filename of ['profiles/junstack/cordis.yml', 'profiles/junstack/cordis.patch.yml', 'cordis.yml', 'cordis.patch.yml', 'explicit.patch.yml']) {
     const directory = await home(), file = join(directory, filename)
-    await mkdir(join(directory, 'profiles/kaiwu'), { recursive: true })
+    await mkdir(join(directory, 'profiles/junstack'), { recursive: true })
     const user = '# explicit user config\n- id: webserver\n  config:\n    host: 127.0.0.1\n    port: !!js "throw new Error(\'must-not-evaluate\')"\n'
     await writeFile(file, user)
     expect(await prepareRuntimePort(directory, [file], { preferredPort: 0 })).toEqual({ managed: false })
@@ -97,7 +97,7 @@ it('keeps a legacy Home on its original port and refuses a busy origin before cr
   expect(JSON.parse(await readFile(join(directory, '.workdsh-loopback.json'), 'utf8')).port).toBe(originalPort)
 })
 
-it('migrates a Home that still records official DSH port 3080 onto the kaiwu preferred port', async () => {
+it('migrates a Home that still records official DSH port 3080 onto the junstack preferred port', async () => {
   const directory = await home()
   const preferred = await occupied(0)
   await new Promise<void>((resolve, reject) => servers.at(-1)!.close(error => error ? reject(error) : resolve()))

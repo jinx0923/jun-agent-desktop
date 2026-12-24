@@ -60,6 +60,23 @@ pnpm check:desktop-dsh-alignment
 
 官方 Desktop 归档单独提供 Node、pnpm、Python、Office 资源和预编译命令工具，每个目标记录实际归档版本、URL、大小和 SHA-512。上游尚未发布 Intel `rc.2` 归档，因此 Intel 工具明确使用官方 `0.2.1-rc.1` 归档并保留原始运行时元数据。这不会降级 DSH npm 包，也不启用自动回退；Intel 发行仍须通过实际安装包 x64 Resources 的验证。
 
+## GitHub 联合发布
+
+两个仓库平时可以独立推送到 GitHub 的 `main`。需要在同一个 Release 提供桌面端和企业后台时，按以下顺序发布。
+
+1. 在 `jinx0923/jun-agent-enterprise` 的 `main` 上完成一次 **Admin CI**。后台有新改动时先合入后台代码，也可以在 Actions 手动重跑 `main`。确认运行成功且有 `junstack-admin-candidate`，记录运行页面 `/actions/runs/` 后的数字和该次运行的完整提交 SHA。该产物保留 7 天。
+2. 首次联合发布，在 `jinx0923/jun-agent-desktop` 的仓库 **Settings → Secrets and variables → Actions** 添加 `ENTERPRISE_ARTIFACTS_TOKEN`。该凭据需要对 Enterprise 仓库的 **Actions** 有读取权限。
+3. 给准备发布的 Desktop 标签添加对应的发布说明和后台选择文件。以 `desktop-v3.6.0` 为例，在 `.github/release-notes/desktop-v3.6.0.md` 写发布说明，并创建 `.github/release-notes/desktop-v3.6.0.enterprise.json`。以下两项替换为步骤 1 记录的值，`runId` 保持 JSON 字符串。
+
+   ```json
+   { "runId": "123456789", "sourceCommit": "0123456789abcdef0123456789abcdef01234567" }
+   ```
+
+4. 将这些文件和发布版本变更合入 GitHub 的 `main`。从 `main` 可达的发布提交创建 `desktop-v<版本>` 标签并推送到 GitHub。标签版本应与 `apps/desktop/package.json` 一致。
+5. Desktop CI 成功后，到 Desktop 仓库的 **Releases** 下载各平台安装包、企业连接插件和 `junstack-admin-candidate.zip`。发布附件还包含后台来源记录和校验文件。管理员在服务器上部署后台，员工在各自电脑安装 Desktop。
+
+未提供 `.enterprise.json` 时仍可发布 Desktop。提供了该文件时，后台运行记录、产物和校验文件都必须通过检查。联合发布收集的是后台候选 ZIP，纯内网用的 Docker 离线包由 Enterprise 的 **Offline field bundle** 单独构建。
+
 ## CNB 构建与下载
 
 在 CNB 根组织的「组织设置 → 构建节点」注册 Windows x64 和 macOS Runner。Runner 服务账号的 `PATH` 需要包含 Git、Node.js `>=24.9.0` 和 pnpm `11.28.5`。构建机需要能下载 Electron、官方 DSH 归档以及工作区依赖。用下表的标签把任务分配给对应机器。
@@ -72,10 +89,10 @@ pnpm check:desktop-dsh-alignment
 
 推送到 `junstack/main` 会生成预览安装包。进入 CNB 仓库该次提交的详情，从提交附件下载对应的 `.exe` 或 `.dmg`。文件名包含提交号，附件保留 14 天。预览包用于测试。Windows 包未做 Authenticode 签名，macOS 预览包未做 Apple 公证。
 
-安装界面、快捷方式和 macOS 应用显示「钧智」，交付文件使用 `junstack-` 前缀。Electron 的应用标识沿用 `io.kaiwu.desktop`，以保留安装和系统识别身份。Windows 从旧版升级前请先退出旧应用。macOS 用 Finder 拖拽安装时，旧的 `开物Praxis.app` 和新的 `钧智.app` 使用不同文件名，可能同时留在「应用程序」中。
+安装界面、快捷方式和 macOS 应用显示「钧智」，交付文件使用 `junstack-` 前缀。Electron 的应用标识为 `io.junstack.desktop`。
 
 正式发布从 CNB 默认分支可达的提交推送 `desktop-v<版本>` 标签。版本须与 `apps/desktop/package.json` 一致，对应的 `.github/release-notes/<标签>.md` 须有正文。正式 macOS Runner 使用对应的架构标签和 `desktop-macos-signing`，并把这类节点限制给受信任的发布任务。使用现有 `dist:mac` 脚本支持的 Developer ID Application 签名和 Apple 公证凭据，配置在专用 Runner 或从 CNB 密钥仓库仅注入发布任务。三个安装包通过各自的打包校验并上传后，CNB Release 才会发布，并提供 `SHA256SUMS`。Windows 正式包沿用仓库的未签名打包流程。
 
-对外产品身份为 **junstack**，界面显示 **钧智**。相对上游 WorkDSH 的品牌与体验修改（打包名、连接页、Profile 补丁、升级核对清单）集中记录在 [`scripts/praxis/README.md`](../../scripts/praxis/README.md)；合入上游新版本后按该清单恢复被冲掉的覆盖，而不是只搜零散 diff。
+对外产品名为 **JunStack**，界面显示 **钧智**。相对上游 WorkDSH 的品牌与体验修改，包括打包名、连接页、Profile 补丁和升级核对清单，集中记录在 [`scripts/praxis/README.md`](../../scripts/praxis/README.md)。合入上游新版本后，按清单恢复被覆盖的修改。
 
-外壳源码与打包脚本位于本目录，共享 junstack 功能源码位于仓库 `packages/`。官方 DSH 通过已发布包接入，不检出其源码。企业管理与模型转发由独立的 kaiwu Admin 仓库负责。
+外壳源码与打包脚本位于本目录，共享 junstack 功能源码位于仓库 `packages/`。官方 DSH 通过已发布包接入，不检出其源码。企业管理与模型转发由独立的企业管理后台仓库负责。

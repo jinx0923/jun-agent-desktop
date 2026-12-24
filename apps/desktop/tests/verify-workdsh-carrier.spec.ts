@@ -61,8 +61,8 @@ describe('final copied public SDK exports', () => {
   it('uses the real resource filter to preserve declarations, and rejects a missing copied SDK type', () => {
     const root = mkdtempSync(join(tmpdir(), 'workdsh-copied-sdk-'))
     const source = join(root, 'build/workdsh-runtime')
-    const resources = join(root, 'kaiwu.app/Contents/Resources/workdsh-runtime')
-    const relativeProfile = 'profiles/kaiwu'
+    const resources = join(root, 'junstack.app/Contents/Resources/workdsh-runtime')
+    const relativeProfile = 'profiles/junstack'
     const sdk = 'workdsh-plugin-workbenches'
     const relativePackage = join(relativeProfile, 'node_modules', sdk)
     try {

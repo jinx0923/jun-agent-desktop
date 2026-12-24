@@ -54,7 +54,7 @@ test('the composition names the same DSH version as the locked upstream release'
 })
 
 test('a built installation matches the composition it would serve', t => {
-  const profile = join(REPOSITORY_ROOT, 'apps', 'desktop', 'build', 'workdsh-runtime', 'profiles', 'kaiwu')
+  const profile = join(REPOSITORY_ROOT, 'apps', 'desktop', 'build', 'workdsh-runtime', 'profiles', 'junstack')
   const manifest = join(profile, 'package.json')
   if (!existsSync(manifest) || !existsSync(join(profile, 'profile-installation.json'))) {
     // A source checkout has no installation; the desktop build produces it.

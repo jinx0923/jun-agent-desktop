@@ -24,7 +24,7 @@ export function DiagnosticsPanel({ inspect, returnToConversation }: DiagnosticsP
     inspect().then(
       result => { if (current) setState({ busy: false, result }); },
       (error: unknown) => {
-        console.error('[kaiwu:diagnostics] Remote failed', error instanceof Error ? error.message : 'unknown');
+        console.error('[junstack:diagnostics] Remote failed', error instanceof Error ? error.message : 'unknown');
         if (current) setState({ busy: false, error: '读取失败，请检查 Host 连接后重试。' });
       },
     );

@@ -59,7 +59,7 @@ const commit = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, env: buil
 const releaseDirectory = join(root, 'apps/desktop', 'build', `workdsh-profile-release-${source}-${commit.slice(0, 12)}-${Date.now()}`)
 
 if (source === 'local') {
-  runPnpm('Build the shared kaiwu packages', ['-r', '--filter', './packages/**', 'run', 'build'])
+  runPnpm('Build the shared junstack packages', ['-r', '--filter', './packages/**', 'run', 'build'])
   run('Pack this commit\'s Desktop feature composition', process.execPath, [join(root, 'apps/desktop', 'scripts', 'pack-workdsh-profile.mjs'), packagesRoot, releaseDirectory])
   run('Pack enterprise connection delivery archive', process.execPath, [join(packagesRoot, 'tooling', 'scripts', 'pack-enterprise-connection.mjs'), join(releaseDirectory, 'enterprise-plugins')])
   const desktopManifestPath = join(releaseDirectory, 'release-manifest.json')
@@ -93,7 +93,7 @@ if (source === 'local') {
 }
 
 const runtimeEnv = { ...buildEnv, WORKDSH_RELEASE_DIRECTORY: releaseDirectory }
-runPnpm('Prepare the single kaiwu DSH Profile', ['--filter', 'dsh-plugin-desktop', 'prepare:workdsh-runtime'], { env: runtimeEnv })
+runPnpm('Prepare the single junstack DSH Profile', ['--filter', 'dsh-plugin-desktop', 'prepare:workdsh-runtime'], { env: runtimeEnv })
 runPnpm('Prepare bundled Python and Node.js', ['--filter', 'dsh-plugin-desktop', 'prepare:workdsh-primary-runtime'], { env: runtimeEnv })
 runPnpm('Prepare official command management adapters', ['--filter', 'dsh-plugin-desktop', 'prepare:workdsh-command'], { env: runtimeEnv })
 const installerScript = platform === 'win32' ? 'package-win.ts' : signedMac ? 'release-mac.ts' : 'package-mac.ts'
@@ -105,4 +105,4 @@ run('Build the Desktop installer', process.execPath, [join(desktopScripts, insta
   },
 })
 
-console.log(`\nDesktop package completed using ${source === 'local' ? 'this commit\'s kaiwu packages' : 'the published kaiwu Profile'}.`)
+console.log(`\nDesktop package completed using ${source === 'local' ? 'this commit\'s junstack packages' : 'the published junstack Profile'}.`)

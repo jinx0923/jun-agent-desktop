@@ -14,3 +14,4 @@ build/external-plugins/
 
 build/deployment/
 build/kaiwu-*
+build/junstack-*

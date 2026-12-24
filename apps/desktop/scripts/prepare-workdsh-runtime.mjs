@@ -46,7 +46,7 @@ const contextDefaults = readFileSync(join(sharedDefaults, contextDefaultsFile), 
 const mnemonDefaultsFile = 'praxis-default-mnemon.patch.yml'
 const mnemonDefaults = readFileSync(join(sharedDefaults, mnemonDefaultsFile), 'utf8')
 const output = join(desktopRoot, 'build/workdsh-runtime')
-const profile = join(output, 'profiles/kaiwu')
+const profile = join(output, 'profiles/junstack')
 const legacyProfile = join(output, 'profiles/workdsh')
 if (existsSync(legacyProfile) && !existsSync(profile)) renameSync(legacyProfile, profile)
 const cache = join(output, 'package-cache')
@@ -185,7 +185,7 @@ function verifyInstalled() {
   if (readFileSync(defaultsPath, 'utf8') !== contextDefaults) throw new Error('Packaged context defaults differ from source')
   const mnemonDefaultsPath = join(profile, mnemonDefaultsFile)
   if (readFileSync(mnemonDefaultsPath, 'utf8') !== mnemonDefaults) throw new Error('Packaged mnemon defaults differ from source')
-  const config = spawnSync(process.execPath, [cli, '--profile', 'kaiwu', '--patch', defaultsPath, '--dump-config'], { env: { ...process.env, DSH_HOME: output }, encoding: 'utf8', timeout: 120_000, maxBuffer: 8 * 1024 * 1024 })
+  const config = spawnSync(process.execPath, [cli, '--profile', 'junstack', '--patch', defaultsPath, '--dump-config'], { env: { ...process.env, DSH_HOME: output }, encoding: 'utf8', timeout: 120_000, maxBuffer: 8 * 1024 * 1024 })
   if (config.error || config.status !== 0) throw new Error('Official runtime composition failed: ' + (config.error ?? config.stderr))
   verifyOfficialWebPackages(manifest, profile, config.stdout)
   verifyDefaultComposition(config.stdout)
@@ -264,7 +264,7 @@ function timed(label, step) {
 const pnpmInProfile = (...args) => run(process.platform === 'win32' ? 'npx.cmd' : 'npx', ['--yes', `pnpm@${OFFICIAL_PNPM_VERSION}`, '--dir', profile, ...args], { shell: process.platform === 'win32' })
 /**
  * Everything in the marker except our own archives' bytes. When only those changed
- * (the everyday "edited a kaiwu plugin" case), the official runtime, catalog and
+ * (the everyday "edited a junstack plugin" case), the official runtime, catalog and
  * overrides are already right and only the owned packages need replacing.
  */
 function markerBase(serialized) {
@@ -410,7 +410,7 @@ if (!prepared) {
     // as null. Fail closed instead: a Profile without its official-version pins is
     // not a releasable installation.
     const overrideTable = Object.entries(manifest.runtimeOverrides ?? {})
-    if (overrideTable.length === 0) throw new Error('kaiwu release carries no product-owned runtime overrides; repack the Profile with scripts/pack-workdsh-profile.mjs')
+    if (overrideTable.length === 0) throw new Error('junstack release carries no product-owned runtime overrides; repack the Profile with scripts/pack-workdsh-profile.mjs')
     const overrides = overrideTable.map(([name, version]) => `  ${JSON.stringify(name)}: ${JSON.stringify(version)}`).join('\n')
     writeFileSync(join(profile, 'pnpm-workspace.yaml'), 'autoInstallPeers: true\nstrictPeerDependencies: false\n' + runtimeArchitectureYaml(architecture) + 'overrides:\n' + overrides + '\n')
     timed('pnpm install (full)', () => pnpmInProfile('install', '--prod', '--ignore-scripts'))
@@ -469,7 +469,7 @@ if (!prepared) {
       rmSync(output, { recursive: true, force: true })
       if (existsSync(backup)) renameSync(backup, output)
     } catch (rollback) {
-      console.error(`kaiwu runtime rollback failed (${String(rollback)}); the previous runtime is still at ${backup}`)
+      console.error(`junstack runtime rollback failed (${String(rollback)}); the previous runtime is still at ${backup}`)
     }
     throw error
   }

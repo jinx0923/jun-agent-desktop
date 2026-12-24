@@ -20,7 +20,7 @@ import { readInstalledCatalog } from './build-pi-ai-catalog.mjs'
 
 const repositoryRoot = fileURLToPath(new URL('..', import.meta.url))
 const snapshotFile = join(repositoryRoot, 'profiles', 'shared', 'pi-ai-catalog.json')
-const installation = join(repositoryRoot, 'apps', 'desktop', 'build', 'workdsh-runtime', 'profiles', 'kaiwu')
+const installation = join(repositoryRoot, 'apps', 'desktop', 'build', 'workdsh-runtime', 'profiles', 'junstack')
 
 const snapshot = JSON.parse(readFileSync(snapshotFile, 'utf8'))
 

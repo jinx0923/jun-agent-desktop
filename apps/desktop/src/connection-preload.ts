@@ -26,7 +26,7 @@ function applyLoadingUpdate(payload: LoadingUpdate): void {
   }
 }
 
-ipcRenderer.on('kaiwu:loading-step', (_event, payload: LoadingUpdate) => {
+ipcRenderer.on('junstack:loading-step', (_event, payload: LoadingUpdate) => {
   pendingLoading = payload
   if (domReady) applyLoadingUpdate(payload)
 })
@@ -82,7 +82,7 @@ window.addEventListener('DOMContentLoaded', () => {
     setStatus('正在核验企业账号并准备本机运行…', 'info')
     for (const button of form.querySelectorAll('button')) button.disabled = true
     try {
-      const result = await ipcRenderer.invoke('kaiwu:enterprise-login', value) as { error?: string }
+      const result = await ipcRenderer.invoke('junstack:enterprise-login', value) as { error?: string }
       if (result.error) setStatus(result.error, 'error')
       else setStatus('正在启动本机钧智 Agent…', 'info')
     } catch { setStatus('无法完成操作，请返回入口后重试', 'error') }

@@ -8,7 +8,7 @@ const roots: string[] = []
 afterEach(() => { for (const root of roots.splice(0)) rmSync(root, { recursive: true, force: true }) })
 function fixture() {
   const root = mkdtempSync(join(tmpdir(), 'desktop-profile-')); roots.push(root)
-  const source = join(root, 'bundle', 'profiles', 'kaiwu'), home = join(root, 'home')
+  const source = join(root, 'bundle', 'profiles', 'junstack'), home = join(root, 'home')
   mkdirSync(join(source, 'node_modules/@deepseek-ai/dsh/lib'), { recursive: true })
   mkdirSync(join(source, 'node_modules/pnpm/bin'), { recursive: true })
   writeFileSync(join(source, 'node_modules/@deepseek-ai/dsh/package.json'), JSON.stringify({ version: '0.2.0-rc.2' }))
@@ -77,7 +77,7 @@ it('migrates legacy Homes carrying workdsh-enterprise-connection without schedul
     dependencies: { 'workdsh-enterprise-connection': spec },
     dsh: { profile: { bundles: [...base.dsh.profile.bundles, 'workdsh-enterprise-connection'] } },
   }
-  const profileDir = join(home, 'profiles', 'kaiwu')
+  const profileDir = join(home, 'profiles', 'junstack')
   mkdirSync(join(profileDir, 'node_modules', 'workdsh-enterprise-connection'), { recursive: true })
   writeFileSync(join(profileDir, 'node_modules', 'workdsh-enterprise-connection', 'package.json'), JSON.stringify({ name: 'workdsh-enterprise-connection' }))
   writeFileSync(join(profileDir, 'package.json'), JSON.stringify(legacyBase))
@@ -128,7 +128,7 @@ it('on overlay upgrade replaces dsh-living-memory with dsh-mnemon in personal an
 
   // Enterprise Home uses the same materializeRuntimeProfile path.
   const enterpriseHome = join(home, '..', 'enterprise-home')
-  mkdirSync(join(enterpriseHome, 'profiles', 'kaiwu'), { recursive: true })
+  mkdirSync(join(enterpriseHome, 'profiles', 'junstack'), { recursive: true })
   writeFileSync(join(source, 'package.json'), JSON.stringify({
     ...base,
     dsh: { profile: { bundles: ['@deepseek-ai/dsh-base', 'workdsh-plugin-skills', 'dsh-living-memory'] } },
@@ -250,8 +250,8 @@ it('remounts dsh-session-cleaner and heals broken archive shadows in personal an
 
 it('strips dsh-email sidebar/workbench registration while keeping 设置', () => {
   const { home } = fixture()
-  const client = join(home, 'profiles/kaiwu/node_modules/dsh-email/lib/client.js')
-  mkdirSync(join(home, 'profiles/kaiwu/node_modules/dsh-email/lib'), { recursive: true })
+  const client = join(home, 'profiles/junstack/node_modules/dsh-email/lib/client.js')
+  mkdirSync(join(home, 'profiles/junstack/node_modules/dsh-email/lib'), { recursive: true })
   const sidebar = "ctx.slots.inject('sidebar.panellist', () => ctx.slots.register({ name: 'sidebar.panellist', id, order, label }, function WorkbenchIcon({ size }) { return h(Icon, { name: icon, size }); }));"
   const workbench = "W.register(ctx,{id:'dsh-email.workbench',label:()=>dt('邮件','Email'),icon:'mail',component:EmailSettingsSection,order:54});"
   writeFileSync(client, `${sidebar}\n${workbench}\nctx.slots.inject("settings.section", () => null);\n`)
@@ -267,19 +267,19 @@ it('strips dsh-email sidebar/workbench registration while keeping 设置', () =>
 it('rewrites MinerU drag-drop session lookup to mainView retention', () => {
   const { home, source } = fixture()
   const broken = 'var currentSession = function () { return ctx.sessions.list.getSnapshot().current; };'
-  for (const root of [join(home, 'profiles/kaiwu'), source]) {
+  for (const root of [join(home, 'profiles/junstack'), source]) {
     const client = join(root, 'node_modules/dsh-mineru/lib/client.js')
     mkdirSync(dirname(client), { recursive: true })
     writeFileSync(client, `prefix\n${broken}\nsuffix\n`)
   }
   fixMineruDropSession(home, source)
-  for (const root of [join(home, 'profiles/kaiwu'), source]) {
+  for (const root of [join(home, 'profiles/junstack'), source]) {
     const next = readFileSync(join(root, 'node_modules/dsh-mineru/lib/client.js'), 'utf8')
     expect(next).toContain('retainedBy.mainView')
     expect(next).not.toContain('getSnapshot().current; };')
   }
   fixMineruDropSession(home, source)
-  expect(readFileSync(join(home, 'profiles/kaiwu/node_modules/dsh-mineru/lib/client.js'), 'utf8')).toContain('retainedBy.mainView')
+  expect(readFileSync(join(home, 'profiles/junstack/node_modules/dsh-mineru/lib/client.js'), 'utf8')).toContain('retainedBy.mainView')
 })
 
 it('isolates account/backend directories, device records and credential/skill environments', () => {

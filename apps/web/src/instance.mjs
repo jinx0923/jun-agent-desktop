@@ -1,5 +1,5 @@
 /**
- * One praxis Web instance is one organization.
+ * Each JunStack Web instance serves one organization.
  *
  * The isolation unit is "a process plus a `DSH_HOME`", so the instance owns:
  *
@@ -124,7 +124,7 @@ function sharedDefault(file) {
 /**
  * The bundles an organization may switch off to save resources.
  *
- * Only the community catalog is switchable: the official bundles and the kaiwu
+ * Only the community catalog is switchable: the official bundles and the junstack
  * product features are the product, not a resource valve. A deployment that wants a
  * smaller composition builds a smaller installation.
  */

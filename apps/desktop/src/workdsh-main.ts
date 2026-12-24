@@ -10,7 +10,6 @@ import {
   rmSync,
   writeFileSync,
 } from 'node:fs'
-import { homedir } from 'node:os'
 import { isAbsolute, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { connectionEntryHtml, enterpriseLoginHtml, connectionLoadingHtml, connectionWindowTitle, type ConnectionLoadingKind, type ConnectionLoadingStep } from './connection-entry.ts'
@@ -25,11 +24,12 @@ import { createRuntimeOutputRedactor, redactRuntimeOutput, runtimeFailureDetail,
 import { cleanOwnedProcessTree, stopOwnedProcess, trackOwnedProcess } from './owned-process.ts'
 import { prepareRuntimePort, runtimePortConflict } from './runtime-port.ts'
 import { runOfficialCommand } from './official-command.ts'
+import { desktopUserDataDirectory } from './desktop-user-data.ts'
 
 /** DSH logical profile and materialized user-home directory (`profiles/<name>`). */
-const PROFILE_NAME = 'kaiwu'
+const PROFILE_NAME = 'junstack'
 /** Immutable bundled Profile directory under `workdsh-runtime` (prepared + packed). */
-const BUNDLED_PROFILE_NAME = 'kaiwu'
+const BUNDLED_PROFILE_NAME = 'junstack'
 const READY_PATTERN = /dsh web:\s+(http:\/\/127\.0\.0\.1:\d+\/?\?token=[^\s]+)/u
 
 let runtime: ChildProcess | undefined
@@ -149,7 +149,7 @@ function openWindow(url: string, connection: DesktopConnection = { mode: 'person
   entrySurface = carrier
   window.on('page-title-updated', (event, title) => {
     event.preventDefault()
-    const next = title.replace(/开物[ \t]*Praxis|DeepSeek Harness|WorkDSH|kaiwu/giu, '钧智')
+    const next = title.replace(/开物[ \t]*Praxis|DeepSeek Harness|WorkDSH|junstack/giu, '钧智')
     page.setTitle(carrier ? connectionWindowTitle : (next.length > 0 ? next : '钧智'))
   })
   if (connection.mode === 'enterprise') enterpriseWindows.add(page)
@@ -223,7 +223,7 @@ function localOnlyInstall(profileDir: string): boolean {
 function updateLoadingStep(page: BrowserWindow | undefined, kind: ConnectionLoadingKind, step: ConnectionLoadingStep): void {
   if (!page || page.isDestroyed()) return
   const contents = page.webContents as { send?: (channel: string, ...args: unknown[]) => void }
-  contents.send?.('kaiwu:loading-step', { kind, step })
+  contents.send?.('junstack:loading-step', { kind, step })
 }
 
 async function prepareProfile(home: string): Promise<{ profile: string, existingHome: boolean }> {
@@ -533,7 +533,7 @@ async function activateEnterprise(existingHome: boolean): Promise<void> {
 }
 
 function installLoginHandlers(): void {
-  ipcMain.handle('kaiwu:enterprise-login', async (event, input: unknown) => {
+  ipcMain.handle('junstack:enterprise-login', async (event, input: unknown) => {
     if (!entrySurface || event.sender !== window?.webContents || switching || !pendingConnection || enterprise) return { error: '此页面不能发起企业登录' }
     switching = true
     let admittedLogin: EnterpriseLogin | undefined
@@ -575,18 +575,7 @@ if (worker !== undefined) {
 // The native bundle starts without a Dock icon so spawned browser workers cannot
 // flash one before JavaScript runs. Only the primary application becomes foreground.
 if (process.platform === 'darwin') app.setActivationPolicy('regular')
-const desktopUserData = process.env.WORKDSH_DESKTOP_USER_DATA
-if (desktopUserData) {
-  if (!isAbsolute(desktopUserData)) throw new Error('Desktop user data override must be absolute')
-  app.setPath('userData', desktopUserData)
-}
-// Product binary is kaiwu; menus show 钧智. Prefer the kaiwu userData
-// directory so packaged installs do not keep a WorkDSH data folder name.
-if (!desktopUserData) {
-  app.setPath('userData', process.platform === 'win32'
-    ? join(process.env.APPDATA ?? '', 'kaiwu')
-    : join(homedir(), 'Library/Application Support/kaiwu'))
-}
+app.setPath('userData', desktopUserDataDirectory())
 app.setName('钧智')
 if (!app.requestSingleInstanceLock()) {
   app.quit()
