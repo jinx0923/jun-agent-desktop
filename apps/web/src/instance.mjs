@@ -1,5 +1,5 @@
 /**
- * One praxis Web instance is one organization.
+ * Each JunStack Web instance serves one organization.
  *
  * The isolation unit is "a process plus a `DSH_HOME`", so the instance owns:
  *

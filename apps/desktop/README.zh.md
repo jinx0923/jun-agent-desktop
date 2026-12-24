@@ -76,6 +76,6 @@ pnpm check:desktop-dsh-alignment
 
 正式发布从 CNB 默认分支可达的提交推送 `desktop-v<版本>` 标签。版本须与 `apps/desktop/package.json` 一致，对应的 `.github/release-notes/<标签>.md` 须有正文。正式 macOS Runner 使用对应的架构标签和 `desktop-macos-signing`，并把这类节点限制给受信任的发布任务。使用现有 `dist:mac` 脚本支持的 Developer ID Application 签名和 Apple 公证凭据，配置在专用 Runner 或从 CNB 密钥仓库仅注入发布任务。三个安装包通过各自的打包校验并上传后，CNB Release 才会发布，并提供 `SHA256SUMS`。Windows 正式包沿用仓库的未签名打包流程。
 
-对外产品身份为 **junstack**，界面显示 **钧智**。相对上游 WorkDSH 的品牌与体验修改（打包名、连接页、Profile 补丁、升级核对清单）集中记录在 [`scripts/praxis/README.md`](../../scripts/praxis/README.md)；合入上游新版本后按该清单恢复被冲掉的覆盖，而不是只搜零散 diff。
+对外产品名为 **JunStack**，界面显示 **钧智**。相对上游 WorkDSH 的品牌与体验修改，包括打包名、连接页、Profile 补丁和升级核对清单，集中记录在 [`scripts/praxis/README.md`](../../scripts/praxis/README.md)。合入上游新版本后，按清单恢复被覆盖的修改。
 
 外壳源码与打包脚本位于本目录，共享 junstack 功能源码位于仓库 `packages/`。官方 DSH 通过已发布包接入，不检出其源码。企业管理与模型转发由独立的企业管理后台仓库负责。

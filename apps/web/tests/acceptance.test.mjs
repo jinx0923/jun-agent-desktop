@@ -1,5 +1,5 @@
 /**
- * End-to-end acceptance for one praxis Web instance.
+ * End-to-end acceptance for one JunStack Web instance.
  *
  * Opt-in because it boots real Host processes:
  *

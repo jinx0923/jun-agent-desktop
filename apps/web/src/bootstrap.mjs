@@ -28,7 +28,7 @@ export const bootstrapFileOf = layout => join(layout.root, 'bootstrap.txt')
 export function writeBootstrap(layout, record) {
   const path = bootstrapFileOf(layout)
   const lines = [
-    'praxis Web — 首次启动的所有者账号 / first-run owner',
+    '钧智 Web / JunStack Web — 首次启动的所有者账号 / first-run owner',
     '',
     `account: ${record.member}`,
     `one-time password: ${record.otp}`,

@@ -80,7 +80,7 @@ test('heading breadcrumbs close chunks and compose contextHeader hierarchically'
 });
 
 test('a headings-only document still yields one chunk instead of an empty parse', () => {
-  const md = '## 开物 文字识别测试';
+  const md = '## 钧智 文字识别测试';
   const result = chunkMarkdown(md, { size: 512, overlap: 80, separators: ['\n\n', '\n', '。'], maxChunks: 5000 });
   assertInvariants(md, result);
   assert.equal(result.chunks.length, 1, 'headings are the whole content, not just a breadcrumb');
