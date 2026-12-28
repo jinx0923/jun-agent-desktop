@@ -60,6 +60,21 @@ pnpm check:desktop-dsh-alignment
 
 官方 Desktop 归档单独提供 Node、pnpm、Python、Office 资源和预编译命令工具，每个目标记录实际归档版本、URL、大小和 SHA-512。上游尚未发布 Intel `rc.2` 归档，因此 Intel 工具明确使用官方 `0.2.1-rc.1` 归档并保留原始运行时元数据。这不会降级 DSH npm 包，也不启用自动回退；Intel 发行仍须通过实际安装包 x64 Resources 的验证。
 
+## 在 Mac 本机打包
+
+在 Mac 的终端拉取 Desktop 源码，安装 Node.js `24.9.0` 或更高的 `24.x` 版本，然后在仓库根目录执行：
+
+```sh
+git clone --branch main https://github.com/jinx0923/jun-agent-desktop.git
+cd jun-agent-desktop
+npm install --global pnpm@11.28.5
+bash build-mac.sh arm64
+```
+
+M1 等 Apple Silicon 机器用 `arm64`。需要 Intel 包时，在 Apple Silicon 上先执行 `softwareupdate --install-rosetta` 并按系统提示完成安装，再执行 `bash build-mac.sh x64`。`bash build-mac.sh both` 会依次打包两个架构。无参数时按当前 Mac 的架构打包。
+
+脚本会安装锁定的工作区依赖，运行现有打包检查并验证生成的 DMG。各架构的预览包位于 `apps/desktop/dist/mac-smoke/<架构>/`，用于真机试装。已有本地仓库时，进入仓库执行 `git pull --ff-only` 更新 `main`，即可重新打包。
+
 ## GitHub 联合发布
 
 两个仓库平时可以独立推送到 GitHub 的 `main`。需要在同一个 Release 提供桌面端和企业后台时，按以下顺序发布。
