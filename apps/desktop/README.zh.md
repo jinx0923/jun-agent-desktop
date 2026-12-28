@@ -60,6 +60,21 @@ pnpm check:desktop-dsh-alignment
 
 官方 Desktop 归档单独提供 Node、pnpm、Python、Office 资源和预编译命令工具，每个目标记录实际归档版本、URL、大小和 SHA-512。上游尚未发布 Intel `rc.2` 归档，因此 Intel 工具明确使用官方 `0.2.1-rc.1` 归档并保留原始运行时元数据。这不会降级 DSH npm 包，也不启用自动回退；Intel 发行仍须通过实际安装包 x64 Resources 的验证。
 
+## 在 Mac 本机打包
+
+在 Mac 的终端拉取 Desktop 源码，安装 Node.js `24.9.0` 或更高的 `24.x` 版本，然后在仓库根目录执行：
+
+```sh
+git clone --branch main https://github.com/jinx0923/jun-agent-desktop.git
+cd jun-agent-desktop
+npm install --global pnpm@11.28.5
+bash build-mac.sh arm64
+```
+
+M1 等 Apple Silicon 机器用 `arm64`。需要 Intel 包时，在 Apple Silicon 上先执行 `softwareupdate --install-rosetta` 并按系统提示完成安装，再执行 `bash build-mac.sh x64`。`bash build-mac.sh both` 会依次打包两个架构。无参数时按当前 Mac 的架构打包。
+
+脚本会安装锁定的工作区依赖，运行现有打包检查并验证生成的 DMG。各架构的预览包位于 `apps/desktop/dist/mac-smoke/<架构>/`，用于真机试装。已有本地仓库时，进入仓库执行 `git pull --ff-only` 更新 `main`，即可重新打包。试装通过后，可将 `.dmg` 上传到 CNB 的预发布页供同事下载。需要签名和公证的交付包可在配好 Apple 凭据的 Mac 上用 `node scripts/package-desktop-release.mjs --source=local --signed-mac` 生成。
+
 ## GitHub 联合发布
 
 两个仓库平时可以独立推送到 GitHub 的 `main`。需要在同一个 Release 提供桌面端和企业后台时，按以下顺序发布。
@@ -73,25 +88,19 @@ pnpm check:desktop-dsh-alignment
    ```
 
 4. 将这些文件和发布版本变更合入 GitHub 的 `main`。从 `main` 可达的发布提交创建 `desktop-v<版本>` 标签并推送到 GitHub。标签版本应与 `apps/desktop/package.json` 一致。
-5. Desktop CI 成功后，到 Desktop 仓库的 **Releases** 下载各平台安装包、企业连接插件和 `junstack-admin-candidate.zip`。发布附件还包含后台来源记录和校验文件。管理员在服务器上部署后台，员工在各自电脑安装 Desktop。
+5. Desktop CI 成功后，到 Desktop 仓库的 **Releases** 下载 Windows 安装包、企业连接插件和 `junstack-admin-candidate.zip`。发布附件还包含后台来源记录和校验文件。macOS 包按上节在 Mac 本机打包和试装。管理员在服务器上部署后台，员工在各自电脑安装 Desktop。
 
 未提供 `.enterprise.json` 时仍可发布 Desktop。提供了该文件时，后台运行记录、产物和校验文件都必须通过检查。联合发布收集的是后台候选 ZIP，纯内网用的 Docker 离线包由 Enterprise 的 **Offline field bundle** 单独构建。
 
 ## CNB 构建与下载
 
-在 CNB 根组织的「组织设置 → 构建节点」注册 Windows x64 和 macOS Runner。Runner 服务账号的 `PATH` 需要包含 Git、Node.js `>=24.9.0` 和 pnpm `11.28.5`。构建机需要能下载 Electron、官方 DSH 归档以及工作区依赖。用下表的标签把任务分配给对应机器。
+在 CNB 根组织的「组织设置 → 构建节点」注册带 `desktop-windows-x64` 标签的 Windows Runner。Runner 服务账号的 `PATH` 需要包含 Git、Node.js `>=24.9.0` 和 pnpm `11.28.5`。构建机需要能下载 Electron、官方 DSH 归档以及工作区依赖。
 
-| Runner 标签 | 构建目标 |
-| --- | --- |
-| `desktop-windows-x64` | Windows x64 安装包 |
-| `desktop-macos-arm64`、`desktop-preview` | Apple Silicon 预览 DMG |
-| `desktop-macos-x64`、`desktop-preview` | Intel 预览 DMG。可以使用 Intel Mac，或有 Rosetta 的 Apple Silicon Mac |
-
-推送到 `junstack/main` 会生成预览安装包。进入 CNB 仓库该次提交的详情，从提交附件下载对应的 `.exe` 或 `.dmg`。文件名包含提交号，附件保留 14 天。预览包用于测试。Windows 包未做 Authenticode 签名，macOS 预览包未做 Apple 公证。
+推送到 `junstack/main` 会生成 Windows 预览安装包。进入 CNB 仓库该次提交的详情，从提交附件下载 `.exe`。文件名包含提交号，附件保留 14 天。预览包用于测试。
 
 安装界面、快捷方式和 macOS 应用显示「钧智」，交付文件使用 `junstack-` 前缀。Electron 的应用标识为 `io.junstack.desktop`。
 
-正式发布从 CNB 默认分支可达的提交推送 `desktop-v<版本>` 标签。版本须与 `apps/desktop/package.json` 一致，对应的 `.github/release-notes/<标签>.md` 须有正文。正式 macOS Runner 使用对应的架构标签和 `desktop-macos-signing`，并把这类节点限制给受信任的发布任务。使用现有 `dist:mac` 脚本支持的 Developer ID Application 签名和 Apple 公证凭据，配置在专用 Runner 或从 CNB 密钥仓库仅注入发布任务。三个安装包通过各自的打包校验并上传后，CNB Release 才会发布，并提供 `SHA256SUMS`。Windows 正式包沿用仓库的未签名打包流程。
+正式发布从 CNB 默认分支可达的提交推送 `desktop-v<版本>` 标签。版本须与 `apps/desktop/package.json` 一致，对应的 `.github/release-notes/<标签>.md` 须有正文。Windows 安装包通过打包校验并上传后，CNB 会发布 Release 和对应的 `SHA256SUMS`。Windows 包沿用仓库的未签名打包流程。
 
 对外产品名为 **JunStack**，界面显示 **钧智**。相对上游 WorkDSH 的品牌与体验修改，包括打包名、连接页、Profile 补丁和升级核对清单，集中记录在 [`scripts/praxis/README.md`](../../scripts/praxis/README.md)。合入上游新版本后，按清单恢复被覆盖的修改。
 

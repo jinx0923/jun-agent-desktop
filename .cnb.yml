@@ -2,14 +2,6 @@
   namespace: group
   tags: [desktop-windows-x64]
 
-.desktop-macos-arm64-runner: &macos-arm64-runner
-  namespace: group
-  tags: [desktop-macos-arm64, desktop-preview]
-
-.desktop-macos-x64-runner: &macos-x64-runner
-  namespace: group
-  tags: [desktop-macos-x64, desktop-preview]
-
 .desktop-build: &desktop-build
   name: Build and verify the installer
   script: node scripts/cnb-desktop.mjs build
@@ -40,16 +32,6 @@ junstack/main:
       env:
         DESKTOP_TARGET: win-x64
       stages: [*desktop-build, *upload-preview]
-    - name: Desktop preview macOS Apple Silicon
-      runner: *macos-arm64-runner
-      env:
-        DESKTOP_TARGET: mac-arm64
-      stages: [*desktop-build, *upload-preview]
-    - name: Desktop preview macOS Intel
-      runner: *macos-x64-runner
-      env:
-        DESKTOP_TARGET: mac-x64
-      stages: [*desktop-build, *upload-preview]
 
 "desktop-v*":
   tag_push:
@@ -65,38 +47,6 @@ junstack/main:
           type: cnb:resolve
           options:
             key: desktop-win-x64
-            data:
-              sha256: ${DESKTOP_SHA256}
-    - name: Desktop release macOS Apple Silicon
-      runner:
-        namespace: group
-        tags: [desktop-macos-arm64, desktop-macos-signing]
-      env:
-        DESKTOP_TARGET: mac-arm64
-      stages:
-        - *await-draft
-        - *desktop-build
-        - *upload-release
-        - name: Apple Silicon installer ready
-          type: cnb:resolve
-          options:
-            key: desktop-mac-arm64
-            data:
-              sha256: ${DESKTOP_SHA256}
-    - name: Desktop release macOS Intel
-      runner:
-        namespace: group
-        tags: [desktop-macos-x64, desktop-macos-signing]
-      env:
-        DESKTOP_TARGET: mac-x64
-      stages:
-        - *await-draft
-        - *desktop-build
-        - *upload-release
-        - name: Intel installer ready
-          type: cnb:resolve
-          options:
-            key: desktop-mac-x64
             data:
               sha256: ${DESKTOP_SHA256}
     - name: Publish Desktop release
@@ -117,17 +67,5 @@ junstack/main:
             key: desktop-win-x64
           exports:
             sha256: DESKTOP_WIN_SHA256
-        - name: Wait for Apple Silicon installer
-          type: cnb:await
-          options:
-            key: desktop-mac-arm64
-          exports:
-            sha256: DESKTOP_MAC_ARM_SHA256
-        - name: Wait for Intel installer
-          type: cnb:await
-          options:
-            key: desktop-mac-x64
-          exports:
-            sha256: DESKTOP_MAC_INTEL_SHA256
         - name: Upload checksums and publish the release
           script: node scripts/cnb-desktop.mjs publish-release

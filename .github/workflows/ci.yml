@@ -219,59 +219,9 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-  # Per-architecture macOS packaging smoke on a real macOS runner: the signed
-  # release is built manually on a credentialed machine, so an unsigned DMG
-  # here catches Intel and Apple Silicon packaging regressions before a manual
-  # release. No signing secrets ever reach this job.
-  desktop-macos:
-    needs: changes
-    if: needs.changes.outputs.desktop == 'true'
-    runs-on: ${{ matrix.runner }}
-    timeout-minutes: 60
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - arch: x64
-            runner: macos-15-intel
-          - arch: arm64
-            runner: macos-15
-    steps:
-      - uses: actions/checkout@v6
-        with:
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
-          persist-credentials: false
-      - uses: actions/setup-node@v6
-        with:
-          node-version: 24.9.0
-      - uses: pnpm/action-setup@v4
-        with:
-          run_install: false
-      - name: Resolve pnpm store
-        id: pnpm-store
-        run: echo "dir=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
-      - uses: actions/cache@v6
-        with:
-          path: ${{ steps.pnpm-store.outputs.dir }}
-          key: pnpm-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml', 'pnpm-workspace.yaml') }}
-      - name: Package macOS through the single release script
-        timeout-minutes: 55
-        env:
-          WORKDSH_MAC_ARCH: ${{ matrix.arch }}
-        run: node scripts/package-desktop-release.mjs --source=local
-      - name: Upload macOS architecture DMG
-        uses: actions/upload-artifact@v4
-        with:
-          name: dsh-plugin-desktop-macos-${{ matrix.arch }}
-          path: |
-            apps/desktop/dist/mac-smoke/${{ matrix.arch }}/*.dmg
-            apps/desktop/dist/mac-smoke/${{ matrix.arch }}/*.dmg.blockmap
-          if-no-files-found: error
-          retention-days: 14
-
   enterprise-plugin:
     needs: [changes, check]
-    if: github.ref_type == 'tag' || github.event_name == 'workflow_dispatch' || needs.changes.outputs.web == 'true'
+    if: needs.changes.outputs.desktop == 'true' || needs.changes.outputs.web == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
@@ -317,7 +267,7 @@ jobs:
 
   publish-desktop-release:
     if: github.ref_type == 'tag' && startsWith(github.ref_name, 'desktop-v')
-    needs: [check, desktop-windows, desktop-macos, enterprise-plugin]
+    needs: [check, desktop-windows, enterprise-plugin]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -339,10 +289,10 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: |
           node -e "const version = require('./apps/desktop/package.json').version; if (process.env.TAG !== 'desktop-v' + version) { throw new Error('Release tag does not match Desktop package version: ' + process.env.TAG + ' != desktop-v' + version) }"
-      - name: Download desktop packages
+      - name: Download Windows packages
         uses: actions/download-artifact@v5
         with:
-          pattern: dsh-plugin-desktop-*
+          pattern: dsh-plugin-desktop-windows-x64
           path: staging
       - name: Download enterprise plugin
         uses: actions/download-artifact@v5
