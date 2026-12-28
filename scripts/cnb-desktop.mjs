@@ -1,7 +1,7 @@
 import { execFileSync, spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { createReadStream } from 'node:fs'
-import { mkdtemp, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises'
+import { mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -9,11 +9,6 @@ import { fileURLToPath } from 'node:url'
 const root = fileURLToPath(new URL('../', import.meta.url))
 const desktop = join(root, 'apps', 'desktop')
 const { version } = JSON.parse(await readFile(join(desktop, 'package.json'), 'utf8'))
-const targets = {
-  'win-x64': { platform: 'win32', arch: 'x64', ext: 'exe', checksum: 'DESKTOP_WIN_SHA256' },
-  'mac-arm64': { platform: 'darwin', arch: 'arm64', ext: 'dmg', checksum: 'DESKTOP_MAC_ARM_SHA256' },
-  'mac-x64': { platform: 'darwin', arch: 'x64', ext: 'dmg', checksum: 'DESKTOP_MAC_INTEL_SHA256' },
-}
 
 const { CNB_EVENT: event, CNB_BRANCH: ref, CNB_COMMIT: commit, DESKTOP_TARGET: target } = process.env
 const release = event === 'tag_push'
@@ -22,22 +17,18 @@ function git(args, stdio = ['ignore', 'pipe', 'inherit']) {
   return execFileSync('git', args, { cwd: root, encoding: 'utf8', stdio })?.trim()
 }
 
-function installerName(target, preview = false) {
+function installerName(preview = false) {
   const suffix = preview ? `-${commit.slice(0, 12)}-preview` : ''
-  return `junstack-${version}-${target}${suffix}.${targets[target].ext}`
+  return `junstack-${version}-win-x64${suffix}.exe`
 }
 
 async function buildInstaller() {
-  const { platform, arch } = targets[target]
-  const canRunTarget = process.arch === arch || (platform === 'darwin' && arch === 'x64' && process.arch === 'arm64')
-  if (process.platform !== platform || !canRunTarget) {
+  if (process.platform !== 'win32' || process.arch !== 'x64') {
     throw new Error(`${process.platform}/${process.arch} cannot build and verify ${target}`)
   }
   const env = { ...process.env, DSH_TELEMETRY_DISABLED: '1' }
   delete env.CNB_TOKEN
-  if (platform === 'darwin') env.WORKDSH_MAC_ARCH = arch
   const args = ['scripts/package-desktop-release.mjs', '--source=local']
-  if (release && platform === 'darwin') args.push('--signed-mac')
   const result = spawnSync(process.execPath, args, { cwd: root, env, stdio: 'inherit' })
   if (result.error) throw result.error
   if (result.status !== 0) throw new Error(`Desktop packaging failed for ${target} (${result.signal ?? result.status})`)
@@ -97,16 +88,8 @@ function cnbApi() {
 }
 
 async function uploadInstaller() {
-  const { arch } = targets[target]
-  const dist = join(desktop, 'dist')
-  let file = join(dist, `junstack-${version}-x64-Setup.exe`)
-  if (target !== 'win-x64') {
-    const directory = join(dist, release ? 'mac-release' : 'mac-smoke', arch)
-    const dmgs = (await readdir(directory)).filter(name => name.endsWith('.dmg'))
-    if (dmgs.length !== 1) throw new Error(`Expected one ${target} DMG, found ${dmgs.length}`)
-    file = join(directory, dmgs[0])
-  }
-  const filename = installerName(target, !release)
+  const file = join(desktop, 'dist', `junstack-${version}-x64-Setup.exe`)
+  const filename = installerName(!release)
   const api = cnbApi()
   if (!release) {
     const assets = await api.request(api.commitAssets, 'GET')
@@ -157,18 +140,15 @@ async function publishRelease() {
   const api = cnbApi()
   const draft = await api.releaseByTag()
   if (!draft?.draft) throw new Error(`Missing draft for ${ref}`)
-  const sums = Object.entries(targets).map(([name, { checksum }]) => {
-    const filename = installerName(name)
-    const sha = process.env[checksum]
-    if (!/^[a-f0-9]{64}$/.test(sha ?? '') || !draft.assets?.some(asset => asset.name === filename && asset.size > 0)) {
-      throw new Error(`Missing verified installer or checksum for ${filename}`)
-    }
-    return `${sha}  ${filename}\n`
-  })
+  const filename = installerName()
+  const sha = process.env.DESKTOP_WIN_SHA256
+  if (!/^[a-f0-9]{64}$/.test(sha ?? '') || !draft.assets?.some(asset => asset.name === filename && asset.size > 0)) {
+    throw new Error(`Missing verified installer or checksum for ${filename}`)
+  }
   const directory = await mkdtemp(join(tmpdir(), 'jun-agent-checksums-'))
   try {
     const file = join(directory, 'SHA256SUMS')
-    await writeFile(file, sums.join(''))
+    await writeFile(file, `${sha}  ${filename}\n`)
     await api.upload(api.releasePath(draft.id), 'SHA256SUMS', file, { overwrite: true })
     await api.request(api.releasePath(draft.id), 'PATCH', {
       draft: false, make_latest: version.includes('-') ? 'false' : 'true',
@@ -187,7 +167,7 @@ try {
   if (release ? ref !== `desktop-v${version}` : event !== 'push' || ref !== 'junstack/main' || !buildStep) {
     throw new Error(`Unsupported Desktop build event ${event} for ${ref}`)
   }
-  if (buildStep && !Object.hasOwn(targets, target)) throw new Error(`Unsupported Desktop target ${target}`)
+  if (buildStep && target !== 'win-x64') throw new Error(`Unsupported Desktop target ${target}`)
   if (step === 'build') await buildInstaller()
   else if (step === 'upload') await uploadInstaller()
   else if (step === 'prepare-release') await prepareRelease()
